@@ -1,4 +1,4 @@
-const CACHE='start-u-zali-v48';
+const CACHE='start-u-zali-v53';
 // Ядро: без цих файлів додаток не стартує — ставимо атомарно.
 const ASSETS=['./','./index.html','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 // Важке, але потрібне офлайн (бібліотека вправ): тягнемо окремо, щоб збій мережі

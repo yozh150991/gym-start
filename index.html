@@ -5132,5 +5132,980 @@ _bm47TabPaint=function(figs,map){
     sc.innerHTML='менше '+_bm47Sw(1)+_bm47Sw(2)+_bm47Sw(3)+' більше навантаження'; }
   return true;
 };
+
+/* === mod v49: «Мої вправи» як окреме джерело пошуку ===
+   Перемикач «Усі · База · Мої (N)» у бібліотеці (libF.src) і в «Додати вправу» → 🔎 Пошук (pickSrc).
+   Бібліотека: фільтр через обгортку libMatch. Вибір вправи: базовий renderPicker сам робить
+   LIBALL().filter(...).slice(0,80), тому на час його виклику LIBALL тимчасово підміняється
+   відфільтрованою версією (інакше свої вправи, що стоять у кінці списку, обрізались би до 80). */
+var pickSrc='';
+libF.src=libF.src||'';
+function _srcOk49(x,src){ return !src || (src==='own' ? !!x.own : !x.own); }
+function _srcBar49(cur,attr){
+  var n=(s.myEx||[]).length;
+  var it=[['','Усі'],['base','📚 База'],['own','✎ Мої ('+n+')']];
+  return '<div class="lvlchips src49">'+it.map(function(p){
+    return '<span class="lvlchip'+(cur===p[0]?' on':'')+'" '+attr+'="'+p[0]+'">'+p[1]+'</span>';}).join('')+'</div>';
+}
+var _ownEmpty49='Своїх вправ поки немає. Додай їх через «Додати вправу» → 📷 Фото, ✎ Своя або 🎬 відео-майстер — і вони з’являться тут.';
+(function(){
+  var _lm=libMatch;
+  libMatch=function(x){ return _srcOk49(x,libF.src) && _lm.apply(this,arguments); };
+
+  var _rl=renderLibrary;
+  renderLibrary=function(){ var o=_rl.apply(this,arguments);
+    try{
+      var bar=panel.querySelector('.libbar'); if(!bar||bar.querySelector('.src49'))return o;
+      var w=document.createElement('div'); w.innerHTML=_srcBar49(libF.src,'data-src');
+      bar.insertBefore(w.firstElementChild,bar.firstChild);
+      bar.querySelectorAll('.lvlchip[data-src]').forEach(function(c){ c.addEventListener('click',function(){
+        libF.src=c.getAttribute('data-src'); libLimit=60; renderLibrary(); }); });
+      if(libF.src==='own'){ var q=document.getElementById('lib-q'); if(q)q.placeholder='Пошук серед своїх вправ…'; }
+    }catch(e){}
+    return o; };
+
+  var _rr=renderLibResults;
+  renderLibResults=function(){ var o=_rr.apply(this,arguments);
+    try{
+      if(libF.src!=='own')return o;
+      var box=document.getElementById('lib-results'); if(!box||box.querySelector('.libcard'))return o;
+      box.innerHTML='<p class="libnote">'+esc((s.myEx||[]).length?'Серед своїх вправ нічого не знайшлось — зміни пошук або фільтри.':_ownEmpty49)+'</p>';
+    }catch(e){}
+    return o; };
+
+  var _op=openPicker;
+  openPicker=function(){ pickSrc=''; return _op.apply(this,arguments); };
+
+  var _rp=renderPicker;
+  renderPicker=function(){
+    var swap=(pickMode==='lib'&&pickSrc), _LA=LIBALL, o;
+    if(swap) LIBALL=function(){ return _LA().filter(function(x){ return _srcOk49(x,pickSrc); }); };
+    try{ o=_rp.apply(this,arguments); } finally { if(swap) LIBALL=_LA; }
+    try{
+      if(pickMode!=='lib')return o;
+      var ov=document.getElementById('pickov'), q=ov&&ov.querySelector('#pk-q'); if(!q||ov.querySelector('.src49'))return o;
+      var w=document.createElement('div'); w.innerHTML=_srcBar49(pickSrc,'data-psrc');
+      var bar=w.firstElementChild; bar.style.margin='0 0 8px';
+      q.parentNode.insertBefore(bar,q);
+      bar.querySelectorAll('[data-psrc]').forEach(function(c){ c.onclick=function(){ pickSrc=c.getAttribute('data-psrc'); renderPicker(); }; });
+      if(pickSrc==='own'){
+        q.placeholder='Пошук серед своїх вправ…';
+        var list=ov.querySelector('.picklist');
+        if(list&&!list.querySelector('.pickrow')&&!(s.myEx||[]).length) list.innerHTML='<p class="empty">'+esc(_ownEmpty49)+'</p>';
+      }
+    }catch(e){}
+    return o; };
+})();
+
+/* === mod v50: «Мої» — нові першими + редагування своєї вправи ===
+   (A) У режимі «Мої» (бібліотека libF.src==='own' і пікер pickSrc==='own') свої вправи йдуть від
+       нових до старих (s.myEx — у порядку додавання, тож просто реверс). Через ту саму тимчасову
+       підміну LIBALL, що й у v49; «Усі»/«База» — без змін.
+   (B) Кнопка ✎ на картці своєї вправи в бібліотеці → форма: назва, англ. назва, мʼязи (тап по
+       чипу: нічого → основний → допоміжний), обладнання, підходи/повторення, опис (рядок = крок),
+       відео, 2 фото (замінити/прибрати). Пише в s.myEx (pm, sm, eq, ins, …). sm своєї вправи
+       читає v48 (_own48Lookup → me.sm), myExLib тепер теж віддає sm.
+       Прапорець «Оновити в планах та історії» (за замовч. увімкнено): елементи планів з ownId
+       отримують назву/мʼязи/обладнання/опис/фото/відео (підходи в плані НЕ чіпаються); записи
+       історії з ключем цих елементів або зі старою назвою — нову назву, щоб «Минулого разу» і
+       рекорди не загубились. Фото — data URL; синк сам вивантажить у Storage (v19). */
+(function(){
+  var _mel=myExLib;
+  myExLib=function(){ var a=_mel.apply(this,arguments), src=s.myEx||[];
+    a.forEach(function(x,i){ var m=src[i]; if(m&&m.id===x.id&&Array.isArray(m.sm))x.sm=m.sm.slice(); }); return a; };
+
+  function revOwn(LA){ return function(){ var a=LA(), b=[], o=[];
+    a.forEach(function(x){ (x.own?o:b).push(x); }); return b.concat(o.reverse()); }; }
+
+  var _rr=renderLibResults;
+  renderLibResults=function(){
+    var on=(libF.src==='own'), LA=LIBALL, o;
+    if(on) LIBALL=revOwn(LA);
+    try{ o=_rr.apply(this,arguments); } finally { if(on) LIBALL=LA; }
+    try{ _ownEditBtns50(); }catch(e){}
+    return o; };
+
+  var _rp=renderPicker;
+  renderPicker=function(){
+    var on=(pickMode==='lib'&&pickSrc==='own'), LA=LIBALL, o;
+    if(on) LIBALL=revOwn(LA);
+    try{ o=_rp.apply(this,arguments); } finally { if(on) LIBALL=LA; }
+    return o; };
+})();
+
+function _ownEditBtns50(){
+  var box=document.getElementById('lib-results'); if(!box)return;
+  box.querySelectorAll('[data-delown]').forEach(function(del){
+    var row=del.parentNode; if(!row||row.querySelector('[data-editown]'))return;
+    var b=document.createElement('button'); b.className='libadd'; b.setAttribute('data-editown',del.getAttribute('data-delown'));
+    b.style.cssText='flex:0 0 auto;background:#fff;color:var(--ink);border:1px solid var(--line)'; b.title='Редагувати'; b.textContent='✎';
+    row.insertBefore(b,del);
+    b.addEventListener('click',function(e){ e.stopPropagation(); openOwnEdit50(b.getAttribute('data-editown')); });
+  });
+}
+
+var _oe50=null;
+function openOwnEdit50(id){
+  var m=(s.myEx||[]).find(function(x){return x.id===id;}); if(!m){toast('Вправу не знайдено');return;}
+  var mus={}; (m.pm||[]).forEach(function(k){mus[k]='p';}); (m.sm||[]).forEach(function(k){ if(!mus[k])mus[k]='s'; });
+  _oe50={id:id,mus:mus,photo:m.photoData||null,photo2:m.photo2Data||null,sync:true};
+  var ov0=document.getElementById('ownedit50'); if(ov0)ov0.innerHTML=''; /* інакше поля підхопляться з попередньої форми */
+  _renderOwnEdit50(m);
+}
+function _renderOwnEdit50(m){
+  var st=_oe50, ov=document.getElementById('ownedit50');
+  if(!ov){ov=document.createElement('div');ov.id='ownedit50';ov.className='pickov';document.body.appendChild(ov);}
+  var val=function(id,d){ var n=document.getElementById(id); return n?n.value:d; };
+  var f={name:val('oe-name',m.name||''),en:val('oe-en',m.name_en||''),eq:val('oe-eq',m.eq||'other'),
+    sets:val('oe-sets',m.sets||3),reps:val('oe-reps',m.reps||'10–12'),ins:val('oe-ins',(m.ins||[]).join('\n')),video:val('oe-video',m.video||'')};
+  var musKeys=Object.keys(MUS).sort(function(a,b){return muUA(a).localeCompare(muUA(b),'uk');});
+  var chip=function(k){ var v=st.mus[k];
+    return '<span class="lvlchip oe50-m'+(v==='p'?' on':'')+(v==='s'?' sec':'')+'" data-m="'+esc(k)+'">'+(v==='p'?'● ':v==='s'?'◐ ':'')+esc(muUA(k))+'</span>'; };
+  var ph=function(src,n){ return '<div class="oe50-ph">'+(src?'<img src="'+esc(src)+'" alt="">':'<div class="oe50-noph">немає фото</div>')+
+    '<label class="iobtn">📷 '+(src?'Замінити':'Додати')+' фото '+n+'<input type="file" accept="image/*" data-ph="'+n+'" hidden></label>'+
+    (src?'<button class="iobtn danger" data-rmph="'+n+'">Прибрати</button>':'')+'</div>'; };
+  var inPlans=_ownPlanItems50(st.id).length;
+  ov.innerHTML='<div class="pickin"><div class="pickhead"><b>Редагувати свою вправу</b><button class="ib" id="oe-close">✕</button></div>'+
+    '<label class="oe50-l">Назва *</label><input class="libsearch" id="oe-name" value="'+esc(f.name)+'">'+
+    '<label class="oe50-l">Англійська назва (допомагає розпізнаванню й аналогам)</label><input class="libsearch" id="oe-en" value="'+esc(f.en)+'">'+
+    '<label class="oe50-l">Мʼязи — тисни: ● основний → ◐ допоміжний → прибрати</label><div class="lvlchips oe50-mus">'+musKeys.map(chip).join('')+'</div>'+
+    '<label class="oe50-l">Обладнання</label><select class="libsel" id="oe-eq">'+Object.keys(EQ).map(function(k){
+      return '<option value="'+esc(k)+'"'+(f.eq===k?' selected':'')+'>'+esc(eqUA(k))+'</option>';}).join('')+
+      (EQ[f.eq]?'':'<option value="'+esc(f.eq)+'" selected>'+esc(f.eq==='other'?'Інше':f.eq)+'</option>')+'</select>'+
+    '<label class="oe50-l">Підходи × повторення (для нових додавань у план)</label><div class="pkrow2"><input class="libsearch" id="oe-sets" type="number" min="1" max="10" value="'+esc(String(f.sets))+'">'+
+      '<input class="libsearch" id="oe-reps" value="'+esc(String(f.reps))+'"></div>'+
+    '<label class="oe50-l">Як виконувати (кожен крок з нового рядка)</label><textarea class="libsearch oe50-ta" id="oe-ins" rows="4">'+esc(f.ins)+'</textarea>'+
+    '<label class="oe50-l">Посилання на відео</label><input class="libsearch" id="oe-video" value="'+esc(f.video)+'">'+
+    '<label class="oe50-l">Фото</label><div class="oe50-phs">'+ph(st.photo,1)+ph(st.photo2,2)+'</div>'+
+    (inPlans?'<label class="oe50-chk"><input type="checkbox" id="oe-sync"'+(st.sync?' checked':'')+'> Оновити також у планах ('+inPlans+') та історії тренувань</label>':'')+
+    '<button class="iobtn primary" id="oe-save">💾 Зберегти</button></div>';
+  ov.classList.add('open');
+  var close=function(){ ov.classList.remove('open'); _oe50=null; };
+  document.getElementById('oe-close').onclick=close;
+  ov.onclick=function(e){ if(e.target===ov)close(); };
+  ov.querySelectorAll('[data-m]').forEach(function(c){ c.onclick=function(){
+    var k=c.getAttribute('data-m'), v=st.mus[k]; st.mus[k]=(!v?'p':v==='p'?'s':null); if(!st.mus[k])delete st.mus[k];
+    var sc=ov.querySelector('.pickin').scrollTop; _renderOwnEdit50(m); ov.querySelector('.pickin').scrollTop=sc; }; });
+  ov.querySelectorAll('input[data-ph]').forEach(function(inp){ inp.onchange=function(){
+    var fl=inp.files&&inp.files[0]; if(!fl)return; var n=inp.getAttribute('data-ph');
+    fileToDataURL(fl,560).then(function(u){ if(n==='1')st.photo=u; else st.photo2=u;
+      var sc=ov.querySelector('.pickin').scrollTop; _renderOwnEdit50(m); ov.querySelector('.pickin').scrollTop=sc; })
+      .catch(function(){ toast('Не вдалося прочитати фото'); }); }; });
+  ov.querySelectorAll('[data-rmph]').forEach(function(b){ b.onclick=function(){
+    if(b.getAttribute('data-rmph')==='1'){ st.photo=st.photo2; st.photo2=null; } else st.photo2=null;
+    var sc=ov.querySelector('.pickin').scrollTop; _renderOwnEdit50(m); ov.querySelector('.pickin').scrollTop=sc; }; });
+  var sy=document.getElementById('oe-sync'); if(sy)sy.onchange=function(){ st.sync=sy.checked; };
+  document.getElementById('oe-save').onclick=function(){ _saveOwnEdit50(m); };
+}
+function _ownPlanItems50(id){
+  var out=[]; (s.plans||[]).forEach(function(p){ (p.days||[]).forEach(function(d){ (d.items||[]).forEach(function(it){
+    if(it&&it.ownId===id)out.push({p:p,it:it}); }); }); }); return out;
+}
+function _saveOwnEdit50(m){
+  var st=_oe50; if(!st)return;
+  var g=function(id){ var n=document.getElementById(id); return n?String(n.value):''; };
+  var name=g('oe-name').trim(); if(!name){ toast('Вкажи назву'); return; }
+  var old=m.name;
+  var keyN=(typeof _ownKey==='function')?_ownKey(name):name.toLowerCase();
+  var clash=(s.myEx||[]).find(function(x){ return x.id!==m.id&&keyN&&((typeof _ownKey==='function')?_ownKey(x.name):String(x.name).toLowerCase())===keyN; });
+  if(clash){ toast('Своя вправа з такою назвою вже є: '+clash.name); return; }
+  var pm=[], sm=[]; Object.keys(st.mus).forEach(function(k){ (st.mus[k]==='p'?pm:sm).push(k); });
+  var sets=parseInt(g('oe-sets'),10); if(!(sets>=1&&sets<=10))sets=3;
+  m.name=name; m.name_en=g('oe-en').trim(); m.pm=pm; m.sm=sm; m.eq=g('oe-eq')||'other';
+  m.sets=sets; m.reps=g('oe-reps').trim()||'10–12';
+  m.ins=g('oe-ins').split('\n').map(function(x){return x.trim();}).filter(Boolean);
+  m.video=g('oe-video').trim(); m.photoData=st.photo||null; m.photo2Data=st.photo2||null;
+  var nItems=0, nHist=0;
+  if(st.sync){
+    var keys={};
+    _ownPlanItems50(m.id).forEach(function(r){ var it=r.it;
+      it.name=name; it.pm=pm.slice(); it.sm=sm.slice(); it.eq=m.eq; it.ins=m.ins.slice(); it.video=m.video;
+      it.photoData=m.photoData; it.photo2Data=m.photo2Data; if(m.name_en)it.name_en=m.name_en; nItems++;
+      keys[r.p.id+':'+it.uid]=1; });
+    (s.history||[]).forEach(function(h){ (h&&h.items||[]).forEach(function(x){ if(!x)return;
+      var base=String(x.key||'').split('~')[0];
+      if((keys[base]&&!/~/.test(String(x.key||'')))||(old&&old!==name&&x.name===old)){ if(x.name!==name){x.name=name;nHist++;} } }); });
+  }
+  touch(); document.getElementById('ownedit50').classList.remove('open'); _oe50=null;
+  toast('Збережено: '+name+(nItems?' · планів: '+nItems:'')+(nHist?' · записів історії: '+nHist:''));
+  try{ if(cur==='library')renderLibResults(); }catch(e){}
+}
+(function(){ var st=document.createElement('style'); st.textContent=
+   '.oe50-l{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin:4px 0 4px}'
+  +'.oe50-mus{margin-bottom:10px}.oe50-mus .lvlchip.sec{background:var(--tealbg);border-color:#cfe6df;color:var(--teal)}'
+  +'.oe50-ta{width:100%;box-sizing:border-box;font-family:inherit;resize:vertical}'
+  +'.oe50-phs{display:flex;gap:8px;margin-bottom:8px}.oe50-ph{flex:1;min-width:0}'
+  +'.oe50-ph img,.oe50-noph{width:100%;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:6px}'
+  +'.oe50-noph{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink2);background:#faf8f5}'
+  +'.oe50-ph .iobtn{display:block;text-align:center;font-size:12px;padding:8px 6px;margin-bottom:6px}'
+  +'.oe50-chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0 10px}';
+  document.head.appendChild(st); })();
+
+
+/* === mod v51: приклади виконання вправ — кліпи з відео (крок 1: файл) ===
+   Дані: s.exClips = { "<ключ вправи>": [ {id,path,poster,dur,w,h,size,src:'file',title,added,main} ] }
+     ключ: своя → "own:<id своєї>", база → "lib:<id з exercises.json>" (_ck51: і для запису бібліотеки, і для елемента плану).
+     Рівно один main:true на вправу (перший доданий; при видаленні основного — наступний).
+   Файл: браузер програє відрізок (≤30 с) у <canvas> ≤480p без звуку → MediaRecorder (WebM VP9/VP8, ~0.7 Мбіт/с)
+     → приватний бакет Storage "exclips" шлях "<user.id>/<clipId>.webm" (clips_setup.sql). Показ — підписаний URL на 1 год.
+     Запис іде в реальному часі: 20 с відрізка = 20 с запису; вкладку перемикати не можна (браузер зупиняє малювання).
+   Постер (кадр з середини, 320 px, data URL) живе в кліпі; _photoRefs обгорнуто → синк вивантажує його в публічний
+     exphotos, як фото своїх вправ (v19). Фото вправи завжди першe; постер — лише коли фото нема (libImg / картка плану).
+   Звідки додається: майстер відео (кнопка «🎬 Приклад» на кожній розпізнаній вправі; межі з кадрів ШІ ± крок кадру,
+     ціль — збережена своя / кандидати / «нова своя») і картка вправи в бібліотеці («＋ Приклад з файлу», від 0 с).
+   Видалення: кліпа — з плеєра; своєї вправи — файли її кліпів теж (невдалі видалення → s.clipTrash, повтор пізніше). */
+var CLIP_BUCKET='exclips', CLIP_MAX=30, CLIP_MIN=1, CLIP_H=480;
+if(typeof s!=='undefined'&&s){ s.exClips=s.exClips||{}; s.clipTrash=s.clipTrash||[]; }
+(function(){ var _n=normalize; normalize=function(o){ o=_n.apply(this,arguments); o.exClips=o.exClips||{}; o.clipTrash=o.clipTrash||[]; return o; }; })();
+
+function _ck51(x){
+  if(!x)return '';
+  if(x.own){ var oid=x.ownId||(x.uid?null:x.id); return oid?'own:'+oid:''; }
+  var lid=(x.libId!=null)?x.libId:(x.uid?null:x.id);
+  return lid!=null&&lid!==''?'lib:'+lid:'';
+}
+function _clips51(key){ var m=(s.exClips||{}); return key&&Array.isArray(m[key])?m[key]:[]; }
+function _mainClip51(key){ var a=_clips51(key); return a.find(function(c){return c.main;})||a[0]||null; }
+function _orderedClips51(key){ var a=_clips51(key).slice(), m=_mainClip51(key);
+  return m?[m].concat(a.filter(function(c){return c!==m;})):a; }
+function _addClip51(key,clip){
+  s.exClips=s.exClips||{}; var a=s.exClips[key]=s.exClips[key]||[];
+  clip.main=!a.some(function(c){return c.main;}); a.push(clip); touch(); return clip;
+}
+function _setMain51(key,id){ _clips51(key).forEach(function(c){ c.main=(c.id===id); }); touch(); }
+function _fmtT51(t){ t=Math.max(0,+t||0); var m=Math.floor(t/60), sec=(t-m*60); return (m?m+':'+(sec<10?'0':''):'')+sec.toFixed(1)+(m?'':' с'); }
+
+/* ---------- сховище ---------- */
+function _clipErr51(e){
+  var m=String((e&&e.message)||e||'');
+  if(m==='NOT_LOGGED')return 'Спершу увійди в акаунт — приклади зберігаються в хмарі.';
+  if(/bucket/i.test(m)&&/not.?found/i.test(m))return 'Сховище для кліпів ще не створено — запусти clips_setup.sql у Supabase.';
+  if(/row-level|policy|403|unauthor/i.test(m))return 'Немає доступу до сховища кліпів (перевір clips_setup.sql або увійди заново).';
+  if(/payload|too large|413|size/i.test(m))return 'Кліп завеликий — скороти відрізок.';
+  if(/fetch|network|Failed/i.test(m))return 'Немає звʼязку з сервером — спробуй пізніше.';
+  return 'Не вдалося: '+m;
+}
+async function _uploadClip51(blob,id){
+  if(!sb||!user)throw new Error('NOT_LOGGED');
+  var path=user.id+'/'+id+'.webm';
+  var r=await sb.storage.from(CLIP_BUCKET).upload(path,blob,{contentType:blob.type||'video/webm',upsert:true,cacheControl:'31536000'});
+  if(r&&r.error)throw r.error;
+  return path;
+}
+var _signed51={};
+async function _clipUrl51(path){
+  var c=_signed51[path]; if(c&&c.exp>Date.now()+60000)return c.url;
+  if(!sb||!user)throw new Error('NOT_LOGGED');
+  var r=await sb.storage.from(CLIP_BUCKET).createSignedUrl(path,3600);
+  if(r.error)throw r.error;
+  var url=r.data&&(r.data.signedUrl||r.data.signedURL); if(!url)throw new Error('no url');
+  _signed51[path]={url:url,exp:Date.now()+3600*1000}; return url;
+}
+async function _removeClipFiles51(paths){
+  paths=(paths||[]).filter(Boolean); if(!paths.length)return true;
+  try{
+    if(!sb||!user)throw new Error('NOT_LOGGED');
+    var r=await sb.storage.from(CLIP_BUCKET).remove(paths); if(r&&r.error)throw r.error;
+    return true;
+  }catch(e){
+    s.clipTrash=s.clipTrash||[]; paths.forEach(function(p){ if(s.clipTrash.indexOf(p)<0)s.clipTrash.push(p); }); touch();
+    return false;
+  }
+}
+async function _flushTrash51(){
+  var t=(s.clipTrash||[]).slice(); if(!t.length||!sb||!user)return;
+  try{ var r=await sb.storage.from(CLIP_BUCKET).remove(t); if(r&&r.error)return;
+    s.clipTrash=(s.clipTrash||[]).filter(function(p){return t.indexOf(p)<0;}); touch(); }catch(e){}
+}
+async function _deleteClip51(key,id){
+  var a=_clips51(key), c=a.find(function(x){return x.id===id;}); if(!c)return;
+  s.exClips[key]=a.filter(function(x){return x.id!==id;});
+  if(!s.exClips[key].length)delete s.exClips[key];
+  else if(c.main)s.exClips[key][0].main=true;
+  touch();
+  await _removeClipFiles51([c.path]);
+}
+/* фото-постери синкаються як фото своїх вправ */
+(function(){ if(typeof _photoRefs!=='function')return; var _pr=_photoRefs;
+  _photoRefs=function(){ var r=_pr.apply(this,arguments);
+    Object.keys(s.exClips||{}).forEach(function(k){ (s.exClips[k]||[]).forEach(function(c){ r.push([c,'poster']); }); });
+    return r; };
+})();
+
+/* ---------- запис відрізка у WebM ---------- */
+function _clipMime51(){
+  if(typeof MediaRecorder==='undefined'||!MediaRecorder.isTypeSupported)return '';
+  var l=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(var i=0;i<l.length;i++)if(MediaRecorder.isTypeSupported(l[i]))return l[i];
+  return '';
+}
+function _recordClip51(file,start,end,onProgress){
+  return new Promise(function(resolve,reject){
+    var mime=_clipMime51();
+    if(!mime){reject(new Error('Цей браузер не вміє записувати відео (потрібен Chrome/Edge на компʼютері або Android)'));return;}
+    var url=URL.createObjectURL(file), v=document.createElement('video'), done=false, rec=null, chunks=[], poster=null, stall=null, last=-1;
+    v.muted=true; v.playsInline=true; v.preload='auto'; v.src=url;
+    function fail(e){ if(done)return; done=true; clearInterval(stall); try{v.pause();}catch(x){} try{if(rec&&rec.state!=='inactive')rec.stop();}catch(x){} URL.revokeObjectURL(url); reject(e instanceof Error?e:new Error(String(e))); }
+    function seek(t){ return new Promise(function(res){ v.onseeked=function(){v.onseeked=null;res();}; v.currentTime=t; }); }
+    v.onerror=function(){fail(new Error('Формат відео не підтримується браузером'));};
+    v.onloadedmetadata=async function(){
+      try{
+        var dur=v.duration&&isFinite(v.duration)?v.duration:0;
+        start=Math.max(0,Math.min(start,dur)); end=Math.min(end,dur); if(end-start<0.3)throw new Error('Надто короткий відрізок');
+        var vw=v.videoWidth||640, vh=v.videoHeight||360, sc=Math.min(1,CLIP_H/Math.min(vw,vh));
+        var W=Math.max(2,Math.round(vw*sc/2)*2), H=Math.max(2,Math.round(vh*sc/2)*2);
+        var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var cx=cv.getContext('2d');
+        await seek(start+(end-start)*0.4);
+        var ps=Math.min(1,320/vw), pc=document.createElement('canvas'); pc.width=Math.max(1,Math.round(vw*ps)); pc.height=Math.max(1,Math.round(vh*ps));
+        pc.getContext('2d').drawImage(v,0,0,pc.width,pc.height); poster=pc.toDataURL('image/jpeg',0.72);
+        await seek(start); cx.drawImage(v,0,0,W,H);
+        var stream=cv.captureStream(25);
+        rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:700000});
+        rec.ondataavailable=function(e){ if(e.data&&e.data.size)chunks.push(e.data); };
+        rec.onstop=function(){ if(done)return; done=true; clearInterval(stall); URL.revokeObjectURL(url);
+          var blob=new Blob(chunks,{type:'video/webm'});
+          if(!blob.size){reject(new Error('Запис порожній — спробуй ще раз, не перемикаючи вкладку'));return;}
+          resolve({blob:blob,poster:poster,dur:Math.round((end-start)*10)/10,w:W,h:H}); };
+        var useVfc=typeof v.requestVideoFrameCallback==='function';
+        /* відрізок до самого кінця файлу: після ended кадрів більше не буде — завершуємо по події, а не чекаємо кадр */
+        var finish=function(){ if(done||!rec||rec.state==='inactive')return; try{cx.drawImage(v,0,0,W,H);}catch(x){}
+          if(onProgress)onProgress(end-start,end-start); try{v.pause();}catch(x){} try{rec.stop();}catch(x){} };
+        v.onended=finish;
+        var draw=function(){ if(done||!rec||rec.state==='inactive')return;
+          cx.drawImage(v,0,0,W,H);
+          if(onProgress)onProgress(Math.max(0,v.currentTime-start),end-start);
+          if(v.currentTime>=end-0.04||v.ended){ finish(); return; }
+          if(useVfc)v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw); };
+        stall=setInterval(function(){ if(done)return;
+          if(v.currentTime===last){ if(v.ended||v.currentTime>=end-0.5)finish(); else fail(new Error('Відтворення зупинилось — не перемикай вкладку під час запису')); }
+          last=v.currentTime; },4000);
+        rec.start(500);
+        await v.play();
+        if(useVfc)v.requestVideoFrameCallback(draw); else requestAnimationFrame(draw);
+      }catch(e){ fail(e); }
+    };
+  });
+}
+
+/* ---------- екран обрізки й збереження ---------- */
+var _tr51=null;
+/* opts: {file, start, end, targets:[{key,name,ent?,make?}], title} */
+function openClipTrim51(opts){
+  if(!opts||!opts.file){toast('Потрібен відеофайл');return;}
+  if(!_clipMime51()){toast('Цей браузер не вміє записувати відео — відкрий у Chrome');return;}
+  _tr51={file:opts.file,start:+opts.start||0,end:(opts.end!=null?+opts.end:null),dur:0,targets:opts.targets||[],ti:0,
+    title:opts.title||'',busy:false,msg:'',url:URL.createObjectURL(opts.file)};
+  var ov=document.getElementById('trimov51');
+  if(!ov){ov=document.createElement('div');ov.id='trimov51';ov.className='pickov';document.body.appendChild(ov);}
+  ov.innerHTML='<div class="pickin"><div class="pickhead"><b>🎬 Приклад виконання</b><button class="ib" id="tr-close">✕</button></div>'+
+    (_tr51.title?'<p class="pkhint">'+esc(_tr51.title)+'</p>':'')+
+    '<video id="tr-v" class="tr51-v" muted playsinline preload="auto" src="'+_tr51.url+'"></video>'+
+    '<div class="tr51-len" id="tr-len"></div>'+
+    '<label class="oe50-l">Початок: <b id="tr-sv"></b></label><input type="range" id="tr-s" class="tr51-r" min="0" max="1" step="0.1" value="0">'+
+    '<label class="oe50-l">Кінець: <b id="tr-ev"></b></label><input type="range" id="tr-e" class="tr51-r" min="0" max="1" step="0.1" value="1">'+
+    '<div class="pkrow2"><button class="iobtn" id="tr-play">▶ Програти відрізок</button></div>'+
+    '<div id="tr-tg"></div>'+
+    '<p class="pkhint" id="tr-msg"></p>'+
+    '<button class="iobtn primary" id="tr-save">💾 Зберегти приклад</button>'+
+    '<p class="pkhint tr51-note">Відрізок до '+CLIP_MAX+' с, без звуку, ~480p. Запис іде в реальному часі — не перемикай вкладку, доки не збережеться.</p></div>';
+  ov.classList.add('open');
+  var v=document.getElementById('tr-v'), rs=document.getElementById('tr-s'), re=document.getElementById('tr-e');
+  _renderTrimTargets51();
+  var sync=function(){ var T=_tr51; if(!T)return;
+    document.getElementById('tr-sv').textContent=_fmtT51(T.start); document.getElementById('tr-ev').textContent=_fmtT51(T.end);
+    var L=T.end-T.start; var le=document.getElementById('tr-len');
+    le.textContent='Довжина відрізка: '+_fmtT51(L)+(L>CLIP_MAX-0.05?' (максимум)':''); rs.value=T.start; re.value=T.end; };
+  var clamp=function(which){ var T=_tr51; if(!T||!T.dur)return;
+    T.start=Math.max(0,Math.min(T.start,T.dur)); T.end=Math.max(0,Math.min(T.end,T.dur));
+    if(which==='s'){ if(T.end<T.start+CLIP_MIN)T.end=Math.min(T.dur,T.start+Math.max(CLIP_MIN,T.len||0)); /* перетягнули початок за кінець — зберігаємо довжину */ if(T.end-T.start>CLIP_MAX)T.end=T.start+CLIP_MAX; if(T.end-T.start<CLIP_MIN)T.start=Math.max(0,T.end-CLIP_MIN); }
+    else{ if(T.start>T.end-CLIP_MIN)T.start=Math.max(0,T.end-Math.max(CLIP_MIN,T.len||0)); if(T.end-T.start>CLIP_MAX)T.start=T.end-CLIP_MAX; if(T.end-T.start<CLIP_MIN)T.end=Math.min(T.dur,T.start+CLIP_MIN); }
+    T.start=Math.round(T.start*10)/10; T.end=Math.round(T.end*10)/10; T.len=T.end-T.start; };
+  _tr51.applyDur=function(dur){ var T=_tr51; if(!T)return; T.dur=dur; rs.max=re.max=String(dur);
+    if(T.end==null||!(T.end>0))T.end=Math.min(dur,T.start+CLIP_MAX);
+    T.end=Math.min(T.end,dur); T.start=Math.min(T.start,Math.max(0,dur-CLIP_MIN));
+    if(T.end-T.start>CLIP_MAX){ var mid=(T.start+T.end)/2; T.start=Math.max(0,mid-CLIP_MAX/2); T.end=T.start+CLIP_MAX; }
+    clamp('e'); clamp('s'); sync(); try{v.currentTime=T.start;}catch(e){} };
+  v.onloadedmetadata=function(){ var d=v.duration&&isFinite(v.duration)?v.duration:0; if(!d){_trMsg51('Не вдалося прочитати тривалість відео');return;} _tr51&&_tr51.applyDur(d); };
+  rs.oninput=function(){ _tr51.start=+rs.value; clamp('s'); sync(); try{v.pause();v.currentTime=_tr51.start;}catch(e){} };
+  re.oninput=function(){ _tr51.end=+re.value; clamp('e'); sync(); try{v.pause();v.currentTime=_tr51.end;}catch(e){} };
+  document.getElementById('tr-play').onclick=function(){ var T=_tr51; if(!T||!T.dur)return;
+    try{ v.currentTime=T.start; v.play(); }catch(e){}
+    v.ontimeupdate=function(){ if(_tr51&&v.currentTime>=_tr51.end){ v.pause(); v.ontimeupdate=null; } }; };
+  var close=function(){ if(_tr51&&_tr51.busy){toast('Зачекай — кліп записується');return;} try{v.pause();}catch(e){} if(_tr51)URL.revokeObjectURL(_tr51.url); _tr51=null; ov.classList.remove('open'); ov.innerHTML=''; };
+  document.getElementById('tr-close').onclick=close;
+  document.getElementById('tr-save').onclick=function(){ _saveTrim51(close); };
+  sync();
+}
+function _trMsg51(m){ var p=document.getElementById('tr-msg'); if(p)p.textContent=m||''; }
+function _renderTrimTargets51(){
+  var T=_tr51, box=document.getElementById('tr-tg'); if(!T||!box)return;
+  if(T.targets.length<=1){ box.innerHTML=T.targets.length?'<p class="pkhint">До вправи: <b>'+esc(T.targets[0].label||T.targets[0].name)+'</b></p>':''; return; }
+  box.innerHTML='<label class="oe50-l">До якої вправи додати приклад</label><select class="libsel" id="tr-t">'+
+    T.targets.map(function(t,i){ return '<option value="'+i+'"'+(i===T.ti?' selected':'')+'>'+esc(t.label||t.name)+'</option>'; }).join('')+'</select>';
+  document.getElementById('tr-t').onchange=function(e){ T.ti=+e.target.value; };
+}
+async function _saveTrim51(close){
+  var T=_tr51; if(!T||T.busy)return;
+  if(!T.dur){_trMsg51('Відео ще не завантажилось');return;}
+  var tg=T.targets[T.ti]; if(!tg){_trMsg51('Нема вправи, до якої додати приклад');return;}
+  if(!sb||!user){_trMsg51(_clipErr51(new Error('NOT_LOGGED')));return;}
+  var btn=document.getElementById('tr-save'), id=uid('clip_');
+  T.busy=true; btn.disabled=true;
+  try{
+    btn.textContent='Записую…';
+    var out=await _recordClip51(T.file,T.start,T.end,function(d,t){ btn.textContent='Записую '+Math.min(t,d).toFixed(0)+' / '+t.toFixed(0)+' с…'; });
+    btn.textContent='Вивантажую '+(out.blob.size/1048576).toFixed(1)+' МБ…';
+    var path=await _uploadClip51(out.blob,id);
+    var key=tg.key;
+    if(!key&&typeof tg.make==='function'){ var ent=tg.make(); key=ent?_ck51({own:true,id:ent.id}):''; }
+    if(!key)throw new Error('Не вдалося визначити вправу');
+    _addClip51(key,{id:id,path:path,poster:out.poster,dur:out.dur,w:out.w,h:out.h,size:out.blob.size,src:'file',
+      title:String(T.file&&T.file.name||'').slice(0,80),added:Date.now(),main:false});
+    T.busy=false; toast('Приклад збережено: '+(tg.name||''));
+    _flushTrash51();
+    close();
+    _refreshAfterClip51();
+  }catch(e){
+    T.busy=false; btn.disabled=false; btn.textContent='💾 Зберегти приклад'; _trMsg51(_clipErr51(e));
+  }
+}
+function _refreshAfterClip51(){
+  try{ if(cur==='library')renderLibResults(); }catch(e){}
+  try{ if(vidState&&vidState.stage==='results'&&document.getElementById('vidov')&&document.getElementById('vidov').classList.contains('open'))renderVideoWizard(); }catch(e){}
+  try{ if(typeof render==='function'&&/^d\d+$/.test(String(cur)))render(cur); }catch(e){}
+}
+
+/* ---------- плеєр прикладів ---------- */
+var _pl51=null;
+function openClipPlayer51(key,name){
+  var list=_orderedClips51(key); if(!list.length){toast('Прикладів ще немає');return;}
+  _pl51={key:key,name:name||'',id:list[0].id};
+  _renderPlayer51();
+  _flushTrash51();
+}
+function _renderPlayer51(){
+  var P=_pl51; if(!P)return;
+  var ov=document.getElementById('clipov51');
+  if(!ov){ov=document.createElement('div');ov.id='clipov51';ov.className='pickov';document.body.appendChild(ov);}
+  var list=_orderedClips51(P.key);
+  if(!list.length){ ov.classList.remove('open'); _pl51=null; _refreshAfterClip51(); return; }
+  var c=list.find(function(x){return x.id===P.id;})||list[0]; P.id=c.id;
+  ov.innerHTML='<div class="pickin"><div class="pickhead"><b>▶ '+esc(P.name||'Приклад')+'</b><button class="ib" id="cp-close">✕</button></div>'+
+    '<div class="cp51-wrap"><video id="cp-v" class="cp51-v" muted loop playsinline autoplay controls'+(c.poster?' poster="'+esc(c.poster)+'"':'')+'></video>'+
+    '<p class="pkhint" id="cp-msg">Завантажую…</p></div>'+
+    (list.length>1?'<div class="cp51-list">'+list.map(function(x,i){ return '<div class="cp51-th'+(x.id===c.id?' on':'')+'" data-cid="'+x.id+'">'+
+      (x.poster?'<img src="'+esc(x.poster)+'" alt="">':'<div class="cp51-np">▶</div>')+'<span>'+(x.main?'★ ':'')+_fmtT51(x.dur)+'</span></div>'; }).join('')+'</div>':'')+
+    '<div class="pkrow2">'+(c.main?'<span class="cp51-main">★ Основний</span>':'<button class="iobtn" id="cp-main">★ Зробити основним</button>')+
+    '<button class="iobtn danger" id="cp-del">🗑 Видалити</button></div></div>';
+  ov.classList.add('open');
+  var close=function(){ var v=document.getElementById('cp-v'); try{v&&v.pause();}catch(e){} ov.classList.remove('open'); ov.innerHTML=''; _pl51=null; };
+  document.getElementById('cp-close').onclick=close;
+  ov.onclick=function(e){ if(e.target===ov)close(); };
+  ov.querySelectorAll('[data-cid]').forEach(function(t){ t.onclick=function(){ P.id=t.getAttribute('data-cid'); _renderPlayer51(); }; });
+  var mb=document.getElementById('cp-main'); if(mb)mb.onclick=function(){ _setMain51(P.key,c.id); toast('Тепер це основний приклад'); _renderPlayer51(); _refreshAfterClip51(); };
+  document.getElementById('cp-del').onclick=async function(){
+    if(!confirm('Видалити цей приклад? Файл зникне і зі сховища.'))return;
+    await _deleteClip51(P.key,c.id); toast('Приклад видалено');
+    var rest=_orderedClips51(P.key); if(rest.length){ P.id=rest[0].id; _renderPlayer51(); } else close();
+    _refreshAfterClip51(); };
+  var cid=c.id;
+  _clipUrl51(c.path).then(function(url){ if(!_pl51||_pl51.id!==cid)return; var v=document.getElementById('cp-v'); if(!v)return;
+    /* WebM з MediaRecorder не має тривалості (Infinity) — смужка прогресу оживає лише після першого проходу; «перемотка в кінець» її проставляє */
+    v.onloadedmetadata=function(){ if(v.duration===Infinity){ v.ontimeupdate=function(){ v.ontimeupdate=null; v.currentTime=0; }; try{v.currentTime=1e101;}catch(e){} } };
+    v.src=url; var m=document.getElementById('cp-msg'); if(m)m.textContent=_fmtT51(c.dur)+(c.title?' · '+c.title:'');
+    var pp=v.play&&v.play(); if(pp&&pp.catch)pp.catch(function(){}); })
+   .catch(function(e){ var m=document.getElementById('cp-msg'); if(m)m.textContent=_clipErr51(e); });
+}
+
+/* ---------- 1) бібліотека: мініатюра без фото + рядок прикладів ---------- */
+(function(){ var _li=libImg; libImg=function(x){ var r=_li.apply(this,arguments); if(r)return r;
+  var m=_mainClip51(_ck51(x)); return (m&&m.poster)||''; }; })();
+function _libClipRows51(){
+  var box=document.getElementById('lib-results'); if(!box)return;
+  box.querySelectorAll('.libcard[data-id]').forEach(function(card){
+    var det=card.querySelector('.libdet'), row=det&&det.querySelector('.libaddrow'); if(!row||det.querySelector('.clip51-row'))return;
+    var id=card.getAttribute('data-id'), x=LIBALL().find(function(e){return e.id===id;}); if(!x)return;
+    var key=_ck51(x), n=_clips51(key).length;
+    var w=document.createElement('div'); w.className='clip51-row';
+    w.innerHTML=(n?'<button class="libadd clip51-play" type="button">▶ Приклад'+(n>1?'и ('+n+')':'')+'</button>':'')+
+      '<label class="libadd clip51-add">＋ Приклад з файлу<input type="file" accept="video/*" hidden></label>';
+    det.insertBefore(w,row);
+    var pb=w.querySelector('.clip51-play'); if(pb)pb.onclick=function(e){ e.stopPropagation(); openClipPlayer51(key,x.name); };
+    var inp=w.querySelector('input[type=file]');
+    inp.onclick=function(e){ e.stopPropagation(); };
+    inp.onchange=function(){ var f=inp.files&&inp.files[0]; inp.value=''; if(!f)return;
+      openClipTrim51({file:f,start:0,end:null,targets:[{key:key,name:x.name}],title:x.name}); };
+  });
+}
+(function(){ var _rr=renderLibResults; renderLibResults=function(){ var o=_rr.apply(this,arguments); try{_libClipRows51();}catch(e){} return o; }; })();
+/* видалення своєї вправи з бібліотеки → прибрати і її кліпи */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('[data-delown]'); if(!b)return;
+  var id=b.getAttribute('data-delown');
+  setTimeout(function(){ if((s.myEx||[]).some(function(m){return m.id===id;}))return; /* скасували confirm */
+    var key='own:'+id, a=_clips51(key); if(!a.length)return;
+    delete s.exClips[key]; touch(); _removeClipFiles51(a.map(function(c){return c.path;})); },0);
+},true);
+
+/* ---------- 2) картка плану: «▶ Приклад» + постер, якщо фото нема ---------- */
+(function(){ if(typeof planCardHTML!=='function')return; var _pc=planCardHTML;
+  planCardHTML=function(p,it,idx,tab){ var h=_pc.apply(this,arguments);
+    try{
+      var key=_ck51(it), m=_mainClip51(key); if(!m)return h;
+      var n=_clips51(key).length;
+      var btn='<button type="button" class="vbtn clip51-btn" data-ck="'+esc(key)+'" data-cn="'+esc(it.name||'')+'">▶ Приклад'+(n>1?' ('+n+')':'')+'</button>';
+      var i=h.indexOf('<a class="vbtn"'); if(i>=0)h=h.slice(0,i)+btn+h.slice(i);
+      if(m.poster&&h.indexOf('<div class="fig"></div>')>=0)h=h.replace('<div class="fig"></div>','<div class="fig"><img class="ph" src="'+esc(m.poster)+'" alt=""></div>');
+    }catch(e){}
+    return h; };
+})();
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.clip51-btn'); if(!b)return;
+  e.preventDefault(); e.stopPropagation(); openClipPlayer51(b.getAttribute('data-ck'),b.getAttribute('data-cn'));
+},true);
+
+/* ---------- 3) майстер відео: межі з кадрів + кнопка «🎬 Приклад» ---------- */
+function _frameRange51(e,srcs,v){
+  var S=vidState; if(!S||!S.file||!srcs||!srcs.length)return null;
+  var idx=function(src){ for(var i=0;i<S.frames.length;i++)if(S.frames[i].src===src)return S.frames[i]; return null; };
+  var n=srcs.length, a=0, b=n-1;
+  var arr=Array.isArray(e.frames)?e.frames:(e.frames!=null&&e.frames!==''?[e.frames]:[]);
+  var nums=arr.map(function(x){return parseInt(x,10);}).filter(function(x){return isFinite(x);});
+  if(nums.length){ if((+v||0)>=2){ a=nums[0]-1; b=(nums.length>1?nums[1]:nums[0])-1; } else { a=nums[0]; b=nums[nums.length-1]; }
+    if(b<a){var t=a;a=b;b=t;} a=Math.min(Math.max(a,0),n-1); b=Math.min(Math.max(b,0),n-1); }
+  var fa=idx(srcs[a]), fb=idx(srcs[b]); if(!fa||!fb||fa.t==null||fb.t==null)return null;
+  var ts=S.frames.filter(function(f){return f.t!=null;}).map(function(f){return f.t;}).sort(function(x,y){return x-y;});
+  var step=ts.length>1?(ts[1]-ts[0]):2;
+  return {start:Math.max(0,Math.round((fa.t-step)*10)/10), end:Math.round((fb.t+step)*10)/10};
+}
+(function(){ if(typeof _vw44Map!=='function')return; var _m=_vw44Map;
+  _vw44Map=function(out,srcs){ var res=_m.apply(this,arguments);
+    try{ res.forEach(function(r){ r._clip=_frameRange51(r,srcs,out&&out.v); }); }catch(e){} /* r = копія вправи з відповіді (є r.frames) */
+    return res; };
+})();
+(function(){ if(typeof _vw44SaveOwn!=='function')return; var _so=_vw44SaveOwn;
+  _vw44SaveOwn=function(r){ var ent=_so.apply(this,arguments); try{ if(r&&ent)r._ownEnt=ent; }catch(e){} return ent; };
+})();
+function _clipTargets51(r){
+  var t=[], seen={};
+  var push=function(o){ if(o.key&&seen[o.key])return; if(o.key)seen[o.key]=1; t.push(o); };
+  if(r._ownEnt)push({key:_ck51({own:true,id:r._ownEnt.id}),name:r._ownEnt.name,label:'✎ '+r._ownEnt.name+' (своя)'});
+  (r.cands||[]).forEach(function(c){ var x=c.entry; push({key:_ck51(x),name:x.name,label:(x.own?'✎ ':'📚 ')+x.name}); });
+  if(!r._ownEnt){ var nm=r.name_uk||r.name_en||'Вправа з відео';
+    push({key:'',name:nm,label:'＋ Нова своя вправа «'+nm+'»',make:function(){ var ent=_vw44SaveOwn(r); if(r._done)r._done.own=true; return ent; }}); }
+  return t;
+}
+(function(){ if(typeof _vw44Results!=='function')return; var _vr=_vw44Results;
+  _vw44Results=function(){ var o=_vr.apply(this,arguments);
+    try{ var S=vidState, ov=document.getElementById('vidov'); if(!S||!ov)return o;
+      ov.querySelectorAll('.vw44[data-r]').forEach(function(blk){
+        var r=S.results[+blk.getAttribute('data-r')], acts=blk.querySelector('.vw44-acts'); if(!r||!acts||acts.querySelector('.vw51-clip'))return;
+        if(!S.file||!r._clip)return;
+        var b=document.createElement('button'); b.className='iobtn vw51-clip'; b.type='button'; b.textContent='🎬 Приклад';
+        b.title='Зберегти відрізок '+_fmtT51(r._clip.start)+'–'+_fmtT51(r._clip.end)+' як приклад виконання';
+        acts.appendChild(b);
+        b.onclick=function(){ openClipTrim51({file:S.file,start:r._clip.start,end:r._clip.end,targets:_clipTargets51(r),title:r.name_uk||r.name_en||''}); };
+      });
+    }catch(e){}
+    return o; };
+})();
+
+(function(){ var st=document.createElement('style'); st.textContent=
+   '.tr51-v,.cp51-v{width:100%;max-height:46vh;background:#000;border-radius:12px;display:block;margin-bottom:8px}'
+  +'.tr51-r{width:100%;margin:0 0 8px}.tr51-len{font-size:13px;font-weight:800;margin:0 0 6px}'
+  +'.tr51-note{font-size:11.5px;margin-top:6px}'
+  +'#trimov51,#clipov51{z-index:60}'
+  +'.cp51-list{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;padding-bottom:4px}'
+  +'.cp51-th{flex:0 0 88px;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:#fff}'
+  +'.cp51-th.on{border-color:var(--ink)}.cp51-th img,.cp51-np{width:100%;height:56px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#222;color:#fff}'
+  +'.cp51-th span{display:block;font-size:11px;font-weight:800;padding:3px 5px}'
+  +'.cp51-main{flex:0 0 auto;white-space:nowrap;padding:0 12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--acc)}'
+  +'.clip51-row{display:flex;gap:8px;margin-top:10px}.clip51-row .libadd{display:flex;align-items:center;justify-content:center;text-align:center}'
+  +'.clip51-add{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}'
+  +'.vw51-clip{flex:0 0 auto!important}'
+  +'.clip51-btn{border:none;cursor:pointer;background:var(--acc)}';
+  document.head.appendChild(st); })();
+
+
+/* === mod v52: приклади-посилання YouTube з таймкодами (крок 2) ===
+   Кліп без файлу: {id,src:'yt',yt:'<11 символів>',start,end,dur,poster:'https://i.ytimg.com/vi/<id>/hqdefault.jpg',title,added,main}
+   у тому ж s.exClips[ключ] (v51) — «основний», порядок, видалення спільні; path немає → нічого не видаляється зі сховища.
+   Час — цілі секунди (параметри YouTube start/end цілі). Сховище й вхід не потрібні, лише інтернет під час перегляду.
+   Додавання: бібліотека → «＋ YouTube» → вставити посилання (watch?v=, youtu.be/, shorts/, embed/, live/, m., з t=/start=) →
+     вбудований плеєр (YouTube IFrame API, хост youtube-nocookie) з кнопками «⏱ Початок/Кінець = зараз» і ручним вводом «м:сс».
+     Якщо API не завантажився (офлайн/блокувальник) — лише ручний ввід + звичайний iframe.
+   Показ: у плеєрі v51 замість <video> — YouTube-плеєр без звуку, відрізок по колу (ENDED → seekTo(start));
+     фолбек — iframe з start/end без повтору + «↗ Відкрити в YouTube». */
+var YT_HOST='https://www.youtube-nocookie.com';
+function _ytParse52(u){
+  u=String(u||'').trim(); if(!u)return null;
+  var id=null, m;
+  if(/^[A-Za-z0-9_-]{11}$/.test(u))id=u;
+  else if((m=u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i)))id=m[1];
+  if(!id)return null;
+  var t=0, q=u.match(/[?&#](?:t|start)=([0-9hms:.]+)/i);
+  if(q)t=_ytSec52(q[1])||0;
+  return {id:id,t:t};
+}
+/* "83", "1:23", "1:02:03", "1m23s", "1h2m3s", "90s" → секунди (ціле); погане → null */
+function _ytSec52(v){
+  v=String(v==null?'':v).trim().toLowerCase().replace(',','.'); if(!v)return null;
+  var m;
+  if(/^\d+(\.\d+)?$/.test(v))return Math.round(+v);
+  if((m=v.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/)))return Math.round((+(m[1]||0))*3600+(+m[2])*60+(+m[3]));
+  if((m=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/))&&(m[1]||m[2]||m[3]))return Math.round((+(m[1]||0))*3600+(+(m[2]||0))*60+(+(m[3]||0)));
+  return null;
+}
+function _ytFmt52(s){ s=Math.max(0,Math.round(+s||0)); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return (h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x; }
+function _ytPoster52(id){ return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'; }
+function _ytWatch52(id,t){ return 'https://youtu.be/'+id+(t?'?t='+Math.round(t):''); }
+function _ytEmbed52(id,a,b,auto){ return YT_HOST+'/embed/'+id+'?start='+Math.round(a||0)+(b?'&end='+Math.round(b):'')+
+  '&playsinline=1&rel=0&modestbranding=1'+(auto?'&autoplay=1&mute=1':''); }
+
+var _ytApiP52=null;
+function _ytApi52(){
+  if(window.YT&&window.YT.Player)return Promise.resolve(window.YT);
+  if(_ytApiP52)return _ytApiP52;
+  _ytApiP52=new Promise(function(res,rej){
+    var prev=window.onYouTubeIframeAPIReady, to=setTimeout(function(){ _ytApiP52=null; rej(new Error('YT API timeout')); },8000);
+    window.onYouTubeIframeAPIReady=function(){ clearTimeout(to); try{ if(typeof prev==='function')prev(); }catch(e){} res(window.YT); };
+    var sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; sc.async=true;
+    sc.onerror=function(){ clearTimeout(to); _ytApiP52=null; rej(new Error('YT API load failed')); };
+    document.head.appendChild(sc);
+  });
+  return _ytApiP52;
+}
+
+/* ---------- вікно «приклад з YouTube» ---------- */
+var _yt52=null;
+/* opts: {key, name, url?} */
+function openYtClip52(opts){
+  _yt52={key:opts.key,name:opts.name||'',id:null,start:0,end:null,dur:0,player:null,api:false,watch:null,title:''};
+  var ov=document.getElementById('ytov52');
+  if(!ov){ov=document.createElement('div');ov.id='ytov52';ov.className='pickov';document.body.appendChild(ov);}
+  ov.innerHTML='<div class="pickin"><div class="pickhead"><b>▶ Приклад з YouTube</b><button class="ib" id="yt-close">✕</button></div>'+
+    (_yt52.name?'<p class="pkhint">До вправи: <b>'+esc(_yt52.name)+'</b></p>':'')+
+    '<input class="libsearch" id="yt-url" placeholder="посилання на YouTube (можна з ?t=…)" value="'+esc(opts.url||'')+'">'+
+    '<div id="yt-body"><p class="pkhint">Встав посилання — зʼявиться відео, і ти обереш, з якої по яку секунду показувати.</p></div>'+
+    '<p class="pkhint" id="yt-msg"></p>'+
+    '<button class="iobtn primary" id="yt-save" disabled>💾 Зберегти приклад</button></div>';
+  ov.classList.add('open');
+  var close=function(){ _ytStopWatch52(); try{ _yt52&&_yt52.player&&_yt52.player.destroy&&_yt52.player.destroy(); }catch(e){} _yt52=null; ov.classList.remove('open'); ov.innerHTML=''; };
+  document.getElementById('yt-close').onclick=close;
+  var inp=document.getElementById('yt-url');
+  inp.oninput=function(){ _ytLoad52(inp.value); };
+  document.getElementById('yt-save').onclick=function(){ _ytSave52(close); };
+  if(opts.url)_ytLoad52(opts.url);
+  setTimeout(function(){ try{inp.focus();}catch(e){} },0);
+}
+function _ytMsg52(m){ var p=document.getElementById('yt-msg'); if(p)p.textContent=m||''; }
+function _ytStopWatch52(){ if(_yt52&&_yt52.watch){ clearInterval(_yt52.watch); _yt52.watch=null; } }
+function _ytLoad52(url){
+  var Y=_yt52; if(!Y)return;
+  var p=_ytParse52(url), sv=document.getElementById('yt-save');
+  if(!p){ if(String(url||'').trim())_ytMsg52('Це не схоже на посилання YouTube'); else _ytMsg52(''); if(sv)sv.disabled=true; return; }
+  _ytMsg52('');
+  if(p.id===Y.id){ return; }
+  _ytStopWatch52(); try{ Y.player&&Y.player.destroy&&Y.player.destroy(); }catch(e){}
+  Y.id=p.id; Y.start=p.t||0; Y.end=Y.start+20; Y.dur=0; Y.player=null; Y.api=false; Y.title='';
+  var body=document.getElementById('yt-body');
+  body.innerHTML='<div class="yt52-frame"><div id="yt-pl"></div></div>'+
+    '<div class="yt52-row"><label class="oe50-l">Початок</label><input class="libsearch yt52-t" id="yt-s" value="'+_ytFmt52(Y.start)+'">'+
+      '<button class="iobtn yt52-now" id="yt-sn" hidden>⏱ зараз</button></div>'+
+    '<div class="yt52-row"><label class="oe50-l">Кінець</label><input class="libsearch yt52-t" id="yt-e" value="'+_ytFmt52(Y.end)+'">'+
+      '<button class="iobtn yt52-now" id="yt-en" hidden>⏱ зараз</button></div>'+
+    '<div class="tr51-len" id="yt-len"></div>'+
+    '<button class="iobtn" id="yt-play">▶ Програти відрізок</button>';
+  if(sv)sv.disabled=false;
+  _ytLen52();
+  var rd=function(which){ var el=document.getElementById(which==='s'?'yt-s':'yt-e'), v=_ytSec52(el.value);
+    if(v==null){ el.classList.add('bad'); return; } el.classList.remove('bad');
+    if(which==='s')Y.start=v; else Y.end=v; _ytLen52(); };
+  document.getElementById('yt-s').oninput=function(){ rd('s'); };
+  document.getElementById('yt-e').oninput=function(){ rd('e'); };
+  var id=Y.id;
+  videoTitle(_ytWatch52(id)).then(function(t){ if(_yt52&&_yt52.id===id&&t)_yt52.title=String(t).slice(0,120); }).catch(function(){});
+  _ytApi52().then(function(YT){
+    if(!_yt52||_yt52.id!==id)return;
+    Y.api=true;
+    Y.player=new YT.Player('yt-pl',{host:YT_HOST,videoId:id,width:'100%',height:'100%',
+      playerVars:{start:Y.start,playsinline:1,rel:0,modestbranding:1,mute:1},
+      events:{onReady:function(e){ if(!_yt52||_yt52.id!==id)return; try{ Y.dur=Math.floor(e.target.getDuration()||0); }catch(x){} _ytLen52();
+        ['yt-sn','yt-en'].forEach(function(b){ var n=document.getElementById(b); if(n)n.hidden=false; }); }}});
+    document.getElementById('yt-sn').onclick=function(){ _ytNow52('s'); };
+    document.getElementById('yt-en').onclick=function(){ _ytNow52('e'); };
+  }).catch(function(){
+    if(!_yt52||_yt52.id!==id)return;
+    var pl=document.getElementById('yt-pl');
+    if(pl)pl.outerHTML='<iframe id="yt-if" src="'+_ytEmbed52(id,Y.start,0,false)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    _ytMsg52('Плеєр YouTube без керування часом — впиши початок і кінець вручну (м:сс).');
+  });
+  document.getElementById('yt-play').onclick=function(){ _ytPlaySeg52(); };
+}
+function _ytNow52(which){
+  var Y=_yt52; if(!Y||!Y.player||!Y.player.getCurrentTime)return;
+  var t=Math.round(Y.player.getCurrentTime()||0);
+  if(which==='s')Y.start=t; else Y.end=t;
+  var el=document.getElementById(which==='s'?'yt-s':'yt-e'); if(el){ el.value=_ytFmt52(t); el.classList.remove('bad'); }
+  _ytLen52();
+}
+function _ytCheck52(){
+  var Y=_yt52; if(!Y||!Y.id)return 'Встав посилання на YouTube';
+  if(Y.start==null||Y.end==null)return 'Перевір формат часу (м:сс)';
+  if(Y.end<Y.start+1)return 'Кінець має бути щонайменше на 1 с пізніше за початок';
+  if(Y.dur&&Y.start>=Y.dur)return 'Початок за межами відео ('+_ytFmt52(Y.dur)+')';
+  return '';
+}
+function _ytLen52(){
+  var Y=_yt52, el=document.getElementById('yt-len'); if(!Y||!el)return;
+  if(Y.dur&&Y.end>Y.dur){ Y.end=Y.dur; var e=document.getElementById('yt-e'); if(e)e.value=_ytFmt52(Y.end); }
+  var err=_ytCheck52();
+  el.textContent=err?err:('Відрізок: '+_ytFmt52(Y.start)+' – '+_ytFmt52(Y.end)+' · '+(Y.end-Y.start)+' с'+(Y.dur?' (відео '+_ytFmt52(Y.dur)+')':''));
+  el.classList.toggle('bad',!!err);
+}
+function _ytPlaySeg52(){
+  var Y=_yt52; if(!Y||_ytCheck52())return;
+  if(Y.player&&Y.player.seekTo){
+    _ytStopWatch52();
+    try{ Y.player.seekTo(Y.start,true); Y.player.playVideo(); }catch(e){}
+    Y.watch=setInterval(function(){ try{ if(_yt52&&Y.player.getCurrentTime()>=Y.end){ Y.player.pauseVideo(); _ytStopWatch52(); } }catch(e){ _ytStopWatch52(); } },250);
+  } else { var f=document.getElementById('yt-if'); if(f)f.src=_ytEmbed52(Y.id,Y.start,Y.end,true); }
+}
+function _ytSave52(close){
+  var Y=_yt52; if(!Y)return; var err=_ytCheck52(); if(err){ _ytMsg52(err); return; }
+  var c=_addClip51(Y.key,{id:uid('clip_'),src:'yt',yt:Y.id,start:Y.start,end:Y.end,dur:Y.end-Y.start,poster:_ytPoster52(Y.id),
+    title:Y.title||'YouTube',added:Date.now(),main:false});
+  var id=Y.id;
+  if(!Y.title)videoTitle(_ytWatch52(id)).then(function(t){ if(t){ c.title=String(t).slice(0,120); touch(); } }).catch(function(){});
+  toast('Приклад з YouTube збережено'+(Y.name?': '+Y.name:''));
+  close(); _refreshAfterClip51();
+}
+
+/* ---------- показ у плеєрі v51 ---------- */
+(function(){ var _cu=_clipUrl51; _clipUrl51=function(path){ if(!path)return Promise.reject(new Error('NO_PATH')); return _cu.apply(this,arguments); }; })();
+var _ytPl52=null;
+(function(){ var _rp=_renderPlayer51;
+  _renderPlayer51=function(){
+    try{ if(_ytPl52){ clearInterval(_ytPl52.watch); _ytPl52.p&&_ytPl52.p.destroy&&_ytPl52.p.destroy(); } }catch(e){} _ytPl52=null;
+    var o=_rp.apply(this,arguments);
+    try{
+      var P=_pl51; if(!P)return o;
+      var c=_clips51(P.key).find(function(x){return x.id===P.id;}); if(!c||c.src!=='yt')return o;
+      var wrap=document.querySelector('#clipov51 .cp51-wrap'); if(!wrap)return o;
+      wrap.innerHTML='<div class="yt52-frame"><div id="cp-yt"></div></div>'+
+        '<p class="pkhint" id="cp52-msg">'+esc(_ytFmt52(c.start)+' – '+_ytFmt52(c.end))+(c.title?' · '+esc(c.title):'')+
+        ' · <a href="'+_ytWatch52(c.yt,c.start)+'" target="_blank" rel="noopener">↗ YouTube</a></p>';
+      var cid=c.id;
+      _ytApi52().then(function(YT){
+        if(!_pl51||_pl51.id!==cid||!document.getElementById('cp-yt'))return;
+        var st={p:null,watch:null}; _ytPl52=st;
+        st.p=new YT.Player('cp-yt',{host:YT_HOST,videoId:c.yt,width:'100%',height:'100%',
+          playerVars:{start:c.start,end:c.end,autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1},
+          events:{onReady:function(e){ try{ e.target.mute(); e.target.playVideo(); }catch(x){} },
+            onStateChange:function(e){ if(e.data===0){ try{ e.target.seekTo(c.start,true); e.target.playVideo(); }catch(x){} } }}});
+        /* підстраховка: деякі вбудовування ігнорують end — зупиняємо самі */
+        st.watch=setInterval(function(){ try{ if(st.p&&st.p.getCurrentTime&&st.p.getCurrentTime()>=c.end+0.3)st.p.seekTo(c.start,true); }catch(x){} },500);
+      }).catch(function(){
+        var d=document.getElementById('cp-yt'); if(!d)return;
+        d.outerHTML='<iframe src="'+_ytEmbed52(c.yt,c.start,c.end,true)+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      });
+    }catch(e){}
+    return o; };
+})();
+/* закрили плеєр — прибрати YouTube-таймер */
+document.addEventListener('click',function(e){
+  if(!_ytPl52)return; var t=e.target;
+  if(t&&(t.id==='cp-close'||t.id==='clipov51')){ try{ clearInterval(_ytPl52.watch); }catch(x){} _ytPl52=null; }
+},true);
+
+/* ---------- бібліотека: кнопка «＋ YouTube» ---------- */
+(function(){ var _rr=renderLibResults; renderLibResults=function(){ var o=_rr.apply(this,arguments);
+  try{ var box=document.getElementById('lib-results'); if(box)box.querySelectorAll('.libcard[data-id]').forEach(function(card){
+    var row=card.querySelector('.clip51-row'); if(!row||row.querySelector('.yt52-add'))return;
+    var id=card.getAttribute('data-id'), x=LIBALL().find(function(e){return e.id===id;}); if(!x)return;
+    var b=document.createElement('button'); b.type='button'; b.className='libadd yt52-add'; b.textContent='＋ YouTube';
+    row.appendChild(b);
+    b.onclick=function(e){ e.stopPropagation(); openYtClip52({key:_ck51(x),name:x.name}); };
+  }); }catch(e){}
+  return o; }; })();
+
+(function(){ var st=document.createElement('style'); st.textContent=
+   '#ytov52{z-index:60}'
+  +'.yt52-frame{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;margin-bottom:8px}'
+  +'.yt52-frame>div,.yt52-frame>iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}'
+  +'.yt52-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}.yt52-row .oe50-l{flex:0 0 64px;margin:0}'
+  +'.yt52-row .yt52-t{flex:1;min-width:0;margin:0!important}.yt52-row .yt52-now{flex:0 0 auto!important;width:auto!important;margin:0!important;padding:9px 12px}'
+  +'.yt52-t.bad{border-color:var(--red);color:var(--red)}#yt-len.bad{color:var(--red)}'
+  +'.yt52-add{background:#fff!important;color:#c4302b!important;border:1px solid #f0c8c5!important}'
+  +'#yt-save[disabled]{opacity:.5}';
+  document.head.appendChild(st); })();
+
+
+/* === mod v53: запис фрагмента з іншої вкладки браузера (крок 3) + тривалість у WebM ===
+   (A) _webmFixDur53(blob, ms): MediaRecorder пише WebM без Duration (у <video> duration=Infinity) → майстер не міг
+       витягти кадри, а обрізка не знала довжини. Патчимо заголовок: Segment → Info → Duration (float64, в одиницях
+       TimecodeScale), Info перезаписується з 8-байтовим розміром; Segment з невідомим розміром (так пише MediaRecorder)
+       не чіпаємо, з відомим — теж переписуємо розмір. Працює лише з голови файлу (≤256 КБ), решта байтів — без змін.
+       Якщо структура не та — повертаємо вихідний blob. Застосовано і до кліпів v51 (обгортка _recordClip51).
+   (B) Майстер відео, крок «Завантаж»: «🖥 Записати з вкладки» (лише де є getDisplayMedia — компʼютер).
+       getDisplayMedia (вкладка, без звуку, ≤480p/25 fps через constraints) → MediaRecorder ПРЯМО з потоку, без canvas:
+       поки ти дивишся відео в іншій вкладці, наша прихована, і малювання в canvas там зупиняється.
+       Стоп — кнопкою, «Припинити доступ» у браузері або автоматично через 3 хв. Результат стає звичайним відеофайлом
+       майстра (vidState.file) і одразу йде у витягування кадрів → перегляд → розпізнавання → «🎬 Приклад» (v51).
+       Сирий запис нікуди не вивантажується; у хмару йдуть лише обрізані кліпи-приклади. */
+var TAB_REC_MAX=180;
+
+/* ---------- (A) Duration у WebM ---------- */
+function _ebmlVint53(b,p,keep){
+  if(p>=b.length)return null; var f=b[p], len=1, mask=0x80;
+  while(len<=8&&!(f&mask)){len++;mask>>=1;} if(len>8||p+len>b.length)return null;
+  var v=keep?f:(f&(mask-1)), all=(f&(mask-1))===(mask-1);
+  for(var i=1;i<len;i++){ v=v*256+b[p+i]; if(b[p+i]!==0xFF)all=false; }
+  return {len:len,val:v,unknown:!keep&&all};
+}
+function _ebmlSize8_53(n){ var o=new Uint8Array(8); o[0]=0x01; for(var i=7;i>=1;i--){ o[i]=n%256; n=Math.floor(n/256); } return o; }
+function _webmPatch53(b,ms){
+  var p=0, id=_ebmlVint53(b,p,true); if(!id||id.val!==0x1A45DFA3)return null;
+  var sz=_ebmlVint53(b,p+id.len); if(!sz||sz.unknown)return null; p+=id.len+sz.len+sz.val;
+  var sid=_ebmlVint53(b,p,true); if(!sid||sid.val!==0x18538067)return null;
+  var ssz=_ebmlVint53(b,p+sid.len); if(!ssz)return null;
+  var segStart=p, segSizePos=p+sid.len, segDataPos=p+sid.len+ssz.len; p=segDataPos;
+  while(p<b.length){
+    var cid=_ebmlVint53(b,p,true), csz=cid&&_ebmlVint53(b,p+cid.len); if(!cid||!csz)return null;
+    var dpos=p+cid.len+csz.len;
+    if(cid.val===0x1549A966){
+      if(csz.unknown||dpos+csz.val>b.length)return null;
+      var end=dpos+csz.val, q=dpos, scale=1000000, kids=[];
+      while(q<end){ var kid=_ebmlVint53(b,q,true), ksz=kid&&_ebmlVint53(b,q+kid.len); if(!kid||!ksz||ksz.unknown)return null;
+        var kd=q+kid.len+ksz.len, ke=kd+ksz.val; if(ke>end)return null;
+        if(kid.val===0x2AD7B1){ var sc=0; for(var i=kd;i<ke;i++)sc=sc*256+b[i]; if(sc>0)scale=sc; }
+        if(kid.val!==0x4489)kids.push(b.subarray(q,ke));
+        q=ke; }
+      var dv=new DataView(new ArrayBuffer(11)); dv.setUint8(0,0x44); dv.setUint8(1,0x89); dv.setUint8(2,0x88);
+      dv.setFloat64(3,ms*1000000/scale);
+      var body=kids.reduce(function(a,k){return a+k.length;},0)+11;
+      var parts=[b.subarray(0,p), new Uint8Array([0x15,0x49,0xA9,0x66]), _ebmlSize8_53(body)].concat(kids,[new Uint8Array(dv.buffer), b.subarray(end)]);
+      var tot=parts.reduce(function(a,x){return a+x.length;},0), out=new Uint8Array(tot), o=0;
+      parts.forEach(function(x){ out.set(x,o); o+=x.length; });
+      var delta=tot-b.length;
+      if(!ssz.unknown){ /* відомий розмір сегмента — переписуємо його 8-байтовим числом (зсуваємо, якщо був коротший) */
+        var ns=_ebmlSize8_53(ssz.val+delta+(8-ssz.len));
+        var o2=new Uint8Array(out.length+(8-ssz.len)); o2.set(out.subarray(0,segSizePos),0); o2.set(ns,segSizePos);
+        o2.set(out.subarray(segSizePos+ssz.len),segSizePos+8); out=o2; }
+      return out;
+    }
+    if(cid.val===0x1F43B675)return null; /* дійшли до кластерів — Info нема */
+    if(csz.unknown)return null;
+    p=dpos+csz.val;
+  }
+  return null;
+}
+async function _webmFixDur53(blob,ms){
+  try{
+    if(!blob||!(ms>0))return blob;
+    var HEAD=Math.min(blob.size,262144), head=new Uint8Array(await blob.slice(0,HEAD).arrayBuffer());
+    var patched=_webmPatch53(head,ms); if(!patched)return blob;
+    return new Blob([patched,blob.slice(HEAD)],{type:blob.type||'video/webm'});
+  }catch(e){ return blob; }
+}
+(function(){ if(typeof _recordClip51!=='function')return; var _rc=_recordClip51;
+  _recordClip51=function(){ return _rc.apply(this,arguments).then(function(out){
+    return _webmFixDur53(out.blob,(out.dur||0)*1000).then(function(b){ out.blob=b; return out; }); }); };
+})();
+
+/* ---------- (B) запис із вкладки ---------- */
+function _tabRecOk53(){ return !!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&typeof MediaRecorder!=='undefined'&&_clipMime51()); }
+var _trec53=null;
+async function startTabRec53(){
+  var S=vidState; if(!S||_trec53)return;
+  if(!_tabRecOk53()){ S.msg='Запис вкладки доступний лише в Chrome/Edge на компʼютері.'; renderVideoWizard(); return; }
+  var stream;
+  try{
+    stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:25,max:30},height:{ideal:480,max:720}},
+      audio:false,preferCurrentTab:false,selfBrowserSurface:'exclude',surfaceSwitching:'include',monitorTypeSurfaces:'exclude'});
+  }catch(e){
+    S.msg=(e&&e.name==='NotAllowedError')?'Запис скасовано — дозволь доступ до вкладки, щоб записати.':('Не вдалося почати запис: '+String((e&&e.message)||e));
+    renderVideoWizard(); return;
+  }
+  var tr=stream.getVideoTracks()[0];
+  try{ await tr.applyConstraints({height:{max:480},frameRate:{max:25}}); }catch(e){}
+  var rec;
+  try{ rec=new MediaRecorder(stream,{mimeType:_clipMime51(),videoBitsPerSecond:900000}); }
+  catch(e){ stream.getTracks().forEach(function(t){t.stop();}); S.msg='Браузер не зміг записати цей потік.'; renderVideoWizard(); return; }
+  var R=_trec53={rec:rec,stream:stream,chunks:[],t0:Date.now(),timer:null,stopping:false};
+  rec.ondataavailable=function(e){ if(e.data&&e.data.size)R.chunks.push(e.data); };
+  rec.onstop=function(){ _finishTabRec53(R); };
+  tr.onended=function(){ stopTabRec53(); };   /* «Припинити доступ» у панелі браузера */
+  rec.start(1000);
+  var rb0=document.querySelector('#vidov button#vw53-rec'); if(rb0)rb0.disabled=true;
+  R.timer=setInterval(function(){ var s=(Date.now()-R.t0)/1000; _tabRecTick53(s); if(s>=TAB_REC_MAX)stopTabRec53(); },500);
+  _tabRecPanel53();
+}
+function stopTabRec53(){
+  var R=_trec53; if(!R||R.stopping)return; R.stopping=true; clearInterval(R.timer);
+  R.ms=Date.now()-R.t0;
+  try{ if(R.rec.state!=='inactive')R.rec.stop(); else _finishTabRec53(R); }catch(e){ _finishTabRec53(R); }
+  R.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
+}
+async function _finishTabRec53(R){
+  if(R.done)return; R.done=true; _trec53=null;
+  var S=vidState; var blob=new Blob(R.chunks,{type:'video/webm'});
+  if(!S)return;
+  if(!blob.size||(R.ms||0)<1000){ S.msg='Запис порожній або коротший за 1 с — спробуй ще раз.'; renderVideoWizard(); return; }
+  blob=await _webmFixDur53(blob,R.ms);
+  var d=new Date(), nm='Запис вкладки '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+'.webm';
+  var file; try{ file=new File([blob],nm,{type:'video/webm'}); }catch(e){ file=blob; file.name=nm; }
+  S.file=file; S.msg='';
+  renderVideoWizard();
+  var go=document.getElementById('vw-extract');
+  if(go){ toast('Запис готовий ('+_ytFmt52(R.ms/1000)+') — витягую кадри'); go.click(); }
+}
+function _tabRecTick53(s){ var el=document.getElementById('tr53-time'); if(el)el.textContent=_ytFmt52(s)+' / '+_ytFmt52(TAB_REC_MAX); }
+function _tabRecPanel53(){
+  var ov=document.getElementById('vidov'), pin=ov&&ov.querySelector('.pickin'); if(!pin)return;
+  var old=document.getElementById('tr53-panel'); if(old)old.remove();
+  var d=document.createElement('div'); d.id='tr53-panel'; d.className='tr53-panel';
+  d.innerHTML='<div class="tr53-dot"></div><div class="tr53-txt"><b>Запис вкладки</b> <span id="tr53-time">0:00 / '+_ytFmt52(TAB_REC_MAX)+'</span>'+
+    '<div class="tr53-hint">Перейди у вкладку з відео й програй потрібний фрагмент. Потім повернись сюди й натисни «Стоп».</div></div>'+
+    '<button class="iobtn primary tr53-stop" id="tr53-stop">■ Стоп</button>';
+  pin.insertBefore(d,pin.children[1]||null);
+  document.getElementById('tr53-stop').onclick=stopTabRec53;
+}
+/* кнопки на кроці «Завантаж» */
+(function(){ var _rv=renderVideoWizard;
+  renderVideoWizard=function(){ var o=_rv.apply(this,arguments);
+    try{
+      var S=vidState; if(!S||S.stage!=='load')return o;
+      var ov=document.getElementById('vidov'), fi=document.getElementById('vw-file'); if(!fi||document.getElementById('vw53-rec'))return o;
+      var box=document.createElement('div'); box.className='tr53-box';
+      var link=String(S.videoUrl||'').trim(), canOpen=/^https?:\/\//i.test(link);
+      box.innerHTML=_tabRecOk53()
+        ?('<div class="ph2" style="margin:10px 0 4px">🖥 Або запиши з вкладки браузера</div>'+
+          '<p class="pkhint">Для YouTube/Facebook без завантаження: відкрий відео в іншій вкладці, натисни «Записати», обери ту вкладку й програй фрагмент (до '+(TAB_REC_MAX/60)+' хв, без звуку).</p>'+
+          '<div class="pkrow2"><button class="iobtn" id="vw53-open"'+(canOpen?'':' disabled')+'>↗ Відкрити посилання</button>'+
+          '<button class="iobtn primary" id="vw53-rec"'+(_trec53?' disabled':'')+'>● Записати з вкладки</button></div>')
+        :'<p class="pkhint" id="vw53-rec">🖥 Запис із вкладки працює в Chrome/Edge на компʼютері.</p>';
+      var lf0=document.getElementById('vw-link'), anchor=lf0||fi; anchor.parentNode.insertBefore(box,anchor.nextSibling); /* під полем посилання */
+      if(S.file&&!(fi.files&&fi.files.length)){
+        var nm=document.createElement('p'); nm.className='pkhint'; nm.textContent='Обране відео: '+(S.file.name||'запис');
+        fi.parentNode.insertBefore(nm,fi.nextSibling); }
+      var ob=document.getElementById('vw53-open'); if(ob)ob.onclick=function(){ window.open(String(vidState.videoUrl||'').trim(),'_blank','noopener'); };
+      var rb=ov.querySelector('button#vw53-rec'); if(rb)rb.onclick=function(){ startTabRec53(); };
+      var lf=document.getElementById('vw-link'); if(lf&&ob){ lf.addEventListener('input',function(){ ob.disabled=!/^https?:\/\//i.test(lf.value.trim()); }); }
+      if(_trec53)_tabRecPanel53();
+    }catch(e){}
+    return o; };
+})();
+/* закрили майстер під час запису — зупиняємо, щоб не писати вічно */
+document.addEventListener('click',function(e){ if(_trec53&&e.target&&e.target.id==='vw-close')stopTabRec53(); },true);
+
+(function(){ var st=document.createElement('style'); st.textContent=
+   '.tr53-panel{display:flex;gap:10px;align-items:center;border:2px solid #e0453a;background:#fff4f3;border-radius:12px;padding:10px;margin:0 0 10px}'
+  +'.tr53-dot{flex:0 0 12px;height:12px;border-radius:50%;background:#e0453a;animation:tr53b 1s infinite}'
+  +'@keyframes tr53b{50%{opacity:.25}}.tr53-txt{flex:1;font-size:13px}.tr53-hint{font-size:11.5px;color:var(--ink2);margin-top:3px}'
+  +'.tr53-stop{flex:0 0 auto!important;width:auto!important;margin:0!important;background:#e0453a!important;border-color:#e0453a!important}'
+  +'.tr53-box .pkrow2 .iobtn{margin:0}.tr53-box .iobtn[disabled]{opacity:.5}';
+  document.head.appendChild(st); })();
 </script>
 </body></html>
