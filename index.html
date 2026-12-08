@@ -802,6 +802,7 @@ function renderPlanDay(p,idx){
   if(!day){panel.innerHTML='<p class="empty">День не знайдено.</p>';return;}
   panel.innerHTML='<p class="lead">Завантаження…</p>';
   ensureLib().then(()=>{
+    if(cur!==tab)return; /* v59: поки вантажилась база, відкрили інший екран — не затираємо його днем */
     const cards=day.items.map((it,i)=>planCardHTML(p,it,i+1,tab)).join('');
     panel.innerHTML='<p class="lead">'+esc(p.name)+' · '+esc(day.name)+' · '+(day.place==='home'?'вдома':'зал')+'</p>'+
       (day.warm&&p.warmNote?'<div class="pcard"><div class="ph2">Розминка</div><p class="empty" style="margin:0">'+esc(p.warmNote)+'</p></div>':'')+
@@ -6872,5 +6873,196 @@ function _wirePk58(q){
   q.addEventListener('compositionstart',function(){ comp=true; });
   q.addEventListener('compositionend',function(){ comp=false; pickQ=q.value; later(); });
 }
+
+/* === mod v59: стабільність на телефоні — екран не скидається при поверненні в додаток і після холодного старту ===
+   Причини «скидання відкритої вправи» (обидві відтворено в Chrome зі справжнім supabase-js):
+   A. supabase-js шле SIGNED_IN щоразу, коли додаток знову стає видимим (hidden→visible: екран телефона ввімкнувся,
+      повернувся з YouTube). onAuthStateChange кликав pullRemote(), а там умова rT>=lT: коли дані вже синхронні,
+      час РІВНИЙ → render(cur) → день будувався з нуля, window.scrollTo(0), розгорнуті блоки закривались.
+   B. Android вивантажує фоновий додаток із памʼяті; після холодного старту v25 завжди веде на «Плани»,
+      а позиція (вкладка, прокрутка) ніде не зберігалась.
+   Що робить модуль:
+   1. pullRemote перевизначено: порівнюється updated_at СТАНУ (data.data.updated_at, фолбек — колонка); перемальовуємо
+      ЛИШЕ коли віддалене строго новіше; рівне → нічого; старіше → pushRemote. Одночасні виклики зливаються в один.
+   2. Зовнішня обгортка render: повторний рендер ТІЄЇ Ж вкладки дня (a|b|dN) зберігає вигляд (_capture59 → _settle59):
+      якір (картка data-key + її відступ від верху вікна), розгорнуті блоки (.js-alt/.note-btn/.dyn-btn → сусідній бокс),
+      відкриті <details>. Стосується й «Скинути день», «Завершити», зміни мови тощо — нагору більше не кидає.
+   3. Стан екрана — localStorage 'trener_ui_v1' (ЛИШЕ цей пристрій: у Supabase НЕ йде, у s НЕ лежить):
+      {v,t,sess,plan,cur,view}. Пишеться при прокрутці / кліку / рендері / згортанні додатка. На старті, якщо запису
+      менше UI_TTL59 (4 год), сесія була активна й активний план той самий — вмикаємо _sessReady і відкриваємо ту саму
+      вкладку на тому самому місці (замість «Планів»). Після «Завершити день» сесія в записі позначається завершеною.
+   4. Screen Wake Lock: поки відкрита вкладка дня й були дотики за останні WAKE_IDLE59 (10 хв) — екран не гасне.
+   Правка на місці: renderPlanDay — if(cur!==tab)return; в ensureLib().then (стартовий рендер дня домальовувався поверх «Планів»;
+   раніше це маскував зайвий render(cur) після синку).
+   Нових рядків інтерфейсу немає. Десктоп: ті самі файли й поведінка (зник лише стрибок нагору після повернення у вкладку). */
+var UI_KEY59='trener_ui_v1', UI_TTL59=4*60*60*1000, WAKE_IDLE59=10*60*1000;
+var _st59=null, _ended59=false, _saveT59=null, _pull59=null, _pullAt59=0;
+var _wl59=null, _wlReq59=false, _lastAct59=Date.now();
+function _isDay59(t){ return /^(a|b|d\d+)$/.test(String(t||'')); }
+function _uiLoad59(){ try{ var o=JSON.parse(localStorage.getItem(UI_KEY59)); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
+function _sig59(b){ return String(b.className||'').replace(/(^|\s)(open|has)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim(); }
+function _boxOpen59(b){ var x=b&&b.nextElementSibling; if(!x)return false; if(x.classList&&x.classList.contains('open'))return true; var d=x.style?x.style.display:''; return !!d&&d!=='none'; }
+function _cards59(){ return panel?panel.querySelectorAll('article.card[data-key]'):[]; }
+function _cardByKey59(k){ var c=_cards59(); for(var i=0;i<c.length;i++){ if(c[i].getAttribute('data-key')===k)return c[i]; } return null; }
+function _scrollY59(){ return Math.max(0,Math.round(window.scrollY||window.pageYOffset||0)); }
+/* знімок вигляду: якір + розгорнуте */
+function _capture59(){
+  var v={y:_scrollY59()};
+  if(!panel)return v;
+  var cs=_cards59(), i, j, op=[], det=[];
+  for(i=0;i<cs.length;i++){ var r=cs[i].getBoundingClientRect(); if(r.bottom>90){ v.k=cs[i].getAttribute('data-key'); v.i=i; v.o=Math.round(r.top*100)/100; break; } }
+  for(i=0;i<cs.length;i++){ var bs=cs[i].querySelectorAll('.js-alt,.note-btn,.dyn-btn');
+    for(j=0;j<bs.length;j++){ if(_boxOpen59(bs[j]))op.push([cs[i].getAttribute('data-key'),_sig59(bs[j])]); } }
+  var ds=panel.querySelectorAll('details'); for(i=0;i<ds.length;i++){ if(ds[i].open)det.push(i); }
+  if(op.length)v.op=op;
+  if(det.length){ v.det=det; v.dn=ds.length; }
+  return v;
+}
+function _uiSave59(){
+  clearTimeout(_saveT59); _saveT59=null;
+  try{
+    /* поки вигляд відновлюється — у запис іде ЦІЛЬОВИЙ вигляд, а не проміжний («Завантаження…», прокрутка 0) */
+    var o={v:1,t:Date.now(),sess:!!(_sessReady&&!_ended59),plan:s.activePlan||'builtin',cur:String(cur||''),view:_st59?_st59.view:_capture59()};
+    localStorage.setItem(UI_KEY59,JSON.stringify(o));
+  }catch(e){}
+}
+function _uiSaveSoon59(ms){ if(_saveT59)return; _saveT59=setTimeout(_uiSave59,ms||300); }
+function _scrollTo59(y){
+  y=Math.max(0,y); if(Math.abs((window.scrollY||window.pageYOffset||0)-y)<0.5)return;   /* без округлення — інакше якір «пливе» на 1px за рендер */
+  try{ window.scrollTo({top:y,left:0,behavior:'instant'}); }catch(e){ try{ window.scrollTo(0,y); }catch(e2){} }
+}
+/* один прохід відновлення: розгорнути блоки (кожен — щонайбільше раз), <details>, поставити якір */
+function _pass59(){
+  var st=_st59; if(!st||!panel)return;
+  var v=st.view||{}, i, j;
+  if(v.op){ for(i=0;i<v.op.length;i++){ var id=v.op[i][0]+'|'+v.op[i][1]; if(st.done[id])continue;
+      var c=_cardByKey59(v.op[i][0]); if(!c)continue;
+      var bs=c.querySelectorAll('.js-alt,.note-btn,.dyn-btn'), b=null;
+      for(j=0;j<bs.length;j++){ if(_sig59(bs[j])===v.op[i][1]){ b=bs[j]; break; } }
+      if(!b)continue; st.done[id]=1; if(!_boxOpen59(b)){ try{ b.click(); }catch(e){} } } }
+  if(v.det){ var ds=panel.querySelectorAll('details');
+    if(ds.length===v.dn){ for(i=0;i<v.det.length;i++){ var d=ds[v.det[i]]; if(d&&!d.open&&!st.done['d'+v.det[i]]){ st.done['d'+v.det[i]]=1; d.open=true; } } } }
+  var y=null, cs=_cards59();
+  if(v.k!=null){ var a=_cardByKey59(v.k)||cs[v.i]||null; if(a)y=(window.scrollY||window.pageYOffset||0)+a.getBoundingClientRect().top-(v.o||0); }
+  else if(!st.day||cs.length){ y=v.y||0; }
+  if(y!=null){ st.hit=true; _scrollTo59(y); }
+}
+function _settleStop59(){ var st=_st59; if(!st)return; _st59=null; try{ if(st.obs)st.obs.disconnect(); }catch(e){} clearInterval(st.iv); _uiSaveSoon59(60); }
+/* тримаємо вигляд, поки сторінка «досипається» (кроки розминки, кнопки модулів, база вправ на холодному старті) */
+function _settle59(view,day){
+  if(!view)return;
+  var old=_st59; if(old){ try{ if(old.obs)old.obs.disconnect(); }catch(e){} clearInterval(old.iv); }
+  var st=_st59={view:view,day:!!day,done:{},hit:false,t0:Date.now(),last:Date.now(),iv:0,obs:null};
+  _pass59();
+  Promise.resolve().then(function(){ if(_st59===st)_pass59(); });
+  if(window.MutationObserver&&panel){
+    try{ st.obs=new MutationObserver(function(){ if(_st59!==st)return; st.last=Date.now(); _pass59(); }); st.obs.observe(panel,{childList:true,subtree:true}); }catch(e){ st.obs=null; }
+  }
+  st.iv=setInterval(function(){
+    if(_st59!==st){ clearInterval(st.iv); return; }
+    _pass59(); var n=Date.now();
+    if((st.hit&&n-st.t0>1500&&n-st.last>1200)||n-st.t0>8000)_settleStop59();
+  },200);
+}
+/* --- 1. синхронізація без зайвого перемальовування --- */
+function _redraw59(){
+  var t=String(cur||''), y=_scrollY59(), day=_isDay59(t);
+  try{ render(cur); }catch(e){}
+  if(!day&&String(cur||'')===t&&!_st59)_settle59({y:y},false);
+}
+pullRemote=function(){
+  if(!sb||!user)return Promise.resolve();
+  if(_pull59&&Date.now()-_pullAt59<20000)return _pull59;   /* завислий запит не блокує наступні довше 20 с */
+  var p=(async function(){
+    try{
+      var res=await sb.from('progress').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+      if(res.error)throw res.error;
+      var data=res.data;
+      if(data&&data.data){
+        var rT=(+data.data.updated_at)||new Date(data.updated_at).getTime()||0, lT=s.updated_at||0;
+        if(rT>lT){ s=normalize(data.data); persist(); _redraw59(); setSyncStatus('Синхронізовано ✓'); }
+        else if(rT<lT){ await pushRemote(); }
+        else{ setSyncStatus('Синхронізовано ✓'); }
+      }else{ await pushRemote(); }
+    }catch(e){ setSyncStatus('Не вдалось завантажити'); }
+  })();
+  _pull59=p; _pullAt59=Date.now();
+  var clr=function(){ if(_pull59===p)_pull59=null; };
+  p.then(clr,clr);
+  return p;
+};
+/* --- 4. екран не гасне під час тренування --- */
+function _wakeWant59(){ return !!(_sessReady&&_isDay59(cur)&&document.visibilityState==='visible'&&Date.now()-_lastAct59<WAKE_IDLE59); }
+function _wakeSync59(){
+  try{
+    if(!navigator.wakeLock||!navigator.wakeLock.request)return;
+    if(_wakeWant59()){
+      if(_wl59||_wlReq59)return; _wlReq59=true;
+      navigator.wakeLock.request('screen').then(function(l){
+        _wlReq59=false; _wl59=l;
+        try{ l.addEventListener('release',function(){ if(_wl59===l)_wl59=null; }); }catch(e){}
+        if(!_wakeWant59())_wakeSync59();
+      },function(){ _wlReq59=false; });
+    }else if(_wl59){ var l=_wl59; _wl59=null; try{ l.release(); }catch(e){} }
+  }catch(e){ _wlReq59=false; }
+}
+function _act59(){ _lastAct59=Date.now(); if(!_wl59)_wakeSync59(); }
+/* --- 2. повторний рендер тієї ж вкладки дня не скидає вигляд --- */
+(function(){
+  var _r=render;
+  render=function(tab){
+    var before=String(cur||''), keep=null;
+    if(_isDay59(before)){ if(_st59)keep=_st59.view; else if(_cards59().length)keep=_capture59(); }
+    var out=_r.apply(this,arguments);
+    var after=String(cur||'');
+    if(after===before&&_isDay59(after)){ if(keep)_settle59(keep,true); }
+    else{ if(_st59)_settleStop59(); if(_isDay59(after))_ended59=false; }
+    _uiSaveSoon59(); _wakeSync59();
+    return out;
+  };
+})();
+/* після «Завершити день» наступний холодний старт — знову з «Планів» */
+(function(){
+  if(typeof finishDay!=='function')return;
+  var _fd=finishDay;
+  finishDay=function(d){
+    var first=(s.history||[])[0];
+    var out=_fd.apply(this,arguments);
+    try{ if((s.history||[])[0]!==first){ _ended59=true; _uiSaveSoon59(60); } }catch(e){}
+    return out;
+  };
+})();
+/* --- 3. запис стану екрана --- */
+(function(){
+  var stop=function(){ _act59(); if(_st59&&_st59.hit)_settleStop59(); };
+  ['touchstart','touchmove','wheel','keydown','mousedown'].forEach(function(ev){ try{ window.addEventListener(ev,stop,{capture:true,passive:true}); }catch(e){} });
+  window.addEventListener('scroll',function(){ _uiSaveSoon59(300); },{passive:true});
+  document.addEventListener('click',function(){ _uiSaveSoon59(250); },true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden')_uiSave59(); else _lastAct59=Date.now();
+    _wakeSync59();
+  });
+  window.addEventListener('pagehide',_uiSave59);
+  setInterval(_wakeSync59,60000);   /* відпустити екран після WAKE_IDLE59 без дотиків */
+})();
+/* --- 3. холодний старт: повертаємось туди, де були --- */
+(function(){
+  var u=_uiLoad59(), ok=false;
+  try{
+    var age=u?Date.now()-u.t:NaN, pl=u?(u.plan||'builtin'):'';
+    ok=!!(u&&u.v===1&&u.sess&&/^(a|b|d\d+|muscles|progress|library)$/.test(String(u.cur||''))
+      &&age<UI_TTL59&&age>-60000
+      &&s.planChosen&&pl===(s.activePlan||'builtin')
+      &&(pl==='builtin'||(s.plans||[]).some(function(p){ return p.id===pl; })));
+  }catch(e){ ok=false; }
+  if(!ok)return;
+  try{
+    _sessReady=true; tabsSig=''; ensureHeader();
+    render(u.cur);
+    if(String(cur||'')===String(u.cur))_settle59(u.view||{y:0},_isDay59(cur));
+  }catch(e){
+    _sessReady=false; _st59=null; try{ render('plans'); }catch(e2){}
+  }
+})();
 </script>
 </body></html>
