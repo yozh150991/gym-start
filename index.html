@@ -6107,5 +6107,142 @@ document.addEventListener('click',function(e){ if(_trec53&&e.target&&e.target.id
   +'.tr53-stop{flex:0 0 auto!important;width:auto!important;margin:0!important;background:#e0453a!important;border-color:#e0453a!important}'
   +'.tr53-box .pkrow2 .iobtn{margin:0}.tr53-box .iobtn[disabled]{opacity:.5}';
   document.head.appendChild(st); })();
+
+
+/* === mod v54: 3D-модель мʼязів (Z-Anatomy) на вкладці «🧍 Мʼязи» ===
+   Перемикач «2D · 3D» над фігурою. 2D — без змін (MuscleMap, v47/v48) і лишається типовим. 3D — анатомічна модель
+   мʼязів зі скелетом (anatomy/anatomy.json, з Z-Anatomy, CC BY-SA 4.0 — атрибуція під фігурою, у README та
+   anatomy/LICENSE-Z-Anatomy.txt), рендер three.js (anatomy/three.module.min.js, MIT) через ES-модуль anatomy/za3d.js.
+   Усе вантажиться ЛЕДАЧЕ (лише після вибору 3D, ≈2,6 МБ, ≈1,3 МБ у gzip) і кешується SW в окремому кеші, який не
+   скидається з бампом CACHE. Навантаження, нормалізація, 3 рівні та кольори — ті самі, що у 2D (_load → _bm47TabMap →
+   _bm47Level → _BM47_LVL_COL; пучки дельти — _dh48Tab). Мапінг 17 груп → групи моделі — _ZA54_MAP.
+   Лише обгортки (renderMuscles, _bm47TabPaint), in-place правок немає. Вибір 2D/3D — localStorage 'za54mode'
+   (на пристрої, у стан s не пишеться й не синхронізується). */
+(function(){ var st=document.createElement('style'); st.textContent=
+    '.za54-sw{display:flex;align-items:center;gap:6px;margin:0 0 8px;scroll-margin-top:124px}'
+  +'.za54-sw .za54-lbl{font-size:12px;font-weight:800;color:var(--ink2);margin-right:2px}'
+  +'.mus-figs.za54-on{display:block;background:#0b0f17;border-color:#0b0f17;padding:8px}'
+  +'.za54-host{position:relative;height:min(62vh,470px);min-height:320px}'
+  +'.za54-host .za3d{position:absolute;inset:0}'
+  +'.za54-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:#aeb7c4;font-size:13px;font-weight:700}'
+  +'.za54-bar{display:flex;gap:6px;margin-top:8px}'
+  +'.za54-bar button{flex:1 1 0;min-height:40px;border-radius:10px;border:1px solid #273042;background:#141a26;color:#e5eaf2;font-size:13px;font-weight:800;cursor:pointer}'
+  +'.za54-bar button.za54-z{flex:0 0 44px;font-size:18px}'
+  +'.za54-pick{margin-top:8px;min-height:34px;color:#e5eaf2;font-size:13px;font-weight:800;line-height:1.3}'
+  +'.za54-pick small{display:block;font-weight:600;font-size:11.5px;color:#aeb7c4}'
+  +'.za54-cred{margin-top:6px;color:#8f9aab;font-size:10.5px;line-height:1.35}'
+  +'.za54-cred a{color:#aeb7c4}';
+  document.head.appendChild(st); })();
+
+var _ZA54_BASE='anatomy/';
+var _za54Mode='2d'; try{ if(localStorage.getItem('za54mode')==='3d')_za54Mode='3d'; }catch(e){}
+/* наша група → [[група моделі, множник]]; як _BM47_MAP: прес → прямий + косі×0.6; середина спини → ромбоподібні/ротатори + трапеції×0.4 */
+var _ZA54_MAP={
+  'abdominals':[['abs',1],['obliques',0.6]],'abductors':[['abductors',1]],'adductors':[['adductors',1]],'biceps':[['biceps',1]],
+  'calves':[['calves',1]],'chest':[['chest',1]],'forearms':[['forearms',1]],'glutes':[['glutes',1]],'hamstrings':[['hamstrings',1]],
+  'lats':[['lats',1]],'lower back':[['lowerback',1]],'middle back':[['midback',1],['traps',0.4]],'neck':[['neck',1]],
+  'quadriceps':[['quads',1]],'shoulders':[['shoulders_front',1],['shoulders_side',1],['shoulders_rear',1]],'traps':[['traps',1]],'triceps':[['triceps',1]]
+};
+var _ZA54_HEAD={shoulders_front:'front',shoulders_side:'side',shoulders_rear:'rear'};
+/* підписи груп моделі для вибору дотиком */
+var _ZA54_UA={abs:'Прес',obliques:'Косі мʼязи живота',abductors:'Відвідні',adductors:'Привідні',biceps:'Біцепс',calves:'Ікри',chest:'Груди',
+  forearms:'Передпліччя',glutes:'Сідниці',hamstrings:'Біцепс стегна',lats:'Найширші',lowerback:'Поперек',midback:'Середина спини',neck:'Шия',
+  quads:'Квадрицепс',shoulders_front:'Плечі (передній пучок)',shoulders_side:'Плечі (середній пучок)',shoulders_rear:'Плечі (задній пучок)',
+  traps:'Трапеції',triceps:'Трицепс',other:'Інші мʼязи'};
+var _ZA54_LVL_UA=['не навантажується','мале навантаження','середнє навантаження','велике навантаження'];
+/* loadMap {наша група: 0..1} → {група моделі: 0..1}; кілька наших груп на одну — максимум (як _bm47Surfaces) */
+function _za54Surfaces(loadMap,shoulders){
+  var out={}; loadMap=loadMap||{};
+  Object.keys(loadMap).forEach(function(g0){
+    var v=+loadMap[g0]||0; if(!(v>0))return;
+    var g=(typeof _normMus==='function')?_normMus(g0):g0;
+    (_ZA54_MAP[g]||[]).forEach(function(p){
+      var f=p[1];
+      if(g==='shoulders'&&shoulders){ f=+(shoulders[_ZA54_HEAD[p[0]]]||0); }
+      var x=Math.min(1,v*f); if(x>(out[p[0]]||0))out[p[0]]=x;
+    });
+  });
+  return out;
+}
+/* рівні 0..3 на групу моделі для дня di — та сама математика, що у 2D-вкладці */
+function _za54Levels(di){
+  var map={}, sh=null, lv={};
+  try{ map=_bm47TabMap(_load(di).load); }catch(e){ map={}; }
+  try{ sh=_dh48Tab(di); }catch(e){ sh=null; }
+  var sv=_za54Surfaces(map,sh);
+  Object.keys(sv).forEach(function(g){ var l=_bm47Level(sv[g]); if(l)lv[g]=l; });
+  return lv;
+}
+/* ---- ледаче завантаження модуля й моделі ---- */
+var _za54P=null, _za54View=null, _za54Lv={};
+function _za54Load(){
+  if(_za54P)return _za54P;
+  var imp; try{ imp=new Function('u','return import(u)'); }catch(e){ return Promise.reject(e); } /* без синтаксичного ризику для старих браузерів */
+  _za54P=imp('./'+_ZA54_BASE+'za3d.js').then(function(m){ return m.create(_ZA54_BASE); })
+    .then(function(v){ _za54View=v; v.onPick=_za54Pick; return v; })
+    .catch(function(e){ _za54P=null; throw e; });  /* збій → наступного разу пробуємо ще */
+  return _za54P;
+}
+function _za54Pick(hit){
+  var box=document.querySelector('#panel .za54-pick'); if(!box)return;
+  if(!hit||!hit.group){ box.textContent='Кістка'; return; }
+  var lv=_za54Lv[hit.group]||0;
+  box.innerHTML=esc(_ZA54_UA[hit.group]||hit.group)+(hit.group==='other'?'':' · '+_ZA54_LVL_UA[lv])+(hit.name?'<small>'+esc(hit.name)+'</small>':'');
+}
+function _za54Scale(){
+  var sc=document.querySelector('.mus-scale'); if(!sc||typeof _bm47Sw!=='function')return;
+  sc.classList.add('bm47-scale'); sc.style.cssText='';
+  sc.innerHTML='менше '+_bm47Sw(1)+_bm47Sw(2)+_bm47Sw(3)+' більше навантаження';
+}
+function _za54Set(mode){
+  _za54Mode=(mode==='3d')?'3d':'2d';
+  try{ localStorage.setItem('za54mode',_za54Mode); }catch(e){}
+  if(typeof renderMuscles==='function'&&cur==='muscles'){ renderMuscles();
+    /* renderMuscles прокручує сторінку вгору — повертаємо перемикач і фігуру в поле зору */
+    try{ var sw=document.querySelector('#panel .za54-sw'); if(sw&&sw.scrollIntoView)sw.scrollIntoView({block:'start'}); }catch(e){} }
+}
+/* малює 3D у .mus-figs (панель щойно перемальовано renderMuscles) */
+function _za54Tab(){
+  var figs=document.querySelector('#panel .mus-figs'); if(!figs)return;
+  if(!document.querySelector('#panel .za54-sw')){
+    figs.insertAdjacentHTML('beforebegin','<div class="za54-sw"><span class="za54-lbl">Фігура:</span>'
+      +'<button class="mus-day'+(_za54Mode==='2d'?' on':'')+'" data-za="2d" aria-pressed="'+(_za54Mode==='2d')+'">2D</button>'
+      +'<button class="mus-day'+(_za54Mode==='3d'?' on':'')+'" data-za="3d" aria-pressed="'+(_za54Mode==='3d')+'">3D анатомія</button></div>');
+    [].slice.call(document.querySelectorAll('#panel .za54-sw [data-za]')).forEach(function(b){
+      b.onclick=function(){ _za54Set(b.getAttribute('data-za')); };
+    });
+  }
+  if(_za54Mode!=='3d')return;
+  var di=_musDay;
+  figs.classList.remove('bm47-figs'); figs.classList.add('za54-on');
+  figs.innerHTML='<div class="za54-host"><div class="za54-msg">Завантажую 3D-модель…<span style="font-weight:600">Першого разу це ≈1,3 МБ, далі працює офлайн.</span></div></div>'
+    +'<div class="za54-bar"><button data-zv="0">Спереду</button><button data-zv="180">Ззаду</button>'
+    +'<button class="za54-z" data-zz="1.35" aria-label="Наблизити">＋</button><button class="za54-z" data-zz="0.74" aria-label="Віддалити">－</button></div>'
+    +'<div class="za54-pick" aria-live="polite">Торкнись мʼяза, щоб побачити назву. Проведи вбік, щоб обернути.</div>'
+    +'<div class="za54-cred">3D-модель: Z-Anatomy (CC BY-SA 4.0), на основі BodyParts3D (CC BY-SA 2.1 Japan); спрощено для застосунку.</div>';
+  _za54Scale();
+  var host=figs.querySelector('.za54-host');
+  _za54Load().then(function(v){
+    if(cur!=='muscles'||!document.body.contains(host))return;   /* вкладку вже перемальовано/закрито */
+    host.innerHTML=''; v.attach(host);
+    _za54Lv=_za54Levels(di);
+    var colors={}; Object.keys(_za54Lv).forEach(function(g){ colors[g]=_BM47_LVL_COL[_za54Lv[g]]; });
+    v.paint(colors);
+    [].slice.call(figs.querySelectorAll('[data-zv]')).forEach(function(b){ b.onclick=function(){ v.view(+b.getAttribute('data-zv')); }; });
+    [].slice.call(figs.querySelectorAll('[data-zz]')).forEach(function(b){ b.onclick=function(){ v.zoomBy(+b.getAttribute('data-zz')); }; });
+  }).catch(function(){
+    if(!document.body.contains(host))return;
+    host.innerHTML='<div class="za54-msg">Не вдалося завантажити 3D-модель. Першого разу потрібен інтернет.'
+      +'<button class="mus-day" id="za54-back">Повернутись до 2D</button></div>';
+    var bk=document.getElementById('za54-back'); if(bk)bk.onclick=function(){ _za54Set('2d'); };
+  });
+}
+(function(){ if(typeof renderMuscles!=='function')return;
+  /* поки показано 3D, асинхронна домальовка 2D (v47, після першого завантаження bodymap) не повинна затерти його */
+  var _tp=_bm47TabPaint;
+  _bm47TabPaint=function(figs,map){ if(figs&&figs.classList&&figs.classList.contains('za54-on')){ _za54Scale(); return true; } return _tp.apply(this,arguments); };
+  var _rm=renderMuscles;
+  renderMuscles=function(){ var r=_rm.apply(this,arguments); try{_za54Tab();}catch(e){} return r; };
+})();
 </script>
 </body></html>
