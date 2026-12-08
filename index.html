@@ -6373,7 +6373,9 @@ var _T55=[
  ['Торкнись мʼяза, щоб побачити назву. Проведи вбік, щоб обернути.','Dotknij mięśnia, aby zobaczyć nazwę. Przesuń w bok, aby obrócić.','Tap a muscle to see its name. Swipe sideways to rotate.'],
  ['3D-модель: Z-Anatomy (CC BY-SA 4.0), на основі BodyParts3D (CC BY-SA 2.1 Japan); спрощено для застосунку.','Model 3D: Z-Anatomy (CC BY-SA 4.0), na podstawie BodyParts3D (CC BY-SA 2.1 Japan); uproszczony dla aplikacji.','3D model: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY-SA 2.1 Japan); simplified for the app.'],
  ['Не вдалося завантажити 3D-модель. Першого разу потрібен інтернет.','Nie udało się wczytać modelu 3D. Za pierwszym razem potrzebny jest internet.','Could not load the 3D model. The first time needs an internet connection.'],
- ['Повернутись до 2D','Wróć do 2D','Back to 2D']
+ ['Повернутись до 2D','Wróć do 2D','Back to 2D'],
+ /* v56: підпис авторства під збільшеною 3D-анімацією вправи */
+ ['3D-анімація: моделі Z-Anatomy (CC BY-SA 4.0) та BodyParts3D (CC BY-SA 2.1 Japan)','Animacja 3D: modele Z-Anatomy (CC BY-SA 4.0) i BodyParts3D (CC BY-SA 2.1 Japan)','3D animation: Z-Anatomy (CC BY-SA 4.0) and BodyParts3D (CC BY-SA 2.1 Japan) models']
 ];
 /* шаблони з числами чи назвами: [регулярний вираз, pl, en] ($1… — групи; ⟨n⟩ — назва вправи перекладається) */
 var _P55=[
@@ -6561,6 +6563,117 @@ function _lang55Set(lang){
   if(LANG!=='uk')_tr55Walk(document.body);
   /* після першого кадру: база + переклади (з кешу SW після першого разу) */
   setTimeout(function(){ _lang55Apply(LANG); },0);
+})();
+
+/* === mod v56: 3D-анімації виконання вправ (anim/*.mp4) замість статичних картинок ===
+   Файли: anim/<назва>.mp4 (640×420, без звуку, зациклені, 45–165 КБ кожен). Модель спортсмена — Z-Anatomy (CC BY-SA 4.0)
+   на основі BodyParts3D (CC BY-SA 2.1 Japan); підпис авторства показується у збільшеному перегляді.
+   Що робить: якщо для вправи є анімація (таблиці нижче), у картці поверх фото зʼявляється <video>; воно грає лише тоді,
+   коли картку видно, тап — збільшений перегляд. Немає файла чи мережі → лишається звичайне фото (нічого не ламається).
+   Файл тягнеться через fetch → blob (а не <video src>), бо SW не вміє віддавати Range-запити з кешу.
+   Додати анімацію новій вправі: покласти mp4 в anim/ і дописати рядок у _A56_KEY (ключ вбудованого плану),
+   _A56_LIB (id з exercises.json) або _A56_ALT (назва аналога у вбудованому плані, малими літерами). */
+var _A56_KEY={row:'seated-row',latpull:'lat-pulldown',hyper:'back-extension',plank:'plank',legpress:'leg-press',chest:'chest-press'};
+var _A56_LIB={
+  'Seated_Cable_Rows':'seated-row',
+  'Wide-Grip_Lat_Pulldown':'lat-pulldown','Full_Range-Of-Motion_Lat_Pulldown':'lat-pulldown',
+  'Leg_Press':'leg-press',
+  'Leverage_Chest_Press':'chest-press','Machine_Bench_Press':'chest-press',
+  'Plank':'plank',
+  'Face_Pull':'face-pull',
+  'Hyperextensions_Back_Extensions':'back-extension',
+  'Lying_Leg_Curls':'leg-curl',
+  'Machine_Shoulder_Military_Press':'shoulder-press','Leverage_Shoulder_Press':'shoulder-press',
+  'Standing_Biceps_Cable_Curl':'biceps-curl',
+  'Triceps_Pushdown':'triceps-pushdown'
+};
+var _A56_ALT={'жим від грудей у тренажері':'chest-press'};
+(function(){
+  if(!('IntersectionObserver' in window)||!('MutationObserver' in window)||!window.fetch||!window.URL||!URL.createObjectURL)return;
+  var st=document.createElement('style');
+  st.textContent='.fig.a56 img.ph,.altcard.a56 img.altph{display:none}'+
+    '.fig video.a56v{display:block;width:100%;height:auto;aspect-ratio:32/21;border-radius:9px;object-fit:cover;background:#e9e9ea;cursor:zoom-in}'+
+    '.altcard video.a56v{cursor:zoom-in}'+
+    '.a56ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:rgba(18,20,24,.88);display:flex;align-items:center;justify-content:center;padding:12px}'+
+    '.a56in{width:100%;max-width:640px}'+
+    '.a56big{display:block;width:100%;height:auto;aspect-ratio:32/21;border-radius:14px;background:#e9e9ea}'+
+    '.a56cap{color:#fff;font-weight:700;font-size:16px;text-align:center;margin-top:10px}'+
+    '.a56cr{color:#c5c9d1;font-size:11px;line-height:1.35;text-align:center;margin-top:6px}';
+  document.head.appendChild(st);
+  var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var blobs={};
+  function src(file){
+    return blobs[file]||(blobs[file]=fetch('anim/'+file+'.mp4').then(function(r){ if(!r.ok)throw new Error('anim '+r.status); return r.blob(); })
+      .then(function(b){ return URL.createObjectURL(b); }).catch(function(e){ delete blobs[file]; throw e; }));
+  }
+  function play(v){ try{ var p=v.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){} }
+  function drop(box){ var v=box._a56; if(!v)return; try{io.unobserve(v);}catch(e){} try{v.pause();}catch(e){} if(v.parentNode)v.parentNode.removeChild(v); box._a56=null; box.classList.remove('a56'); }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var v=e.target;
+    if(e.isIntersecting){ v._on=true;
+      if(RM)return;                                   /* «менше руху»: у картці лишається кадр, анімація — лише у збільшеному перегляді */
+      if(v._ok)play(v);
+      else if(!v._ld){ v._ld=true; src(v._f).then(function(u){ v.src=u; v._ok=true; if(v._on)play(v); })
+        .catch(function(){ var b=v._box; if(b){ b._a56bad=v._f; drop(b); } }); }
+    }else{ v._on=false; try{v.pause();}catch(_){} }
+  }); },{threshold:0.3});
+  function zoom(file,title){
+    var o=document.createElement('div'); o.className='a56ov';
+    o.innerHTML='<div class="a56in"><video class="a56big" muted loop playsinline></video><div class="a56cap"></div>'+
+      '<div class="a56cr">3D-анімація: моделі Z-Anatomy (CC BY-SA 4.0) та BodyParts3D (CC BY-SA 2.1 Japan)</div></div>';
+    o.querySelector('.a56cap').textContent=title||'';
+    var v=o.querySelector('video'); v.muted=true;
+    src(file).then(function(u){ v.src=u; play(v); }).catch(function(){});
+    o.addEventListener('click',function(){ try{v.pause();}catch(_){} if(o.parentNode)o.parentNode.removeChild(o); });
+    document.body.appendChild(o);
+  }
+  function sync(box,img,file,isAlt){
+    var cur=box._a56;
+    if(!file||box._a56bad===file){ if(cur)drop(box); return; }
+    if(cur&&cur._f===file&&cur.parentNode)return;
+    if(cur)drop(box);
+    var v=document.createElement('video'); v.className=(isAlt?'altph ':'')+'a56v';
+    v.muted=true; v.loop=true; v.playsInline=true; v.preload='none';
+    v.setAttribute('muted',''); v.setAttribute('loop',''); v.setAttribute('playsinline','');
+    if(img&&img.getAttribute('src'))v.poster=img.currentSrc||img.src;
+    v._f=file; v._box=box;
+    v.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation();
+      var c=box.closest&&box.closest(isAlt?'.altcard':'article.card'), n=c&&c.querySelector(isAlt?'.altname':'.exname');
+      zoom(file,n?n.textContent:''); });
+    if(img&&img.parentNode===box)box.insertBefore(v,img); else if(isAlt&&box.firstChild)box.insertBefore(v,box.firstChild); else box.appendChild(v);
+    box._a56=v; box.classList.add('a56'); io.observe(v);
+  }
+  function fileForCard(card){
+    var a=card.getAttribute('data-anim56'); if(a)return a;
+    var k=card.getAttribute('data-key')||'';
+    if(card.hasAttribute('data-base')){ var i=k.indexOf('~'); if(i>=0)return _A56_LIB[k.slice(i+1)]||''; }   /* вбудовану вправу замінено аналогом із бібліотеки */
+    return _A56_KEY[k]||'';
+  }
+  function norm(t){ return String(t||'').replace(/\s+/g,' ').trim().toLowerCase(); }
+  var pend=0;
+  function scan(){ pend=0;
+    try{
+      [].forEach.call(document.querySelectorAll('article.card[data-key]'),function(card){
+        var fig=card.querySelector('.fig'); if(fig)sync(fig,fig.querySelector('img.ph'),fileForCard(card),false);
+        [].forEach.call(card.querySelectorAll('.altcard'),function(ac){
+          var f=ac.getAttribute('data-anim56'); if(!f){ var n=ac.querySelector('.altname'); f=n?_A56_ALT[norm(n.textContent)]:''; }
+          sync(ac,ac.querySelector('img.altph'),f||'',true); });
+      });
+    }catch(e){}
+  }
+  function later(){ if(!pend)pend=setTimeout(scan,80); }
+  /* картки власного плану: вправа з бібліотеки та її аналоги отримують позначку data-anim56 */
+  if(typeof planCardHTML==='function'){ var _pc56=planCardHTML;
+    planCardHTML=function(p,it,idx,tab){ var h=_pc56.apply(this,arguments);
+      try{
+        var f=(it&&!it.own&&it.libId!=null)?_A56_LIB[it.libId]:'';
+        if(f)h=h.replace('<article class="card"','<article class="card" data-anim56="'+f+'"');
+        var al=(typeof altsFor==='function')?(altsFor(it)||[]):[];
+        if(al.length){ var n=0; h=h.replace(/<div class="altcard">/g,function(m){ var a=al[n++], af=a&&_A56_LIB[a.id]; return af?'<div class="altcard" data-anim56="'+af+'">':m; }); }
+      }catch(e){}
+      return h; };
+  }
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-key']});
+  later();
 })();
 </script>
 </body></html>

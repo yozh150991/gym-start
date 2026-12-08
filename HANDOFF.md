@@ -1,7 +1,7 @@
 # «Старт у залі» — документація проєкту
 
 > Передавальний документ для продовження в новому чаті Claude.
-> Актуальна версія: **service-worker `CACHE = 'start-u-zali-v55'`** (+ окремий кеш `ANAT = 'start-u-zali-anatomy-v1'`).
+> Актуальна версія: **service-worker `CACHE = 'start-u-zali-v56'`** (+ окремі кеші `ANAT = 'start-u-zali-anatomy-v1'` і `ANIM = 'start-u-zali-anim-v1'`).
 > Оновлено після додавання: запису результатів, екрана входу, **системи планів**
 > та **4 способів додавання вправ** (пошук, опис українською, відео, фото/ШІ, своя вправа).
 > **v19:** base64-фото власних вправ винесено з `progress.data` у **Supabase Storage**
@@ -340,6 +340,21 @@
 > `exHint` (вихід через `t55`), `_bm48HeadLabel` (пучки дельти), `_coachHTML` (для uk — оригінал). Українською в uk змінено два
 > підписи, коли переклади є: «Як робити (з бази, англ.):» → «Як робити:», плейсхолдер пошуку (`_UKFIX55`). Поки українською:
 > вхід, «Плани», «Прогрес», конструктор, ШІ/відео/кліпи, вбудований план A/B (готовий HTML у `DATA`), свої вправи (текст користувача).
+> **v56 (3D-анімації виконання вправ замість статичних картинок):** модуль `mod v56` у кінці основного `<script>` + тека
+> **`anim/`** (11 файлів `*.mp4`, 640×420, H.264, без звуку, зациклені, 45–165 КБ, разом ≈1,1 МБ). Відео — рендер анатомічної
+> 3D-моделі (мʼязи Z-Anatomy на скелеті BodyParts3D, робочі мʼязи червоні), зроблений поза репозиторієм. Таблиці відповідності:
+> `_A56_KEY` (ключ вбудованого плану → файл: `row`, `latpull`, `hyper`, `plank`, `legpress`, `chest`), `_A56_LIB` (id з `exercises.json` → файл:
+> Seated_Cable_Rows, Wide-Grip/Full_Range Lat_Pulldown, Leg_Press, Leverage_Chest_Press, Machine_Bench_Press, Plank, Face_Pull,
+> Hyperextensions_Back_Extensions, Lying_Leg_Curls, Machine_Shoulder_Military_Press, Leverage_Shoulder_Press, Standing_Biceps_Cable_Curl,
+> Triceps_Pushdown), `_A56_ALT` (назва аналога у вбудованому плані, малими літерами → файл). Як працює: `MutationObserver` на `body`
+> (+ атрибут `data-key`, бо заміна вправи аналогом міняє ключ на `база~libId`) → `scan()` → у `.fig` / `.altcard` перед `<img>` вставляється
+> `<video class="a56v" muted loop playsinline preload="none" poster=фото>`, а фото ховається класом `.a56`; `IntersectionObserver` вантажить файл,
+> коли картку видно, і ставить на паузу, коли ні. Файл тягнеться `fetch → blob → objectURL` (НЕ `<video src>`): SW не віддає Range-запити з кешу.
+> Тап по анімації → оверлей `.a56ov` зі збільшеним відео, назвою вправи й підписом авторства (рядок є в `_T55` для PL/EN).
+> Картки власного плану: обгортка `planCardHTML` додає `data-anim56` на `<article>` (за `it.libId`) і на `.altcard` (за `altsFor(it)[n].id`).
+> Пастки: немає файла/мережі → `_a56bad`, відео знімається, лишається фото; `prefers-reduced-motion` → у картці лише кадр, рух тільки в оверлеї;
+> у вбудованому плані без анімацій лишились `bench`, `incline`, `birddog` (відео для них ще не рендерились); аналоги вбудованого плану шукаються
+> за українською назвою, тож у PL/EN анімація аналога не показується. SW: `anim/` кешується в окремому `ANIM` при першому перегляді.
 
 ---
 
@@ -417,6 +432,7 @@ PWA (manifest + service worker). Supabase для auth і синхронізац�
 | `i18n/exercises.uk.json`, `i18n/exercises.pl.json`, `i18n/exercises.en.json` | (v55) Переклади назв і кроків вправ. ЗГЕНЕРОВАНО `tools/translate_exercises.py` — руками правити можна, але `--redo` перезапише. Вантажиться лише файл поточної мови |
 | `tools/translate_exercises.py` | (v55) Скрипт перекладу бази через Claude Code (`claude -p`, ліміти підписки); продовжує з місця зупинки, перевіряє кількість кроків і абетку |
 | `anatomy/anatomy.json` | (v54) 3D-модель мʼязів і скелета з Z-Anatomy (CC BY-SA 4.0), ЗГЕНЕРОВАНО скриптом поза репо — руками не правити. Вантажиться ледаче, лише в режимі 3D |
+| `anim/*.mp4` | (v56) 3D-анімації виконання 11 вправ (seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
 | `anatomy/za3d.js` | (v54) ES-модуль 3D-переглядача (three.js): `create(base)`; вантажиться через `import()` |
 | `anatomy/three.module.min.js` | (v54) three.js r170 (MIT), вендорена копія — щоб 3D працювало офлайн і без CDN |
 | `anatomy/LICENSE-Z-Anatomy.txt` | (v54) Атрибуція Z-Anatomy / BodyParts3D, перелік змін, CC BY-SA 4.0 (обовʼязково лишати поряд із даними) |
@@ -726,7 +742,7 @@ Prowler Sprint. Своя вправа без `libId` — клас за назв�
 
 1. Settings → Pages → Deploy from a branch → `main` → `/(root)`.
 2. Репозиторій **обов'язково Public** (інакше Pages не публікує).
-3. Після зміни — підняти `CACHE='start-u-zali-vN'` (зараз **v54**) і закомітити. Змінив файли в `anatomy/` — підняти ще й `ANAT`.
+3. Після зміни — підняти `CACHE='start-u-zali-vN'` (зараз **v56**) і закомітити. Змінив файли в `anatomy/` — підняти ще й `ANAT`; перерендерив відео в `anim/` — підняти `ANIM`.
 4. На пристрої: **Ctrl+F5 двічі**; у крайньому разі DevTools → Application → Service Workers →
    Unregister / Clear site data.
 5. Перевірка: відкрити `.../gym-start/service-worker.js` — має бути актуальна `vN`.
