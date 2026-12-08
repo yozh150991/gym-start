@@ -82,8 +82,11 @@ def valid(entry, ex, lang):
     if not isinstance(entry, dict): return "немає запису"
     n, ins = entry.get("n"), entry.get("i")
     if not isinstance(n, str) or not n.strip(): return "порожня назва"
-    if not isinstance(ins, list) or any(not isinstance(x, str) or not x.strip() for x in ins): return "кроки не список рядків"
-    if len(ins) != len(ex.get("ins") or []): return f"кроків {len(ins)} замість {len(ex.get('ins') or [])}"
+    src_ins = ex.get("ins") or []
+    if not isinstance(ins, list) or any(not isinstance(x, str) for x in ins): return "кроки не список рядків"
+    if len(ins) != len(src_ins): return f"кроків {len(ins)} замість {len(src_ins)}"
+    # порожній крок допустимий лише там, де він порожній і в оригіналі
+    if any(not x.strip() and s.strip() for x, s in zip(ins, src_ins)): return "кроки не список рядків"
     text = n + " " + " ".join(ins)
     if lang == "uk" and not CYR.search(text): return "не кирилиця"
     if lang in ("pl", "en") and CYR.search(text): return "кирилиця в латинському перекладі"
