@@ -6675,5 +6675,89 @@ function _playerShare56(){
   +'.tg56-r input{width:18px;height:18px;flex:0 0 auto}.tg56-h{font-size:11.5px}'
   +'.sh56{margin-top:10px}.sh56 .libsel{flex:1 1 auto;min-width:0}';
   document.head.appendChild(st); })();
+
+/* === mod v57: пошук англійською за будь-якої мови + літери не губляться в «Додати вправу» → Пошук ===
+   A. Що шукається (бібліотека — обгортка libMatch, пікер — обгортка renderPicker; обидві зовнішні, поверх v49/v55):
+      оригінальна назва (англ. для бази), переклад мовою інтерфейсу (exName55), англійська назва своєї вправи (name_en),
+      мʼязи й обладнання ВСІМА мовами (ключ, UA з _ORIG55, PL/EN з _MAPS55) — раніше мʼязи шукались лише мовою
+      інтерфейсу («shoulders» в UA давало 0), а name_en своїх не шукався зовсім. Збіг: уся фраза як підрядок АБО
+      (кілька слів) кожне слово окремо — «розведення тренажер», «reverse deck»; збіги всієї фрази — першими (_rank57).
+      Апостроф ʼ/’ = '.
+      Пікер: внутрішній рендер іде з pickQ='' і LIBALL, вже відфільтрованим нашим правилом; поле потім отримує pickQ назад.
+   B. Пікер перемальовував усе вікно на КОЖНУ літеру й повертав фокус через setTimeout — літери, набрані в цю мить,
+      губились («reverse» → «revs»; і в EN, і в UA). Тепер: перемальовування через 120 мс після паузи, синхронно, а живе
+      поле вводу (з фокусом, курсором, набором Android-клавіатури) переноситься в нову розмітку замість створеного заново.
+      Під час композиції IME (compositionstart…end) не перемальовуємо. */
+function _mw57(kind,k){
+  var cur=(kind==='MUS'?(typeof MUS!=='undefined'?MUS:null):(typeof EQ!=='undefined'?EQ:null))||{};
+  var o=(typeof _ORIG55!=='undefined'&&_ORIG55[kind])||{}, m=(typeof _MAPS55!=='undefined'&&_MAPS55[kind])||{};
+  return [k,cur[k],o[k],m.pl&&m.pl[k],m.en&&m.en[k]].filter(Boolean).join(' ');
+}
+function _norm57(t){ return String(t||'').toLowerCase().replace(/[ʼ’`]/g,"'"); }
+function _hay57(x){
+  if(!x)return '';
+  var own=x.own&&s&&s.myEx?s.myEx.find(function(m){return m.id===x.id;}):null;
+  var p=[x.name, (typeof exName55==='function')?exName55(x):'', x.name_en||'', own&&own.name_en||''];
+  (x.pm||[]).forEach(function(k){ p.push(_mw57('MUS',k)); });
+  if(x.equipment)p.push(_mw57('EQ',x.equipment));
+  return _norm57(p.join(' '));
+}
+function _qOk57(hay,q){
+  q=_norm57(q).trim(); if(!q)return true;
+  if(hay.indexOf(q)>=0)return true;
+  var t=q.split(/\s+/).filter(Boolean);
+  return t.length>1&&t.every(function(w){ return hay.indexOf(w)>=0; });
+}
+/* точний збіг усієї фрази — першим (порядок усередині груп не змінюється) */
+function _rank57(list,q){
+  q=_norm57(q).trim(); if(!q||q.indexOf(' ')<0)return list;
+  var a=[], b=[]; list.forEach(function(x){ (_hay57(x).indexOf(q)>=0?a:b).push(x); }); return a.concat(b);
+}
+(function(){
+  if(typeof renderLibResults==='function'){ var _rl=renderLibResults;
+    renderLibResults=function(){
+      var q=libF&&libF.q, LA=LIBALL, o; if(q)LIBALL=function(){ return _rank57(LA(),q); };
+      try{ o=_rl.apply(this,arguments); } finally { if(q)LIBALL=LA; } return o; }; }
+  if(typeof libMatch==='function'){ var _lm=libMatch;
+    libMatch=function(x){
+      if(!libF.q)return _lm.apply(this,arguments);
+      var q=libF.q, ok; libF.q=''; try{ ok=_lm.apply(this,arguments); } finally { libF.q=q; }
+      return !!ok&&_qOk57(_hay57(x),q);
+    }; }
+  if(typeof renderPicker!=='function')return;
+  var _rp=renderPicker;
+  renderPicker=function(){
+    var on=(typeof pickMode==='undefined'||pickMode==='lib')&&!!pickQ, q0=pickQ, LA=LIBALL, o;
+    if(on){ LIBALL=function(){ return _rank57(LA().filter(function(x){ return _qOk57(_hay57(x),q0); }),q0); }; pickQ=''; }
+    try{ o=_rp.apply(this,arguments); } finally { if(on){ LIBALL=LA; pickQ=q0; } }
+    try{
+      var ov=document.getElementById('pickov'), q=ov&&ov.querySelector('#pk-q');
+      if(q&&(typeof pickMode==='undefined'||pickMode==='lib')){
+        if(on)q.value=q0;
+        if(on&&typeof exName55==='function')[].slice.call(ov.querySelectorAll('.pickrow[data-id]')).forEach(function(r){
+          var x=(LA()||[]).find(function(y){return y.id===r.getAttribute('data-id');}), nm=r.querySelector('.pkname');
+          if(x&&nm&&!x.own){ var t=exName55(x); if(t&&nm.textContent!==t)nm.textContent=t; } });
+        _wirePk57(q);
+      }
+    }catch(e){}
+    return o;
+  };
+})();
+function _wirePk57(q){
+  if(!q||q._w57)return; q._w57=1;
+  var tmr=null, comp=false;
+  var run=function(){
+    tmr=null; if(!q.isConnected)return;
+    pickQ=q.value;
+    var foc=document.activeElement===q, ss=q.selectionStart, se=q.selectionEnd;
+    renderPicker();
+    var nq=document.getElementById('pk-q');
+    if(nq&&nq!==q&&nq.parentNode){ nq.parentNode.replaceChild(q,nq); if(foc){ try{ q.focus({preventScroll:true}); q.setSelectionRange(ss,se); }catch(e){} } }
+  };
+  var later=function(){ clearTimeout(tmr); tmr=setTimeout(run,120); };
+  q.oninput=function(e){ pickQ=q.value; if(comp||(e&&e.isComposing))return; later(); };
+  q.addEventListener('compositionstart',function(){ comp=true; });
+  q.addEventListener('compositionend',function(){ comp=false; pickQ=q.value; later(); });
+}
 </script>
 </body></html>
