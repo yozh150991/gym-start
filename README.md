@@ -17,7 +17,8 @@
 5. Перетягни **усі файли з цієї теки**. Обовʼязкові:
    `index.html`, `config.js`, `exercises.json` *(без нього не працює бібліотека вправ)*,
    `manifest.webmanifest`, `service-worker.js`, `icon-192.png`, `icon-512.png`,
-   тека `bodymap/` *(схема мʼязів; без неї показується стара, простіша схема)*.
+   тека `bodymap/` *(схема мʼязів; без неї показується стара, простіша схема)*,
+   тека `anatomy/` *(3D-модель мʼязів; без неї працює лише 2D-схема)*.
    Необовʼязкові (для окремих функцій): `storage_setup.sql` + `STORAGE_SETUP.md`
    *(синхронізація фото власних вправ)*, `AI_SETUP.md` + тека `recognize/`
    *(розпізнавання по фото)*, `EXDB_SETUP.md` + тека `exdb/` *(онлайн-пошук вправ)*.
@@ -76,4 +77,11 @@ Supabase — це безкоштовна «база даних у хмарі». 
 © 2026 Jsplice / MuscleMap contributors, ліцензія MIT
 (https://github.com/Jsplice/MuscleMap, коміт 170cfacda79376dd59ac0cf2f7dfab8ff9f4443a;
 текст ліцензії — `bodymap/LICENSE-MuscleMap.txt`). Фото — AI-згенеровані демо-тіла з того ж репозиторію.
+
+3D-модель мʼязів (v54, тека `anatomy/`) — похідна від **Z-Anatomy, the libre 3D atlas of anatomy**
+(https://github.com/Z-Anatomy/Models-of-human-anatomy), ліцензія CC BY-SA 4.0, на основі
+**BodyParts3D**, © The Database Center for Life Science, ліцензія CC BY-SA 2.1 Japan.
+Модель спрощено для застосунку (перелік змін — `anatomy/LICENSE-Z-Anatomy.txt`); файл
+`anatomy/anatomy.json` поширюється на умовах CC BY-SA 4.0.
+3D-рендер — **three.js** r170, © three.js authors, ліцензія MIT (`anatomy/three.module.min.js`).
 Це навчальний матеріал і не заміна консультації лікаря. Перед стартом — лікар (через серце).
