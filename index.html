@@ -6562,5 +6562,118 @@ function _lang55Set(lang){
   /* після першого кадру: база + переклади (з кешу SW після першого разу) */
   setTimeout(function(){ _lang55Apply(LANG); },0);
 })();
+
+/* === mod v56: приклади з майстра відео — до кількох вправ + до своєї, збереженої пізніше; «зворотні розведення» = задня дельта ===
+   A. Клас руху (v46/v48): «reverse pec deck», «reverse butterfly», «rear delt fly» потрапляли в правило «pec deck» → клас fly
+      (груди + передня дельта). Нове правило 'rear' вставлено в _ALT_RULES одразу після правила 'x' (до всіх fly).
+      Українські правила: «розвод» не ловило «розведення» (описка) → тепер розв[еоі]д; додано «пек-дек», «баттерфляй»,
+      а «зворотні/реверсивні розведення», «розведення в нахилі», «задня дельта» → 'rear'. Базові 880 вправ: класи
+      не змінились (перевірено тестом — порівняння старих і нових класів по всіх назвах), тож exercises.json/smAuto не чіпаємо.
+   B. Вікно «🎬 Приклад» (v51): замість випадаючого списку — галочки «До яких вправ додати приклад». Файл записується
+      й вивантажується один раз, у s.exClips кожної позначеної вправи кладеться свій запис {id новий, path той самий}.
+      За замовчуванням позначена перша ціль (своя, якщо вже збережена; інакше найкращий кандидат з бази).
+   C. Майстер памʼятає кліпи, збережені для кожної розпізнаної вправи (r._clips56). Натиснув «💾 Зберегти як свою»
+      ПІСЛЯ «🎬 Приклад» — ті самі кліпи автоматично додаються й до своєї вправи.
+   D. Плеєр прикладів: «📎 Додати й до своєї» — прив'язати показаний кліп до будь-якої своєї вправи (виправити старі випадки).
+   E. Спільний файл: _removeClipFiles51 / _flushTrash51 не видаляють зі сховища файл, на який ще посилається інша вправа. */
+(function(){
+  if(typeof _ALT_RULES==='undefined'||!Array.isArray(_ALT_RULES))return;
+  var REAR=/reverse[ -]?(pec[ -]?dec?k|butterfly|machine[ -]?fl(y|ye|yes|ies)\b)|rear[ -]?(delt(oid)?s?[ -]?)?(fl(y|ye|yes|ies)\b|raise)|pec[ -]?dec?k[ -]?(rear|reverse)|зворотн\S*\s+(розв[еоі]д|метел|пек|баттерфл)|реверс\S*\s+(пек|метел|розв[еоі]д|баттерфл)|розв[еоі]д\S*.{0,40}(задн|в нахил)|задн\S*\s+(дельт|пуч)/i;
+  var at=(_ALT_RULES[0]&&_ALT_RULES[0][1]==='x')?1:0;
+  _ALT_RULES.splice(at,0,[REAR,'rear']);
+  _ALT_RULES.forEach(function(r){ if(r[1]==='fly'&&/розвод/.test(String(r[0]))) r[0]=/розв[еоі]д|метелик|кросовер|зведенн|пек.?дек|баттерфля/i; });
+  try{ _altCache=null; }catch(e){}
+})();
+
+/* ---- B–E: кліпи ---- */
+function _clipSig56(c){ return c?(c.path||('yt:'+c.yt+':'+c.start+':'+c.end)):''; }
+function _usedPaths56(){ var u={}; Object.keys(s.exClips||{}).forEach(function(k){ (s.exClips[k]||[]).forEach(function(c){ if(c&&c.path)u[c.path]=1; }); }); return u; }
+/* додати копію кліпа до вправи; false — такий файл там уже є */
+function _attach56(key,clip){
+  if(!key||!clip)return false;
+  var sig=_clipSig56(clip);
+  if(_clips51(key).some(function(c){ return _clipSig56(c)===sig; }))return false;
+  var cp=Object.assign({},clip,{id:uid('clip_'),added:Date.now(),main:false});
+  _addClip51._raw56?_addClip51._raw56(key,cp):_addClip51(key,cp);
+  return true;
+}
+var _ctx56R=null;
+(function(){
+  if(typeof _clipTargets51==='function'){ var _ct=_clipTargets51;
+    _clipTargets51=function(r){ _ctx56R=r||null; return _ct.apply(this,arguments); }; }
+  if(typeof openClipTrim51==='function'){ var _op=openClipTrim51;
+    openClipTrim51=function(opts){ var r=_ctx56R; _ctx56R=null; var o=_op.apply(this,arguments); if(_tr51)_tr51.r56=r; return o; }; }
+  /* галочки замість списку */
+  _renderTrimTargets51=function(){
+    var T=_tr51, box=document.getElementById('tr-tg'); if(!T||!box)return;
+    if(T.targets.length<=1){ box.innerHTML=T.targets.length?'<p class="pkhint">До вправи: <b>'+esc(T.targets[0].label||T.targets[0].name)+'</b></p>':''; return; }
+    if(!T.sel){ T.sel={}; T.sel[T.ti]=1; }
+    box.innerHTML='<label class="oe50-l">До яких вправ додати приклад</label><div class="tg56">'+
+      T.targets.map(function(t,i){ return '<label class="tg56-r"><input type="checkbox" data-tg56="'+i+'"'+(T.sel[i]?' checked':'')+'> <span>'+esc(_tgLabel56(t))+'</span></label>'; }).join('')+
+      '</div><p class="pkhint tg56-h">Можна позначити кілька — файл один, приклад зʼявиться в кожній.</p>';
+    box.querySelectorAll('[data-tg56]').forEach(function(cb){ cb.onchange=function(){
+      T.sel[+cb.getAttribute('data-tg56')]=cb.checked?1:0;
+      var first=-1; T.targets.forEach(function(t,i){ if(first<0&&T.sel[i])first=i; }); T.ti=first; }; });
+  };
+  /* збереження: копії для інших позначених + запамʼятати на результаті майстра */
+  var _ac=_addClip51;
+  _addClip51=function(key,clip){
+    var res=_ac.apply(this,arguments);
+    try{
+      var T=_tr51; if(!T)return res;
+      var extra=[];
+      if(T.sel){ T.targets.forEach(function(tg,i){ if(!T.sel[i]||i===T.ti)return;
+        var k=tg.key; if(!k&&typeof tg.make==='function'){ var ent=tg.make(); k=ent?_ck51({own:true,id:ent.id}):''; }
+        if(k&&k!==key&&_attach56(k,clip))extra.push(tg.name); }); }
+      if(T.r56){ var r=T.r56; r._clips56=r._clips56||[]; if(!r._clips56.some(function(c){return _clipSig56(c)===_clipSig56(clip);}))r._clips56.push(clip); }
+      if(extra.length)setTimeout(function(){ toast('Приклад додано також до: '+extra.join(', ')); },1600);
+    }catch(e){}
+    return res; };
+  _addClip51._raw56=_ac;
+  /* «Зберегти як свою» після «🎬 Приклад» → ті самі кліпи і до своєї */
+  if(typeof _vw44SaveOwn==='function'){ var _so=_vw44SaveOwn;
+    _vw44SaveOwn=function(r){ var ent=_so.apply(this,arguments);
+      try{ if(r&&ent&&r._clips56&&r._clips56.length){ var k=_ck51({own:true,id:ent.id}), n=0;
+        r._clips56.forEach(function(c){ if(_attach56(k,c))n++; });
+        if(n){ setTimeout(function(){ toast('Приклад з відео додано й до своєї: '+ent.name); },1600); _refreshAfterClip51(); } } }catch(e){}
+      return ent; }; }
+  /* спільні файли не видаляти, поки на них посилається інша вправа */
+  var _rm=_removeClipFiles51;
+  _removeClipFiles51=function(paths){ var u=_usedPaths56(); return _rm.call(this,(paths||[]).filter(function(p){ return p&&!u[p]; })); };
+  var _ft=_flushTrash51;
+  _flushTrash51=function(){ try{ var u=_usedPaths56(), t=s.clipTrash||[], f=t.filter(function(p){return !u[p];});
+    if(f.length!==t.length){ s.clipTrash=f; touch(); } }catch(e){} return _ft.apply(this,arguments); };
+  /* плеєр: «📎 Додати й до своєї» */
+  var _rp=_renderPlayer51;
+  _renderPlayer51=function(){ var o=_rp.apply(this,arguments); try{ _playerShare56(); }catch(e){} return o; };
+})();
+/* назва базової вправи — мовою інтерфейсу (v55); у мітці вона склеєна з емодзі, тож DOM-переклад її не бачить */
+function _tgLabel56(t){
+  var l=t.label||t.name||'';
+  try{ if(t.key&&t.key.indexOf('lib:')===0&&typeof exName55==='function'){ var tr=exName55({id:t.key.slice(4),name:t.name}); if(tr&&tr!==t.name)return '📚 '+tr; } }catch(e){}
+  return l;
+}
+function _playerShare56(){
+  var P=_pl51, ov=document.getElementById('clipov51'); if(!P||!ov||!ov.classList.contains('open'))return;
+  var c=_clips51(P.key).find(function(x){return x.id===P.id;}); if(!c)return;
+  var sig=_clipSig56(c);
+  var own=(s.myEx||[]).slice().reverse().filter(function(m){ var k='own:'+m.id; return k!==P.key&&!_clips51(k).some(function(x){return _clipSig56(x)===sig;}); });
+  var inn=ov.querySelector('.pickin'); if(!own.length||!inn||inn.querySelector('.sh56'))return;
+  var w=document.createElement('div'); w.className='sh56';
+  w.innerHTML='<label class="oe50-l">Цей приклад — ще й до своєї вправи</label><div class="pkrow2"><select class="libsel" id="cp-sh56">'+
+    own.map(function(m){ return '<option value="'+esc(m.id)+'">✎ '+esc(m.name)+'</option>'; }).join('')+
+    '</select><button class="iobtn" id="cp-shb56">📎 Додати</button></div>';
+  inn.appendChild(w);
+  document.getElementById('cp-shb56').onclick=function(){
+    var id=document.getElementById('cp-sh56').value, m=(s.myEx||[]).find(function(x){return x.id===id;}); if(!m)return;
+    if(_attach56('own:'+id,c)){ toast('Приклад додано до своєї: '+m.name); _renderPlayer51(); _refreshAfterClip51(); }
+    else toast('У цій вправі такий приклад уже є'); };
+}
+(function(){ var st=document.createElement('style'); st.textContent=
+   '.tg56{display:flex;flex-direction:column;gap:6px;margin:0 0 6px}'
+  +'.tg56-r{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}'
+  +'.tg56-r input{width:18px;height:18px;flex:0 0 auto}.tg56-h{font-size:11.5px}'
+  +'.sh56{margin-top:10px}.sh56 .libsel{flex:1 1 auto;min-width:0}';
+  document.head.appendChild(st); })();
 </script>
 </body></html>
