@@ -6244,5 +6244,323 @@ function _za54Tab(){
   var _rm=renderMuscles;
   renderMuscles=function(){ var r=_rm.apply(this,arguments); try{_za54Tab();}catch(e){} return r; };
 })();
+
+
+/* === mod v55: мови UA / PL / EN (крок 1: вправи й вкладка «🧍 Мʼязи») ===
+   Мова: s.lang (обрана вручну, синхронізується разом зі станом) → інакше мова браузера (uk / pl, решта → en);
+   у кого вже є історія чи плани, а s.lang нема — українська, щоб старим користувачам нічого не змінилось.
+   Перемикач «UA · PL · EN» у шапці (.lang55). Документ: <html lang>.
+   ВПРАВИ: назви й кроки «як робити» — з файлів i18n/exercises.<мова>.json (генерує tools/translate_exercises.py
+   через Claude Code; формат {v,lang,items:{id:{n,i[]}}}; у файлі мови лише вправи з іншою мовою оригіналу).
+   Файлу нема / вправи нема у файлі → показується оригінал (англійська). Перекладаємо НА ВИВОДІ: LIB, елементи
+   планів та історія лишаються англійськими (на них спираються пошук, аналоги, класи руху v46/v48), а текстові
+   вузли DOM, що дослівно збігаються з оригінальною назвою чи кроком, замінюються (_tr55Walk + MutationObserver).
+   Тож переклад підхоплюють бібліотека, пікер, картки плану, аналоги, статистика — без правок їхнього коду.
+   ІНТЕРФЕЙС (лише цей крок): бібліотека, пікер «Додати вправу», картки тренування, підказки exHint, блок
+   «💪 Які мʼязи працюють», вкладка «🧍 Мʼязи» (2D і 3D), «🧠 Аналіз тренера» — словник _T55 (точний збіг рядка
+   або шаблон _P55), назви мʼязів/обладнання/рівнів — підміною значень у MUS/EQ/LVL (ключі не змінюються).
+   Решта інтерфейсу (вхід, плани, прогрес, ШІ, відео) поки українською — наступний крок. */
+(function(){ var st=document.createElement('style'); st.textContent=
+    '.lang55{display:inline-flex;gap:2px;padding:2px;border:1px solid #333a41;border-radius:999px;background:#1a1e23;vertical-align:middle}'
+  +'.lang55 button{background:transparent!important;border:0!important;color:#aeb4ba!important;border-radius:999px!important;padding:5px 9px!important;font-size:12px!important;font-weight:800!important;cursor:pointer;min-width:34px}'
+  +'.lang55 button.on{background:#e9ebed!important;color:#14181c!important}';
+  document.head.appendChild(st); })();
+
+var _L55=['uk','pl','en'];
+function _lang55Detect(){
+  try{ if(s.lang&&_L55.indexOf(s.lang)>=0)return s.lang; }catch(e){}
+  try{ if((s.history&&s.history.length)||(s.plans&&s.plans.length))return 'uk'; }catch(e){}
+  var l=String((navigator.languages&&navigator.languages[0])||navigator.language||'uk').toLowerCase();
+  if(l.indexOf('uk')===0)return 'uk'; if(l.indexOf('pl')===0)return 'pl'; return 'en';
+}
+var LANG=_lang55Detect();
+
+/* ---- назви мʼязів, обладнання, рівнів: ключі ті самі, значення — мовою інтерфейсу ---- */
+var _MAPS55={
+  MUS:{pl:{abdominals:'Brzuch',abductors:'Odwodziciele',adductors:'Przywodziciele',biceps:'Biceps',calves:'Łydki',chest:'Klatka piersiowa',forearms:'Przedramiona',glutes:'Pośladki',hamstrings:'Dwugłowe ud','lats':'Najszersze grzbietu','lower back':'Dolny odcinek pleców','middle back':'Środek pleców',neck:'Szyja',quadriceps:'Czworogłowe ud',shoulders:'Barki',traps:'Czworoboczne',triceps:'Triceps'},
+       en:{abdominals:'Abs',abductors:'Abductors',adductors:'Adductors',biceps:'Biceps',calves:'Calves',chest:'Chest',forearms:'Forearms',glutes:'Glutes',hamstrings:'Hamstrings','lats':'Lats','lower back':'Lower back','middle back':'Middle back',neck:'Neck',quadriceps:'Quads',shoulders:'Shoulders',traps:'Traps',triceps:'Triceps'}},
+  EQ:{pl:{bands:'Gumy','barbell':'Sztanga','body only':'Masa ciała',cable:'Wyciąg',dumbbell:'Hantle','e-z curl bar':'Gryf łamany','exercise ball':'Piłka gimnastyczna','foam roll':'Wałek',kettlebells:'Kettlebell',machine:'Maszyna','medicine ball':'Piłka lekarska',other:'Inne'},
+      en:{bands:'Bands','barbell':'Barbell','body only':'Body weight',cable:'Cable',dumbbell:'Dumbbells','e-z curl bar':'EZ bar','exercise ball':'Exercise ball','foam roll':'Foam roller',kettlebells:'Kettlebells',machine:'Machine','medicine ball':'Medicine ball',other:'Other'}},
+  LVL:{pl:{beginner:'Początkujący',intermediate:'Średni',expert:'Zaawansowany'},en:{beginner:'Beginner',intermediate:'Intermediate',expert:'Advanced'}},
+  ZA54:{pl:{abs:'Brzuch',obliques:'Mięśnie skośne brzucha',abductors:'Odwodziciele',adductors:'Przywodziciele',biceps:'Biceps',calves:'Łydki',chest:'Klatka piersiowa',forearms:'Przedramiona',glutes:'Pośladki',hamstrings:'Dwugłowe ud',lats:'Najszersze grzbietu',lowerback:'Dolny odcinek pleców',midback:'Środek pleców',neck:'Szyja',quads:'Czworogłowe ud',shoulders_front:'Barki (akton przedni)',shoulders_side:'Barki (akton środkowy)',shoulders_rear:'Barki (akton tylny)',traps:'Czworoboczne',triceps:'Triceps',other:'Inne mięśnie'},
+        en:{abs:'Abs',obliques:'Obliques',abductors:'Abductors',adductors:'Adductors',biceps:'Biceps',calves:'Calves',chest:'Chest',forearms:'Forearms',glutes:'Glutes',hamstrings:'Hamstrings',lats:'Lats',lowerback:'Lower back',midback:'Middle back',neck:'Neck',quads:'Quads',shoulders_front:'Shoulders (front head)',shoulders_side:'Shoulders (side head)',shoulders_rear:'Shoulders (rear head)',traps:'Traps',triceps:'Triceps',other:'Other muscles'}},
+  ZA54LV:{pl:['bez obciążenia','małe obciążenie','średnie obciążenie','duże obciążenie'],en:['not loaded','light load','medium load','heavy load']}
+};
+var _ORIG55={};
+function _swap55(name,obj,lang){
+  if(!obj)return;
+  if(!_ORIG55[name])_ORIG55[name]=Array.isArray(obj)?obj.slice():Object.assign({},obj);
+  var src=(lang==='uk'||!_MAPS55[name][lang])?_ORIG55[name]:_MAPS55[name][lang];
+  Object.keys(_ORIG55[name]).forEach(function(k){ obj[k]=(src[k]!=null)?src[k]:_ORIG55[name][k]; });
+}
+function _swapAll55(lang){
+  try{_swap55('MUS',MUS,lang);}catch(e){} try{_swap55('EQ',EQ,lang);}catch(e){} try{_swap55('LVL',LVL,lang);}catch(e){}
+  try{ if(typeof _ZA54_UA!=='undefined')_swap55('ZA54',_ZA54_UA,lang); }catch(e){}
+  try{ if(typeof _ZA54_LVL_UA!=='undefined')_swap55('ZA54LV',_ZA54_LVL_UA,lang); }catch(e){}
+}
+
+/* ---- словник інтерфейсу: [українською, польською, англійською] (точний збіг рядка після trim) ---- */
+var _T55=[
+ /* шапка, вкладки */
+ ['Прогрес','Postępy','Progress'],['Бібліотека','Biblioteka','Library'],['Плани','Plany','Plans'],['🧍 Мʼязи','🧍 Mięśnie','🧍 Muscles'],
+ /* бібліотека */
+ ['Бібліотека вправ','Biblioteka ćwiczeń','Exercise library'],
+ ['Не вдалося завантажити базу. Перевір інтернет і онови сторінку.','Nie udało się wczytać bazy. Sprawdź internet i odśwież stronę.','Could not load the database. Check your connection and reload the page.'],
+ ["Пошук (англ. назва або м'яз)…",'Szukaj (nazwa lub mięsień)…','Search (name or muscle)…'],
+ ["Усі м'язи",'Wszystkie mięśnie','All muscles'],['Усе обладнання','Cały sprzęt','All equipment'],
+ ['Будь-який','Dowolny','Any'],['Початковий','Początkujący','Beginner'],['Середній','Średni','Intermediate'],['Просунутий','Zaawansowany','Advanced'],
+ ['★ Обране','★ Ulubione','★ Favourites'],['Обране','Ulubione','Favourites'],
+ ['▶ Відео на YouTube','▶ Wideo na YouTube','▶ Video on YouTube'],['➕ Додати в план…','➕ Dodaj do planu…','➕ Add to plan…'],
+ ['➕ Додати в план','➕ Dodaj do planu','➕ Add to plan'],['своя','własne','own'],
+ ['Усі','Wszystkie','All'],['📚 База','📚 Baza','📚 Database'],
+ ['На що звернути увагу','Na co zwrócić uwagę','What to watch'],['Як робити','Jak wykonać','How to do it'],
+ ['Опис відсутній у базі.','Brak opisu w bazie.','No description in the database.'],
+ /* пікер */
+ ['Додати вправу','Dodaj ćwiczenie','Add exercise'],['Пошук…','Szukaj…','Search…'],['Пошук за назвою…','Szukaj po nazwie…','Search by name…'],
+ ['Нічого не знайдено.','Nic nie znaleziono.','Nothing found.'],
+ ['💡 Натисни на вправу — великий кадр і опис. ＋ — додати в план.','💡 Dotknij ćwiczenia — duże zdjęcie i opis. ＋ — dodaj do planu.','💡 Tap an exercise for a large photo and the steps. ＋ adds it to the plan.'],
+ /* картка тренування */
+ ['▶ Відео','▶ Wideo','▶ Video'],['Відео','Wideo','Video'],['кг','kg','kg'],['вага','ciężar','weight'],['Зроблено','Zrobione','Done'],
+ ['✓ Завершити','✓ Zakończ','✓ Finish'],['✎ Редагувати план','✎ Edytuj plan','✎ Edit plan'],['Розминка','Rozgrzewka','Warm-up'],
+ ['У цьому дні ще немає вправ — додай їх у редакторі плану.','Ten dzień nie ma jeszcze ćwiczeń — dodaj je w edytorze planu.','This day has no exercises yet — add them in the plan editor.'],
+ ['Тренування записано 💪','Trening zapisany 💪','Workout saved 💪'],['💪 Мʼязи','💪 Mięśnie','💪 Muscles'],
+ ['Завантаження…','Ładowanie…','Loading…'],
+ ['⏱ Таймер','⏱ Minutnik','⏱ Timer'],['Таймер','Minutnik','Timer'],['Тренування почато','Trening rozpoczęty','Workout started'],
+ /* підказки exHint */
+ ['Тримай спину нейтральною, не округлюй поперек; рух іде від стегон.','Trzymaj plecy w pozycji neutralnej, nie zaokrąglaj odcinka lędźwiowego; ruch wychodzi z bioder.','Keep your back neutral and don’t round your lower back; drive the movement from the hips.'],
+ ['Не тягни себе за шию — працюй пресом, а не руками.','Nie ciągnij się za szyję — pracuj brzuchem, nie rękami.','Don’t pull on your neck — work with your abs, not your arms.'],
+ ['Коліно веди за напрямком стопи, не завалюй усередину.','Prowadź kolano w linii stopy, nie pozwól mu uciekać do środka.','Keep the knee tracking over the foot; don’t let it cave in.'],
+ ['Рух від стегон, спина рівна; не «кругли» поперек.','Ruch z bioder, plecy proste; nie zaokrąglaj odcinka lędźwiowego.','Move from the hips with a straight back; don’t round your lower back.'],
+ ['Поштовх стегнами, коліна стабільні; без прогину в попереку.','Pchaj biodrami, kolana stabilne; bez przeprostu w odcinku lędźwiowym.','Drive with the hips, keep the knees stable; don’t arch your lower back.'],
+ ['Працюй у повній амплітуді, без пружинистих ривків.','Pracuj w pełnym zakresie ruchu, bez sprężynowania.','Use the full range of motion, without bouncing.'],
+ ['Не піднімай плечі до вух; рух підконтрольний, без ривка.','Nie unoś barków do uszu; ruch kontrolowany, bez szarpnięcia.','Don’t shrug your shoulders to your ears; keep it controlled, no jerking.'],
+ ['Лопатки зведені й опущені; лікті не завалюй занадто вниз.','Łopatki ściągnięte i opuszczone; nie opuszczaj łokci zbyt nisko.','Keep your shoulder blades back and down; don’t drop the elbows too low.'],
+ ['Тягни лопатками, а не кистями; без розгойдування корпусом.','Ciągnij łopatkami, a nie dłońmi; bez bujania tułowiem.','Pull with your shoulder blades, not your hands; don’t swing your torso.'],
+ ['Зводь лопатки, спина рівна; без ривків.','Ściągaj łopatki, plecy proste; bez szarpnięć.','Squeeze your shoulder blades, back straight; no jerking.'],
+ ['Плечі вгору без ривка; не крути шиєю під навантаженням.','Barki w górę bez szarpnięcia; nie kręć szyją pod obciążeniem.','Shrug up without jerking; don’t twist your neck under load.'],
+ ['Лікті притиснуті й нерухомі; без розгойдування корпусом.','Łokcie przy tułowiu i nieruchome; bez bujania tułowiem.','Keep the elbows tucked and still; don’t swing your torso.'],
+ ['Лікті стабільні — рухається лише передпліччя.','Łokcie stabilne — porusza się tylko przedramię.','Keep the elbows fixed — only the forearm moves.'],
+ ['Малий діапазон і контрольований темп; без ривків.','Mały zakres i kontrolowane tempo; bez szarpnięć.','Small range and a controlled tempo; no jerking.'],
+ ['Дуже обережно й малою амплітудою — шия чутлива.','Bardzo ostrożnie i w małym zakresie — szyja jest wrażliwa.','Very carefully and with a small range — the neck is sensitive.'],
+ ['Контрольована амплітуда, без різких розтягів.','Kontrolowany zakres, bez gwałtownego rozciągania.','Controlled range, no sudden stretching.'],
+ ['Тягнись плавно до легкого натягу — не до болю, без пружинистих ривків.','Rozciągaj się płynnie do lekkiego napięcia — nie do bólu, bez sprężynowania.','Stretch smoothly to a light tension — not to pain, and without bouncing.'],
+ ['Вибухова вправа: спершу розминка, мʼяке приземлення на всю стопу.','Ćwiczenie dynamiczne: najpierw rozgrzewka, miękkie lądowanie na całą stopę.','Explosive exercise: warm up first and land softly on the whole foot.'],
+ ['Складна техніка — починай з порожнього грифа чи малої ваги, краще під наглядом.','Trudna technika — zacznij od pustego gryfu lub małego ciężaru, najlepiej pod okiem trenera.','Complex technique — start with an empty bar or a light weight, ideally supervised.'],
+ ['Велике навантаження на спину й кор — техніка передусім, вага потім.','Duże obciążenie pleców i korpusu — najpierw technika, potem ciężar.','Heavy load on the back and core — technique first, weight later.'],
+ ['Це утримання — дихай рівно, не затримуй дихання.','To ćwiczenie izometryczne — oddychaj równo, nie wstrzymuj oddechu.','This is a hold — breathe steadily, don’t hold your breath.'],
+ ['Вільна вага: почни легко — техніка важливіша за кілограми.','Wolny ciężar: zacznij lekko — technika jest ważniejsza niż kilogramy.','Free weights: start light — technique matters more than kilograms.'],
+ ['Веди рух підконтрольно по всій амплітуді, без інерції.','Prowadź ruch kontrolowanie w pełnym zakresie, bez bezwładności.','Control the movement through the full range, without momentum.'],
+ ['Слідкуй, щоб стрічка не зісковзнула; контролюй зворотний рух.','Uważaj, by guma się nie zsunęła; kontroluj ruch powrotny.','Make sure the band doesn’t slip; control the return.'],
+ ['Багатосуглобова вправа — добре розігрійся перед робочими підходами.','Ćwiczenie wielostawowe — dobrze się rozgrzej przed seriami roboczymi.','Multi-joint exercise — warm up well before your working sets.'],
+ /* блок «Які мʼязи працюють» */
+ ['💪 Які мʼязи працюють','💪 Które mięśnie pracują','💪 Muscles worked'],['Завантажую схему…','Wczytuję schemat…','Loading the diagram…'],
+ ['Основні:','Główne:','Primary:'],['Допоміжні:','Pomocnicze:','Secondary:'],['(орієнтовно)','(orientacyjnie)','(approx.)'],
+ ['· допоміжні додано автоматично','· pomocnicze dodane automatycznie','· secondary muscles added automatically'],
+ ['— (ізольована вправа)','— (ćwiczenie izolowane)','— (isolation exercise)'],
+ ['У базі для цієї вправи мʼязи не вказані.','Baza nie podaje mięśni dla tego ćwiczenia.','The database lists no muscles for this exercise.'],
+ ['основні','główne','primary'],['допоміжні','pomocnicze','secondary'],['слабше','słabiej','less'],
+ /* вкладка «Мʼязи» */
+ ['Схема мʼязів: підсвічено те, що навантажується. Обери день або весь план.','Mapa mięśni: podświetlone jest to, co pracuje. Wybierz dzień lub cały plan.','Muscle map: highlighted muscles are loaded. Pick a day or the whole plan.'],
+ ['Весь план','Cały plan','Whole plan'],['спереду','przód','front'],['ззаду','tył','back'],
+ ['У цьому дні ще нема вправ.','Ten dzień nie ma jeszcze ćwiczeń.','This day has no exercises yet.'],
+ ['🧠 Аналіз тренера','🧠 Analiza trenera','🧠 Coach analysis'],['🧠 Сховати аналіз','🧠 Ukryj analizę','🧠 Hide analysis'],
+ ['менше','mniej','less'],['більше навантаження','większe obciążenie','more load'],
+ /* 3D (v54) */
+ ['Фігура:','Model:','Figure:'],['3D анатомія','Anatomia 3D','3D anatomy'],['Спереду','Przód','Front'],['Ззаду','Tył','Back'],
+ ['Наблизити','Przybliż','Zoom in'],['Віддалити','Oddal','Zoom out'],['Кістка','Kość','Bone'],
+ ['Завантажую 3D-модель…','Wczytuję model 3D…','Loading the 3D model…'],
+ ['Першого разу це ≈1,3 МБ, далі працює офлайн.','Za pierwszym razem to ≈1,3 MB, potem działa offline.','About 1.3 MB the first time, then it works offline.'],
+ ['Торкнись мʼяза, щоб побачити назву. Проведи вбік, щоб обернути.','Dotknij mięśnia, aby zobaczyć nazwę. Przesuń w bok, aby obrócić.','Tap a muscle to see its name. Swipe sideways to rotate.'],
+ ['3D-модель: Z-Anatomy (CC BY-SA 4.0), на основі BodyParts3D (CC BY-SA 2.1 Japan); спрощено для застосунку.','Model 3D: Z-Anatomy (CC BY-SA 4.0), na podstawie BodyParts3D (CC BY-SA 2.1 Japan); uproszczony dla aplikacji.','3D model: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY-SA 2.1 Japan); simplified for the app.'],
+ ['Не вдалося завантажити 3D-модель. Першого разу потрібен інтернет.','Nie udało się wczytać modelu 3D. Za pierwszym razem potrzebny jest internet.','Could not load the 3D model. The first time needs an internet connection.'],
+ ['Повернутись до 2D','Wróć do 2D','Back to 2D']
+];
+/* шаблони з числами чи назвами: [регулярний вираз, pl, en] ($1… — групи; ⟨n⟩ — назва вправи перекладається) */
+var _P55=[
+ [/^Завантаження бази \((\d+) вправи\)…$/,'Wczytywanie bazy ($1 ćwiczeń)…','Loading the database ($1 exercises)…'],
+ [/^Бібліотека вправ — (\d+) шт\. Тисни на вправу, щоб розгорнути\.$/,'Biblioteka ćwiczeń — $1. Dotknij ćwiczenia, aby je rozwinąć.','Exercise library — $1 exercises. Tap one to expand it.'],
+ [/^Знайдено: (\d+)$/,'Znaleziono: $1','Found: $1'],[/^Показати ще \((\d+)\)$/,'Pokaż więcej ($1)','Show more ($1)'],
+ [/^🔁 Аналоги, якщо зайнято \((\d+)\)$/,'🔁 Zamienniki, jeśli zajęte ($1)','🔁 Alternatives if it’s busy ($1)'],
+ [/^Уже в: (.*)$/,'Już w: $1','Already in: $1'],[/^✎ Мої \((\d+)\)$/,'✎ Moje ($1)','✎ Mine ($1)'],[/^Додано: (.*)$/,'Dodano: ⟨1⟩','Added: ⟨1⟩'],
+ [/^Мʼязи спереду: (.*)$/,'Mięśnie z przodu: $1','Muscles, front: $1'],[/^Мʼязи ззаду: (.*)$/,'Mięśnie z tyłu: $1','Muscles, back: $1']
+];
+var _D55={pl:{},en:{}};
+_T55.forEach(function(r){ _D55.pl[r[0]]=r[1]; _D55.en[r[0]]=r[2]; });
+/* українські заміни для старих підписів, які стають неточними, коли вправи перекладено */
+var _UKFIX55={"Пошук (англ. назва або м'яз)…":'Пошук (назва або мʼяз)…','Як робити (з бази, англ.):':'Як робити:'};
+function t55(uk){ if(LANG==='uk')return uk; var d=_D55[LANG]; return (d&&d[uk]!=null)?d[uk]:uk; }
+
+/* ---- переклад вправ ---- */
+var _EX55={lang:null,items:{},name:{},sent:{},n:0};   /* name/sent: оригінальний текст → переклад */
+var _exFiles55={};
+function _exLoad55(lang){
+  if(_exFiles55[lang])return _exFiles55[lang];
+  _exFiles55[lang]=fetch('./i18n/exercises.'+lang+'.json').then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
+    .then(function(d){ return (d&&d.items)||{}; })
+    .catch(function(){ delete _exFiles55[lang]; return {}; });   /* немає файла / офлайн — оригінали */
+  return _exFiles55[lang];
+}
+function _exBuild55(lang,items){
+  var all=(typeof LIBALL==='function')?LIBALL():(LIB||[]), name={}, sent={}, n=0;
+  all.forEach(function(x){ var t=items[x.id]; if(!t)return; n++;
+    if(t.n&&x.name)name[x.name]=t.n;
+    (x.ins||[]).forEach(function(src,i){ if(t.i&&t.i[i])sent[String(src).trim()]=t.i[i]; }); });
+  _EX55={lang:lang,items:items,name:name,sent:sent,n:n};
+}
+function exName55(x){ if(!x)return ''; var t=_EX55.items[x.id]; return (t&&t.n)||x.name||''; }
+
+/* ---- заміна тексту в DOM ---- */
+function _tr55Str(t){
+  if(_EX55.name[t]!=null)return _EX55.name[t];
+  if(_EX55.sent[t]!=null)return _EX55.sent[t];
+  if(LANG==='uk'){
+    if(_UKFIX55[t]&&_EX55.n>0)return _UKFIX55[t];
+    return null;
+  }
+  if(t==='Як робити (з бази, англ.):')return LANG==='pl'?'Jak wykonać:':'How to do it:';
+  var d=_D55[LANG]; if(d&&d[t]!=null)return d[t];
+  for(var i=0;i<_P55.length;i++){ var m=t.match(_P55[i][0]); if(!m)continue;
+    return (LANG==='pl'?_P55[i][1]:_P55[i][2]).replace(/\$(\d)/g,function(_,k){ return m[+k]; })
+      .replace(/⟨(\d)⟩/g,function(_,k){ var v=m[+k]; return _EX55.name[v]!=null?_EX55.name[v]:v; }); }
+  return null;
+}
+var _SKIP55={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,SELECT:0,NOSCRIPT:1};
+function _tr55Node(n){
+  var v=n.nodeValue; if(!v)return; var t=v.trim(); if(!t||t.length>600)return;
+  var r=_tr55Str(t); if(r==null||r===t)return;
+  var i=v.indexOf(t); n.nodeValue=v.slice(0,i)+r+v.slice(i+t.length);
+}
+function _tr55Attrs(el){
+  ['placeholder','title','aria-label'].forEach(function(a){
+    var v=el.getAttribute&&el.getAttribute(a); if(!v)return; var r=_tr55Str(v.trim()); if(r!=null&&r!==v)el.setAttribute(a,r); });
+}
+function _tr55Walk(root){
+  if(!root)return;
+  if(root.nodeType===3){ _tr55Node(root); return; }
+  if(root.nodeType!==1||_SKIP55[root.nodeName]||(root.closest&&root.closest('.lang55')))return;
+  _tr55Attrs(root);
+  var els=root.querySelectorAll('[placeholder],[title],[aria-label]'); for(var k=0;k<els.length;k++)_tr55Attrs(els[k]);
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){ var p=n.parentNode; return (p&&_SKIP55[p.nodeName])?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT; }});
+  var list=[], n; while((n=w.nextNode()))list.push(n); list.forEach(_tr55Node);
+}
+function _tr55Active(){ return LANG!=='uk'||_EX55.n>0; }
+var _obs55=null;
+function _tr55Observe(){
+  if(_obs55||!window.MutationObserver)return;
+  _obs55=new MutationObserver(function(ms){ if(!_tr55Active())return;
+    for(var i=0;i<ms.length;i++){ var a=ms[i].addedNodes; for(var j=0;j<a.length;j++)_tr55Walk(a[j]); } });
+  _obs55.observe(document.body,{childList:true,subtree:true});
+}
+
+/* повернення до оригіналу перед зміною мови: те, що не перемалюється (шапка, стрічка днів), інакше лишилось би старою мовою */
+function _tr55Revert(prev,ex){
+  var R={};
+  if(prev!=='uk'&&_D55[prev])Object.keys(_D55[prev]).forEach(function(k){ R[_D55[prev][k]]=k; });
+  if(prev==='uk')Object.keys(_UKFIX55).forEach(function(k){ R[_UKFIX55[k]]=k; });
+  if(prev!=='uk'){ R[prev==='pl'?'Jak wykonać:':'How to do it:']='Як робити (з бази, англ.):'; }
+  Object.keys(ex.name||{}).forEach(function(k){ R[ex.name[k]]=k; }); Object.keys(ex.sent||{}).forEach(function(k){ R[ex.sent[k]]=k; });
+  var fix=function(n){ var v=n.nodeValue; if(!v)return; var t=v.trim(); if(!t||R[t]==null)return; var i=v.indexOf(t); n.nodeValue=v.slice(0,i)+R[t]+v.slice(i+t.length); };
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null), list=[], n; while((n=w.nextNode()))list.push(n); list.forEach(fix);
+  [].slice.call(document.querySelectorAll('[placeholder],[title],[aria-label]')).forEach(function(el){ if(el.closest('.lang55'))return;
+    ['placeholder','title','aria-label'].forEach(function(a){ var v=el.getAttribute(a); if(v&&R[v.trim()]!=null)el.setAttribute(a,R[v.trim()]); }); });
+}
+
+/* ---- функції з текстом усередині: власні версії ---- */
+(function(){
+  if(typeof exHint==='function'){ var _eh=exHint; exHint=function(){ var r=_eh.apply(this,arguments); return r?r.map(t55):r; }; }
+  if(typeof _bm48HeadLabel==='function'){ var _hl=_bm48HeadLabel;
+    _bm48HeadLabel=function(heads){
+      if(LANG==='uk')return _hl.apply(this,arguments);
+      if(!heads||!heads.length||heads.length>=3)return '';
+      var N={pl:{front:'przedni',side:'środkowy',rear:'tylny'},en:{front:'front',side:'side',rear:'rear'}}[LANG];
+      var n=heads.map(function(k){ return N[k]; });
+      if(LANG==='pl')return n.length===1?' (akton '+n[0]+')':' (aktony '+n.join(' i ')+')';
+      return n.length===1?' ('+n[0]+' head)':' ('+n.join(' and ')+' heads)';
+    }; }
+  if(typeof _coachHTML==='function'){ var _ch=_coachHTML;
+    _coachHTML=function(di){
+      if(LANG==='uk')return _ch.apply(this,arguments);
+      var P=LANG==='pl';
+      var GN={'Груди':P?'Klatka':'Chest','Спина':P?'Plecy':'Back','Плечі':P?'Barki':'Shoulders','Біцепс':'Biceps','Трицепс':'Triceps',
+        'Прес/кор':P?'Brzuch/core':'Abs/core','Поперек':P?'Dolny odcinek pleców':'Lower back','Ноги':P?'Nogi':'Legs','Ікри':P?'Łydki':'Calves'};
+      var L=_load(di).load;
+      var g=_GROUPS.map(function(x){ var v=0; x[1].forEach(function(m){v+=L[m]||0;}); return {key:x[0],name:GN[x[0]]||x[0],v:v}; });
+      var mx=Math.max.apply(null,g.map(function(x){return x.v;}))||1;
+      var rows=g.map(function(x){ return '<div class="coach-row"><span class="nm">'+esc(x.name)+'</span><span class="bar"><i style="width:'+Math.round(x.v/mx*100)+'%"></i></span><span class="vl">'+(Math.round(x.v*10)/10)+'</span></div>'; }).join('');
+      var find=[], G=function(k){ var f=g.find(function(x){return x.key===k;}); return f?f.v:0; };
+      var missing=g.filter(function(x){return x.v===0;}).map(function(x){return esc(x.name);});
+      if(missing.length)find.push(['warn',(P?'W ogóle nie pracują: <b>':'Not trained at all: <b>')+missing.join(', ')+'</b>. '+(P?'Jeśli to celowe (np. nogi trenujesz biegiem) — w porządku; jeśli nie, warto je dodać.':'If that’s on purpose (e.g. you train legs by running), fine; if not, consider adding them.')]);
+      var push=G('Груди')+G('Плечі')+G('Трицепс'), pull=G('Спина')+G('Біцепс');
+      if(pull>0&&push/pull>1.6)find.push(['warn',P?'Ćwiczeń pchających ('+Math.round(push)+') jest wyraźnie więcej niż ciągnących ('+Math.round(pull)+'). Dodaj wiosłowania na plecy — to wyrówna barki i postawę.':'There is noticeably more pushing ('+Math.round(push)+') than pulling ('+Math.round(pull)+'). Add back rows — they balance the shoulders and posture.']);
+      else if(push>0&&pull/push>1.6)find.push(['warn',P?'Ćwiczeń ciągnących jest dużo więcej niż pchających. Dodaj wyciskanie.':'There is much more pulling than pushing. Add a press.']);
+      else if(push>0&&pull>0)find.push(['ok',P?'Pchanie i ciąganie w równowadze ('+Math.round(push)+' / '+Math.round(pull)+') — dobrze.':'Push and pull are balanced ('+Math.round(push)+' / '+Math.round(pull)+') — good.']);
+      if(G('Біцепс')>G('Спина')&&G('Спина')>0)find.push(['warn',P?'Biceps ma większe obciążenie niż plecy. Zwykle plecy powinny być główne, a biceps — dodatkiem.':'Biceps get more load than the back. Usually the back should lead and biceps follow.']);
+      if(G('Трицепс')>G('Груди')&&G('Груди')>0)find.push(['warn',P?'Triceps przewyższa klatkę — prawdopodobnie za dużo izolacji na ramiona.':'Triceps exceed chest — probably too much arm isolation.']);
+      if(G('Прес/кор')===0)find.push(['info',P?'Brak pracy na core. Deska lub spięcia brzucha dobrze uzupełnią plan.':'No core work. A plank or crunches would round out the plan.']);
+      if(di==='all'){ var big=g.filter(function(x){return x.v>=20;}).map(function(x){return esc(x.name)+' ('+Math.round(x.v)+')';});
+        if(big.length)find.push(['info',(P?'Dużo serii w tygodniu: ':'Lots of sets per week: ')+big.join(', ')+(P?'. Pilnuj regeneracji.':'. Watch your recovery.')]); }
+      if(!find.length)find.push(['ok',P?'Nie widzę wyraźnych dysproporcji — plan wygląda na zrównoważony.':'No obvious imbalances — the plan looks balanced.']);
+      return '<div class="coach-box"><div class="ph2">'+(P?'Serie na grupę':'Sets per group')+(di==='all'?(P?' (cały plan)':' (whole plan)'):(P?' (ten dzień)':' (this day)'))+'</div>'+rows
+        +find.map(function(f){return '<div class="coach-f '+f[0]+'">'+f[1]+'</div>';}).join('')
+        +'<div class="coach-f info">'+(P?'To ocena struktury planu, a nie porada medyczna.':'This is a structural review of the plan, not medical advice.')+'</div></div>';
+    }; }
+  /* пошук у бібліотеці й пікері — також за перекладеною назвою */
+  if(typeof libMatch==='function'){ var _lm=libMatch;
+    libMatch=function(x){
+      if(!libF.q||!_EX55.items[x.id])return _lm.apply(this,arguments);
+      var q=libF.q; libF.q=''; var ok; try{ ok=_lm.apply(this,arguments); } finally { libF.q=q; }
+      if(!ok)return false;
+      var hay=(x.name+' '+exName55(x)+' '+(x.pm||[]).map(muUA).join(' ')+' '+eqUA(x.equipment)).toLowerCase();
+      return hay.indexOf(q.toLowerCase().trim())>=0;
+    }; }
+  if(typeof renderPicker==='function'){ var _rp=renderPicker;
+    renderPicker=function(){
+      var on=(typeof pickMode==='undefined'||pickMode==='lib')&&pickQ&&_EX55.n>0, LA=LIBALL, o;
+      /* у копії назва = оригінал + переклад, щоб вбудований фільтр знаходив обидва; показ виправляємо нижче */
+      if(on)LIBALL=function(){ return LA().map(function(x){ var t=_EX55.items[x.id]; if(!t||!t.n)return x; var c=Object.create(x); c.name=x.name+' '+t.n; return c; }); };
+      try{ o=_rp.apply(this,arguments); } finally { if(on)LIBALL=LA; }
+      try{ if(on){ [].slice.call(document.querySelectorAll('#pickov .pickrow[data-id]')).forEach(function(r){
+        var x=(LA()||[]).find(function(y){return y.id===r.getAttribute('data-id');}), nm=r.querySelector('.pkname'); if(x&&nm)nm.textContent=exName55(x); }); } }catch(e){}
+      return o;
+    }; }
+})();
+
+/* ---- застосувати мову ---- */
+function _lang55Apply(lang){
+  LANG=lang; try{ document.documentElement.lang=lang; }catch(e){}
+  _swapAll55(lang);
+  [].slice.call(document.querySelectorAll('.lang55 [data-l55]')).forEach(function(b){ var on=b.getAttribute('data-l55')===lang; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  return (typeof ensureLib==='function'?ensureLib():Promise.resolve(LIB)).then(function(){ return _exLoad55(lang); })
+    .then(function(items){ if(LANG!==lang)return; _exBuild55(lang,items); if(_tr55Active())_tr55Walk(document.body); })
+    .catch(function(){ if(_tr55Active())_tr55Walk(document.body); });
+}
+function _lang55Set(lang){
+  if(_L55.indexOf(lang)<0||lang===LANG)return;
+  var prev=LANG, prevEx=_EX55;
+  s.lang=lang; try{ touch(); }catch(e){ try{persist();}catch(_){} }
+  try{ _tr55Revert(prev,prevEx); }catch(e){}
+  var ov=document.getElementById('pickov'); if(ov)ov.classList.remove('open');
+  _exBuild55(lang,{});   /* старі переклади вправ прибрати до перемальовування */
+  var p=_lang55Apply(lang);
+  try{ if(typeof render==='function')render(cur); }catch(e){}
+  try{ if(typeof ensureHeader==='function')ensureHeader(); }catch(e){}
+  if(_tr55Active())_tr55Walk(document.body);
+  return p;
+}
+(function(){
+  var nav=document.getElementById('hdr-nav')||document.querySelector('header.top .in');
+  if(nav&&!nav.querySelector('.lang55')){
+    var box=document.createElement('span'); box.className='lang55'; box.setAttribute('role','group'); box.setAttribute('aria-label','Мова / Język / Language');
+    box.innerHTML=[['uk','UA','Українська'],['pl','PL','Polski'],['en','EN','English']].map(function(x){
+      return '<button type="button" data-l55="'+x[0]+'" lang="'+x[0]+'" title="'+x[2]+'" aria-label="'+x[2]+'">'+x[1]+'</button>'; }).join('');
+    nav.appendChild(box);
+    [].slice.call(box.querySelectorAll('[data-l55]')).forEach(function(b){ b.onclick=function(){ _lang55Set(b.getAttribute('data-l55')); }; });
+  }
+  _tr55Observe();
+  _swapAll55(LANG);
+  if(LANG!=='uk')_tr55Walk(document.body);
+  /* після першого кадру: база + переклади (з кешу SW після першого разу) */
+  setTimeout(function(){ _lang55Apply(LANG); },0);
+})();
 </script>
 </body></html>

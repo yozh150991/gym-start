@@ -1,4 +1,5 @@
-const CACHE='start-u-zali-v54';
+const CACHE='start-u-zali-v55';
+// v55: переклади вправ i18n/exercises.<мова>.json кешуються при першому завантаженні (звичайний кеш CACHE).
 // v54: 3D-модель мʼязів (anatomy/*, ≈2,6 МБ) живе в ОКРЕМОМУ кеші, який не скидається з бампом CACHE —
 // вантажиться один раз, коли користувач уперше вмикає 3D. Оновив файли в anatomy/ — підніми ANAT.
 const ANAT='start-u-zali-anatomy-v1';
