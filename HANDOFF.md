@@ -355,6 +355,9 @@
 > Пастки: немає файла/мережі → `_a56bad`, відео знімається, лишається фото; `prefers-reduced-motion` → у картці лише кадр, рух тільки в оверлеї;
 > у вбудованому плані без анімацій лишились `bench`, `incline`, `birddog` (відео для них ще не рендерились); аналоги вбудованого плану шукаються
 > за українською назвою, тож у PL/EN анімація аналога не показується. SW: `anim/` кешується в окремому `ANIM` при першому перегляді.
+> **v56, партія 2:** ще 10 анімацій — `bench-press`, `incline-press`, `bird-dog` (тепер покритий увесь вбудований план A/B), `db-bench-press`, `db-incline-press`,
+> `db-row`, `bent-row`, `glute-bridge`, `side-plank`, `dead-bug` (аналоги вбудованого плану й відповідні id бібліотеки). Робочий мʼяз під шортами (сідниці)
+> тепер підсвічується червоним відтінком тканини.
 
 ---
 
@@ -432,7 +435,7 @@ PWA (manifest + service worker). Supabase для auth і синхронізац�
 | `i18n/exercises.uk.json`, `i18n/exercises.pl.json`, `i18n/exercises.en.json` | (v55) Переклади назв і кроків вправ. ЗГЕНЕРОВАНО `tools/translate_exercises.py` — руками правити можна, але `--redo` перезапише. Вантажиться лише файл поточної мови |
 | `tools/translate_exercises.py` | (v55) Скрипт перекладу бази через Claude Code (`claude -p`, ліміти підписки); продовжує з місця зупинки, перевіряє кількість кроків і абетку |
 | `anatomy/anatomy.json` | (v54) 3D-модель мʼязів і скелета з Z-Anatomy (CC BY-SA 4.0), ЗГЕНЕРОВАНО скриптом поза репо — руками не правити. Вантажиться ледаче, лише в режимі 3D |
-| `anim/*.mp4` | (v56) 3D-анімації виконання 11 вправ (seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
+| `anim/*.mp4` | (v56) 3D-анімації виконання 21 вправи (bench-press, incline-press, bird-dog, db-bench-press, db-incline-press, db-row, bent-row, glute-bridge, side-plank, dead-bug, seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
 | `anatomy/za3d.js` | (v54) ES-модуль 3D-переглядача (three.js): `create(base)`; вантажиться через `import()` |
 | `anatomy/three.module.min.js` | (v54) three.js r170 (MIT), вендорена копія — щоб 3D працювало офлайн і без CDN |
 | `anatomy/LICENSE-Z-Anatomy.txt` | (v54) Атрибуція Z-Anatomy / BodyParts3D, перелік змін, CC BY-SA 4.0 (обовʼязково лишати поряд із даними) |

@@ -6573,7 +6573,8 @@ function _lang55Set(lang){
    Файл тягнеться через fetch → blob (а не <video src>), бо SW не вміє віддавати Range-запити з кешу.
    Додати анімацію новій вправі: покласти mp4 в anim/ і дописати рядок у _A56_KEY (ключ вбудованого плану),
    _A56_LIB (id з exercises.json) або _A56_ALT (назва аналога у вбудованому плані, малими літерами). */
-var _A56_KEY={row:'seated-row',latpull:'lat-pulldown',hyper:'back-extension',plank:'plank',legpress:'leg-press',chest:'chest-press'};
+var _A56_KEY={row:'seated-row',latpull:'lat-pulldown',hyper:'back-extension',plank:'plank',legpress:'leg-press',chest:'chest-press',
+  bench:'bench-press',incline:'incline-press',birddog:'bird-dog'};
 var _A56_LIB={
   'Seated_Cable_Rows':'seated-row',
   'Wide-Grip_Lat_Pulldown':'lat-pulldown','Full_Range-Of-Motion_Lat_Pulldown':'lat-pulldown',
@@ -6585,9 +6586,14 @@ var _A56_LIB={
   'Lying_Leg_Curls':'leg-curl',
   'Machine_Shoulder_Military_Press':'shoulder-press','Leverage_Shoulder_Press':'shoulder-press',
   'Standing_Biceps_Cable_Curl':'biceps-curl',
-  'Triceps_Pushdown':'triceps-pushdown'
+  'Triceps_Pushdown':'triceps-pushdown',
+  'Barbell_Bench_Press_-_Medium_Grip':'bench-press','Barbell_Incline_Bench_Press_-_Medium_Grip':'incline-press',
+  'Dumbbell_Bench_Press':'db-bench-press','Incline_Dumbbell_Press':'db-incline-press',
+  'One-Arm_Dumbbell_Row':'db-row','Bent_Over_Barbell_Row':'bent-row',
+  'Butt_Lift_Bridge':'glute-bridge','Side_Bridge':'side-plank','Dead_Bug':'dead-bug'
 };
-var _A56_ALT={'жим від грудей у тренажері':'chest-press'};
+var _A56_ALT={'жим від грудей у тренажері':'chest-press','жим гантелей лежачи':'db-bench-press','жим гантелей на нахиленій лаві':'db-incline-press',
+  'тяга гантелі однією рукою':'db-row','тяга штанги в нахилі':'bent-row','сідничний місток':'glute-bridge','бічна планка':'side-plank','«мертвий жук»':'dead-bug'};
 (function(){
   if(!('IntersectionObserver' in window)||!('MutationObserver' in window)||!window.fetch||!window.URL||!URL.createObjectURL)return;
   var st=document.createElement('style');
