@@ -1,8 +1,5 @@
 # Exercise animations — working notes (kept for continuity)
 
-> Історичний журнал. Шляхи `/home/claude/work/an` = ця папка `anim3d/`. Актуальні правила — у `RULES.md`.
-> Рядок «Never commit to repo» застарів: користувач згодом сам попросив PR.
-
 ## Pipeline (all paths absolute, python always with -I)
 - Model data: `python3 -I prep.py /home/claude/work/ext2/bp3d/assets/BodyParts3D_data /home/claude/work/an` → model.npz/json (~4.5 min)
 - Blend:      `python3 -I build_an.py /home/claude/work/an` → anat.blend (~1.5 min)
@@ -132,3 +129,5 @@ Row final frames: q/all/main_000..040 → assemble.py q/all main ps41.txt "out/�
 - 2026-12-10: leg_curl + leg_press fixed handles were vertical with the knuckle line across them (hand through the post). Now horizontal along y (bar=(0,1,0)), posts at the far end.
 - 2026-12-10: arm(via=, roll=) added. bird_dog raised arm: swing via chest-forward + roll -90*e (humeral external rotation), palm down -> no twisted shoulder/forearm. Same trick may help other overhead arms if they look twisted.
 - 2026-12-11: skull_crusher: forearm was twisted ~160 deg the WRONG way (extra supination past the supinated rest pose) -> rope-like forearms. pronfix (only skull_crusher, OPT default 0) flips to pronation side, clamps at pronmax 172; EZ bar (angled grips ezd -28 deg, ez* cylinders replace straight bar) cuts needed pronation to 161-172. arm(hinge=) exists but off (hinge was already aligned, ~7 deg). tools/twscan.sh compares twist.
+- 2026-12-11: pipeline + model + RULES.md pushed to repo: PR #8, branch claude/anim3d-pipeline, folder anim3d/ (worktree /home/claude/gs-pipeline). KEEP IT IN SYNC: after changing scripts/model, copy to /home/claude/gs-pipeline/anim3d and push. Paths are now relative (AN_DIR or script dir); headref -> symlink to ext3/headref.
+- 2026-12-11: batch 4 (in app as 'партія 5'): push_up, pull_up, dips, overhead_press, db_shoulder_press, db_fly, reverse_fly, barbell_curl, inverted_row, lying_leg_raise (b4.txt, b4slice.sh). _bisect/_shmid helpers in ex_more. PR #7 now 51 animations, ANIM v3.

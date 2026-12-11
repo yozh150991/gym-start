@@ -619,3 +619,188 @@ def chest_supported_row():
             gp=st_['g'][s]; ka=KA[s]; ka=ka if ka.z>0 else -ka; setcyl(hd[s],gp-ka*0.075,gp+ka*0.075)
             setbeam(lv[s],Vector((sgn*0.30,Y0-0.55,F+0.10)),gp-ka*0.075+Vector((sgn*0.03,0,0)))
     return dict(F=F,pose=pose,update=update,cam=((2.35,Y0+2.35,F+1.65),(0.0,Y0-0.15,F+0.95),48))
+
+# ======================= batch 4 (2026-12-11)
+def _bisect(f,lo,hi,target,n=22):
+    """f monotonic on [lo,hi]; returns x with f(x)~target (f is evaluated in pose order, so the last call leaves that pose)"""
+    flo=f(lo); inc=f(hi)>flo
+    for _ in range(n):
+        m=(lo+hi)/2; v=f(m)
+        if (v<target)==inc: lo=m
+        else: hi=m
+    f((lo+hi)/2)
+def _shmid(): return (PB['upperL'].head+PB['upperR'].head)/2
+
+@ex
+def push_up():
+    floor_mat(Y0+0.10)
+    activate(('pectoralis major','triceps brachii'),('clavicular part of&deltoid','anconeus','serratus anterior','rectus abdominis'))
+    TY=Y0+0.62; HY=[None]
+    def body(beta):
+        reset(); rot('pelvis',beta,'X'); move('pelvis',(0,Y0,ZH)); rot('neck',R(-14),'X'); rot('head',R(-6),'X')
+        for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,PB['thigh'+s].tail-PB['thigh'+s].head); aim('foot'+s,(0,-0.30,-0.95)); aim('toe'+s,(0,-1,0.15))
+        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,0.012-toe.z)))
+        return _shmid().z
+    def pose(p):
+        e=smooth(p)
+        if HY[0] is None: _bisect(body,R(45),R(89),OPT.get('puhi',0.555)); HY[0]=_shmid().y-0.01
+        _bisect(body,R(45),R(89),OPT.get('pulo',0.215)+(OPT.get('puhi',0.555)-OPT.get('pulo',0.215))*e)
+        for sgn,s in ((1,'L'),(-1,'R')):
+            arm(s,sgn,Vector((sgn*0.25,HY[0],0.052)),(sgn*0.55,1.0,0.35),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))
+        return {}
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-1.85,1.05),(0.0,Y0+0.10,0.30),48))
+
+@ex
+def pull_up():
+    BZ=2.30
+    activate(*LAT_ACT)
+    for sx in (1,-1): box('upr',(sx*0.62,Y0+0.0,BZ/2+0.05),(0.07,0.07,BZ+0.10),STEEL); box('ubase',(sx*0.62,Y0,0.03),(0.12,0.90,0.06),STEEL)
+    cyl('pbar',(-0.66,Y0-0.02,BZ),(0.66,Y0-0.02,BZ),RB,KNURL)
+    def legs():
+        for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,(sgn*0.03,-0.18,-1)); aim('shin'+s,(0,0.35,-1)); aim('foot'+s,(0,-0.45,-0.9))
+    def pose(p):
+        e=smooth(p); py=Y0+0.01+0.07*e
+        def at(pz):
+            reset(); move('pelvis',(0,py,pz)); rot('spine3',R(-5*e),'X'); rot('neck',R(-8*e),'X'); legs(); return _shmid().z
+        z_hang=BZ-0.585; z_top=BZ-OPT.get('pu_top',0.12)
+        _bisect(at,0.6,2.0,z_hang+(z_top-z_hang)*e); g={}
+        for sgn,s in ((1,'L'),(-1,'R')):
+            rot('clav'+s,R(-sgn*(16-12*e)),'Y')
+            g[s]=arm(s,sgn,(sgn*0.31,Y0-0.02,BZ),(sgn*1.0,0.3,-0.5),(0,-1,0),bar=(1,0,0))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.75,Y0-2.55,1.55),(0.0,Y0,1.45),36))
+
+@ex
+def dips():
+    HB=1.12; YB=Y0
+    activate(('triceps brachii',),('sternocostal head of pectoralis major','clavicular part of&deltoid','anconeus'))
+    for sx in (1,-1):
+        cyl('dbar',(sx*0.25,YB-0.38,HB),(sx*0.25,YB+0.36,HB),RB,KNURL)
+        for y in (YB-0.36,YB+0.34): box('dpost',(sx*0.25,y,HB/2),(0.06,0.06,HB),STEEL)
+        box('dbase',(sx*0.25,YB,0.025),(0.12,0.86,0.05),STEEL)
+    def pose(p):
+        e=smooth(p); lean=R(22-16*e); tz=HB+0.27+(0.56-0.27)*e; ty=YB-0.06*(1-e)
+        def at(pz):
+            reset(); rot('pelvis',lean,'X'); move('pelvis',(0,ty+0.0,pz)); rot('neck',R(-lean*0.0),'X')
+            for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,(sgn*0.04,-0.30,-1)); aim('shin'+s,(0,1,-0.55)); aim('foot'+s,(0,0.35,-1))
+            return _shmid().z
+        _bisect(at,0.3,2.0,tz)
+        d=ty-_shmid().y; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,d,0)))
+        for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,(sgn*0.04,-0.30,-1)); aim('shin'+s,(0,1,-0.55)); aim('foot'+s,(0,0.35,-1))
+        g={}
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,(sgn*0.25,YB,HB),(sgn*0.15,1.0,-0.15),(-sgn,0,0),bar=(0,1,0))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-2.35,1.45),(0.0,Y0,1.05),40))
+
+@ex
+def overhead_press():
+    activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior','supraspinatus'))
+    bb=barbell(0.20,1.0,1)
+    def pose(p):
+        e=smooth(p); reset(); stand_legs(); sm=_shmid()
+        P0=Vector((0,sm.y-0.17,sm.z+0.10)); P1=Vector((0,sm.y-0.19,sm.z+0.38)); P2=Vector((0,sm.y-0.015,sm.z+0.575))
+        c=P0*(1-e)**2+P1*2*e*(1-e)+P2*e*e
+        rot('neck',R(10*math.sin(math.pi*min(1,e*1.4))),'X'); g={}
+        for sgn,s in ((1,'L'),(-1,'R')):
+            g[s]=arm(s,sgn,c+Vector((sgn*0.27,0,0)),Vector((sgn*0.45,-1.0,-0.7)).lerp(Vector((sgn*1.0,0.1,-0.3)),e),(0,-1,0.3),bar=(1,0,0))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.35,Y0-2.85,1.45),(0.0,Y0,1.15),40))
+
+@ex
+def db_shoulder_press():
+    ST=0.45; PZ=ST+0.13; YH=Y0; PH=Vector((0,YH,PZ)); incline_bench(PH,ST,80)
+    activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior'))
+    dbs={s:dumbbell(0.05,0.065,0.07) for s in 'LR'}
+    def pose(p):
+        e=smooth(p); reset(); rot('pelvis',R(-10),'X'); move('pelvis',(0,YH,PZ)); rot('neck',R(-4),'X')
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.24,YH-0.46,0.068),(sgn*0.3,-1,0.4),(sgn*0.08,-0.93,-0.36))
+        g={}
+        for sgn,s in ((1,'L'),(-1,'R')):
+            sh=PB['upper'+s].head.copy(); lo=Vector((sgn*0.30,sh.y-0.09,sh.z+0.07)); hi=Vector((sgn*0.20,sh.y-0.04,sh.z+0.57))
+            g[s]=arm(s,sgn,lo.lerp(hi,e),(sgn*1.0,0.15,-0.6),(0,-1,0.1))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.35,YH-2.55,1.55),(0.0,YH+0.10,1.05),40))
+
+@ex
+def db_fly():
+    BT=0.44; PZ=BT+0.122; YH=Y0; flat_bench(YH+0.30,BT)
+    activate(('pectoralis major',),('clavicular part of&deltoid','biceps brachii','coracobrachialis'))
+    dbs={s:dumbbell(0.05,0.065,0.07) for s in 'LR'}
+    def pose(p):
+        e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); g={}
+        ph=R(OPT.get('fly_lo',76)*(1-e)+6*e)
+        for sgn,s in ((1,'L'),(-1,'R')):
+            sh=PB['upper'+s].head.copy(); L=0.56
+            w=sh+Vector((sgn*math.sin(ph)*L,0.03,math.cos(ph)*L))
+            g[s]=arm(s,sgn,w,(sgn*0.35,0.35,-1.0),Vector((-sgn*math.cos(ph),0,math.sin(ph))))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.45,YH-1.35,1.70),(0.0,YH+0.18,0.62),46))
+
+@ex
+def reverse_fly():
+    activate(('scapular spinal part of deltoid',),('rhomboid','transverse part of&trapezius','infraspinatus','teres minor','acromial part of deltoid'))
+    dbs={s:dumbbell(0.045,0.06,0.06) for s in 'LR'}
+    YH=Y0+0.14; PZ=0.76
+    def pose(p):
+        e=smooth(p); reset(); rot('pelvis',R(56),'X'); move('pelvis',(0,YH,PZ)); rot('spine3',R(-4),'X'); rot('neck',R(-24),'X')
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.15,-1,0.1),(sgn*0.12,-0.93,-0.36))
+        g={}; a=R(6+72*e)
+        for sgn,s in ((1,'L'),(-1,'R')):
+            sh=PB['upper'+s].head.copy(); L=0.55
+            w=sh+Vector((sgn*(0.04+math.sin(a)*L),-0.02,-math.cos(a)*L))
+            g[s]=arm(s,sgn,w,(sgn*0.3,0.25,1.0),Vector((-sgn*math.cos(a),0,-math.sin(a))))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.35,Y0+1.95,1.85),(0.0,Y0-0.05,0.85),42))
+
+@ex
+def barbell_curl():
+    activate(('biceps brachii','brachialis'),('brachioradialis','flexor carpi','pronator teres','clavicular part of&deltoid'))
+    bb=barbell(0.15,0.72,1)
+    def pose(p):
+        e=smooth(p); reset(); spine(4); stand_legs(); g={}
+        for sgn,s in ((1,'L'),(-1,'R')):
+            sh=PB['upper'+s].head.copy(); E_=sh+Vector((sgn*0.03,-0.025,-PB['upper'+s].bone.length)); th=R(22+116*e)
+            g[s]=arm(s,sgn,E_+Vector((sgn*0.02,-math.sin(th)*0.30,-math.cos(th)*0.30)),(sgn*0.1,1,-0.6),(0,-math.cos(th),math.sin(th)),bar=(1,0,0))
+        return dict(g=g)
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((-2.45,Y0-2.55,1.45),(0.0,Y0-0.10,0.98),42))
+
+@ex
+def inverted_row():
+    BZ=0.98
+    activate(('latissimus dorsi','rhomboid','transverse part of&trapezius','scapular spinal part of deltoid'),('biceps brachii','brachialis','teres major','infraspinatus','rectus abdominis','gluteus maximus'))
+    HEEL=Vector((0,Y0-0.55,0.075)); BY=[None]
+    for sx in (1,-1): box('upr',(sx*0.64,0,BZ/2+0.15),(0.07,0.07,BZ+0.30),STEEL); box('ubase',(sx*0.64,0,0.03),(0.12,0.70,0.06),STEEL)
+    rbar=cyl('rbar',(-0.70,0,BZ),(0.70,0,BZ),RB,KNURL); posts=[o for o in bpy.data.objects if o.name.startswith(('upr','ubase'))][-4:]
+    def body(beta):
+        reset(); rot('pelvis',beta,'X'); move('pelvis',(0,Y0,0.5)); rot('neck',R(10),'X')
+        for sgn,s in ((1,'L'),(-1,'R')): aim('foot'+s,(0,-0.45,0.89))
+        upd(); an=(PB['footL'].head+PB['footR'].head)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+(HEEL-an))
+    def pose(p):
+        e=smooth(p)
+        if BY[0] is None:
+            def f(b): body(b); return BZ-_shmid().z
+            _bisect(f,R(-89),R(-35),0.14); BY[0]=_shmid().y-0.11
+        def g_(b): body(b); return (Vector((0,BY[0],BZ))-_shmid()).length
+        _bisect(g_,R(-89),R(-35),0.545+(0.17-0.545)*e)
+        g={}
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,(sgn*0.30,BY[0],BZ),(sgn*0.6,0.1,-1.0),(0,-1,0),bar=(1,0,0))
+        return dict(g=g,by=BY[0])
+    def update(st_,p):
+        y=st_['by']; setcyl(rbar,Vector((-0.70,y,BZ)),Vector((0.70,y,BZ)))
+        for o in posts: o.location.y=y
+    return dict(F=0.0,pose=pose,update=update,cam=((2.75,Y0-1.15,1.45),(0.0,Y0+0.30,0.55),42))
+
+@ex
+def lying_leg_raise():
+    YH=Y0; PZ=0.142; floor_mat(YH+0.10)
+    activate(('rectus abdominis','iliacus','psoas'),('rectus femoris','external oblique','tensor fasciae','sartorius'))
+    def pose(p):
+        e=smooth(p); supine(PZ,YH); rot('neck',R(6),'X'); a=R(4+84*e)
+        for sgn,s in ((1,'L'),(-1,'R')):
+            d=Vector((sgn*0.02,-math.cos(a),math.sin(a))); aim('thigh'+s,d)
+            d2=Vector((0,-math.cos(a-R(4)),math.sin(a-R(4)))); aim('shin'+s,d2)
+            ant=Vector((0,math.sin(a),math.cos(a))); aim('foot'+s,ant+d2*0.9)
+        for sgn,s in ((1,'L'),(-1,'R')):
+            hip=PB['thigh'+s].head.copy(); arm(s,sgn,Vector((sgn*0.25,hip.y+0.06,0.045)),(sgn*0.3,0.2,1.0),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))
+        return {}
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,YH-1.65,1.15),(0.0,YH-0.12,0.38),40))
