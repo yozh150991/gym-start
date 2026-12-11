@@ -1,0 +1,13 @@
+push_up|Віджимання
+chin_up|Підтягування зворотним хватом
+close_pulldown|Тяга блоку вузьким хватом
+bird_dog|Пташиний пес
+dead_bug|Мертвий жук
+lat_pulldown|Тяга верхнього блоку
+pull_up|Підтягування
+assisted_pullup|Підтягування в гравітроні
+hanging_knee_raise|Підйоми колін у висі
+overhead_press|Жим штанги стоячи
+db_shoulder_press|Жим гантелей сидячи
+shoulder_press|Жим на плечі в тренажері
+superman|Супермен

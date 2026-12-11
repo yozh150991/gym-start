@@ -466,6 +466,27 @@ exec(open(sys.argv[1].rsplit('/',1)[0]+'/ex_more.py').read())
 MODEL_DIR=sys.argv[1].rsplit('/',1)[0]
 if OPT.get('check'): exec(open(MODEL_DIR+'/collide.py').read())
 E=EXS[EX](); _c=OPT.get('cam'); _d=OPT.get('camd')
+if 'pv' in OPT: body.modifiers['arm'].use_deform_preserve_volume=bool(OPT['pv'])      # dual-quaternion skinning on/off (test)
+def shoulder_lbs(r0=0.09,r1=0.20):
+    """dual-quaternion skinning bulges the armpit when the arm goes overhead: blend to linear skinning around the shoulders"""
+    me=body.data; n=len(me.vertices); co=np.zeros(n*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)
+    d=np.full(n,9.0,np.float32)
+    if body.vertex_groups.get('dqs') is not None: co=co[:1]
+    for s_ in 'LR':
+        J=np.array(rig.data.bones['upper'+s_].head_local,np.float32); d=np.minimum(d,np.linalg.norm(co-J,axis=1))
+    t=np.clip((d-r0)/(r1-r0),0,1); w=t*t*(3-2*t)
+    vg=body.vertex_groups.get('dqs')
+    if vg is None:      # anat.blend carries the group (tools/shlbs_group.py); computing it here costs ~16 s
+        vg=body.vertex_groups.new(name='dqs'); q=np.round(w*20).astype(int)
+        for k in range(21):
+            idx=np.nonzero(q==k)[0].tolist()
+            if idx: vg.add(idx,k/20.0,'REPLACE')
+    m1=body.modifiers['arm']; m1.use_deform_preserve_volume=False
+    m2=body.modifiers.new('armDQS','ARMATURE'); m2.object=m1.object; m2.use_deform_preserve_volume=True; m2.use_multi_modifier=True; m2.vertex_group='dqs'
+    m2.show_viewport=bool(OPT.get('check') or OPT.get('bulge') or OPT.get('save')); m2.show_render=True      # posing only needs bones: the second deform pass runs at render time only
+    i1=list(body.modifiers).index(m1)
+    while list(body.modifiers).index(m2)>i1+1: bpy.ops.object.modifier_move_up({'object':body},modifier='armDQS') if False else body.modifiers.move(list(body.modifiers).index(m2),list(body.modifiers).index(m2)-1)
+if OPT.get('shlbs',1): shoulder_lbs()      # default: linear skinning around the shoulders (no dual-quaternion bulge with the arm overhead)
 if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)
     _h=np.array([any(k in n for k in OPT['hide']) for n in meta['parts']]); _cf[_h[_p]]=1.0; body.data.attributes['cuff'].data.foreach_set('value',_cf)
@@ -479,10 +500,21 @@ for i,p in enumerate(PS):
     if 'breath' in body.modifiers: body.modifiers['breath'].strength=OPT.get('breath',0.0045)*E.get('breathf',lambda q:1-q)(p)
     print('frame',i,p,'grip err',{k:round(v,4) for k,v in ERR.items()})
     if OPT.get('ka'): print('KA',i,{k:tuple(round(c,2) for c in v) for k,v in KA.items()})
+    if OPT.get('dry'): continue      # pose only (twist / grip diagnostics), no render, no collision pass
     if OPT.get('check'):
         upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); continue
     if OPT.get('camhand'):
         RING['on']=True; g__=grip(OPT.get('hand','L')); S.camera.data.lens=OPT.get('hlens',70); look(S.camera,g__+Vector(OPT['camhand']),g__)
+    if OPT.get('bulge'):     # how far dual-quaternion skinning pushes the shoulder skin away from linear skinning
+        if 'armDQS' not in body.modifiers: shoulder_lbs()
+        m1=body.modifiers['arm']; m2=body.modifiers['armDQS']
+        def _co():
+            upd(); dg=bpy.context.evaluated_depsgraph_get(); ev=body.evaluated_get(dg); me=ev.to_mesh(); a=np.zeros(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',a); ev.to_mesh_clear(); return a.reshape(-1,3)
+        m1.use_deform_preserve_volume=True; m2.show_viewport=False; A=_co()
+        m1.use_deform_preserve_volume=False; m2.show_viewport=True; B=_co()
+        dd=np.linalg.norm(A-B,axis=1); print('BULGE %.2f %.1f cm'%(p,dd.max()*100), 'n>1.5cm',int((dd>0.015).sum())); continue
+    if OPT.get('camb'):      # close-up of a joint: [bone, eye offset, lens]
+        upd(); j__=rig.matrix_world@PB[OPT['camb'][0]].head; S.camera.data.lens=OPT['camb'][2]; look(S.camera,j__+Vector(OPT['camb'][1]),j__)
     if OPT.get('save'):      # hand the posed scene over as a .blend (no render)
         bpy.context.view_layer.update()
         try: bpy.ops.file.pack_all()
