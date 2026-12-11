@@ -373,6 +373,8 @@
 > **anim-v6:** передпліччя без «джгута» й без повного оберту (аудит `tools/twcheck.sh`): станова, тяга в нахилі, трицепс, румунська тяга, тяга гантелі,
 > сідничний місток, підйоми ніг лежачи, планка, бічна планка, присідання (зовнішня ротація плеча). Скелелаз перероблено: ноги по черзі, рух кутами суглобів.
 > `hip-thrust` не перерендерено: відхилення лише 3–7°.
+> **v56, партія 7 (anim-v7):** `seated-leg-curl`, `cable-crossover`, `split-squat-db`, `thigh-abductor`, `thigh-adductor`, `preacher-curl`,
+> `concentration-curl`, `straight-arm-pulldown`, `reverse-crunch`, `smith-squat`. Разом 71 анімація.
 
 ---
 
