@@ -1,0 +1,25 @@
+leg_curl|Згинання ніг лежачи
+back_squat|Присідання зі штангою
+leg_press|Жим ногами
+hip_thrust|Сідничний міст зі штангою
+deadlift|Станова тяга
+glute_bridge|Сідничний місток
+dead_bug|Мертвий жук
+bird_dog|Пташиний пес
+floor_crunch|Скручування на підлозі
+hanging_knee_raise|Підйоми колін у висі
+assisted_pullup|Підтягування в гравітроні
+db_row|Тяга гантелі однією рукою
+bench_press|Жим штанги лежачи
+incline_press|Жим штанги на нахиленій лаві
+smith_incline|Жим у машині Сміта на нахиленій лаві
+db_bench_press|Жим гантелей лежачи
+db_incline_press|Жим гантелей на нахиленій лаві
+skull_crusher|Французький жим лежачи
+chest_press|Жим від грудей у тренажері
+shoulder_press|Жим на плечі в тренажері
+pec_deck|Зведення рук у тренажері
+lat_pulldown|Тяга верхнього блоку
+close_pulldown|Тяга блоку вузьким хватом
+seated_row|Тяга нижнього блоку сидячи
+chest_supported_row|Тяга в тренажері з упором у груди
