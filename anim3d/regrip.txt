@@ -1,0 +1,33 @@
+bench_press|Жим штанги лежачи
+back_squat|Присідання зі штангою
+deadlift|Станова тяга
+romanian_deadlift|Румунська тяга
+bent_row|Тяга штанги в нахилі
+incline_press|Жим штанги на нахиленій лаві
+smith_incline|Жим у машині Сміта на нахиленій лаві
+hip_thrust|Сідничний міст зі штангою
+lat_pulldown|Тяга верхнього блоку
+close_pulldown|Тяга блоку вузьким хватом
+seated_row|Тяга нижнього блоку сидячи
+biceps_curl|Згинання на біцепс
+triceps_pushdown|Розгинання на трицепс
+skull_crusher|Французький жим лежачи
+assisted_pullup|Підтягування в гравітроні
+hanging_knee_raise|Підйоми колін у висі
+chest_press|Жим від грудей у тренажері
+shoulder_press|Жим на плечі в тренажері
+pec_deck|Зведення рук у тренажері
+chest_supported_row|Тяга в тренажері з упором у груди
+face_pull|Тяга до обличчя
+leg_press|Жим ногами
+leg_curl|Згинання ніг лежачи
+leg_extension|Розгинання ніг у тренажері
+db_bench_press|Жим гантелей лежачи
+db_incline_press|Жим гантелей на нахиленій лаві
+db_row|Тяга гантелі однією рукою
+lateral_raise|Махи гантелями в сторони
+hammer_curl|Молотки з гантелями
+db_shrug|Шраги з гантелями
+db_lunge|Випади з гантелями
+calf_raise|Підйоми на носки
+goblet_squat|Присідання з гантеллю (гоблет)

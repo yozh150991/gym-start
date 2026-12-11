@@ -1,0 +1,134 @@
+# Exercise animations — working notes (kept for continuity)
+
+> Історичний журнал. Шляхи `/home/claude/work/an` = ця папка `anim3d/`. Актуальні правила — у `RULES.md`.
+> Рядок «Never commit to repo» застарів: користувач згодом сам попросив PR.
+
+## Pipeline (all paths absolute, python always with -I)
+- Model data: `python3 -I prep.py /home/claude/work/ext2/bp3d/assets/BodyParts3D_data /home/claude/work/an` → model.npz/json (~4.5 min)
+- Blend:      `python3 -I build_an.py /home/claude/work/an` → anat.blend (~1.5 min)
+- Seated row: `python3 -I scene_an.py anat.blend OUTDIR p1,p2,... SAMPLES main [OPT json]` (≈60 s/frame, 640x420)
+- Other exercises: `python3 -I ex_an.py anat.blend OUTDIR EXNAME p1,p2,... SAMPLES [OPT json]`
+- Rest-pose checks: `rest_an.py`, `audit_an.py blend OUT samples az_list z_list R [flag] [tx ty]`
+- Frames → video: composite each frame over bg.png, sequence = 41 fwd + 6 hold + 72-step eased return + 4 rest,
+  `ffmpeg -framerate 25 … libx264 -crf 22` (MP4) and 12.5 fps palette GIF. See assemble.py.
+- ps41.txt = 41 eased p values.
+
+## Model state (Dec 8)
+- Muscles: voxel remesh per part (clean), under-layer core, new shorts shell, body under shorts deleted,
+  muscle ends fade (alpha via `cuff` attr) over hand/foot skin, toe clefts, breathing Displace modifier `breath`.
+- Known leftovers: no finger creases (hand skin mesh too coarse), shin bone still a smooth strip,
+  small dark step at front of ankle, one 2 mm pit on right hamstring, faint line along spine.
+
+## User (Ihor): Ukrainian, mobile, short answers. Never commit to repo; deliver files in chat.
+## Exercise list (plan): row (done) + lat pulldown, leg press, chest press machine, plank, face pull,
+   back extension, leg curl, shoulder press machine, biceps curl, triceps pushdown.
+## Licence note: BodyParts3D CC BY-SA 2.1 JP — attribution needed in the app.
+
+## ex_an.py (Dec 8, 02:05)
+Exercises implemented & test-rendered OK: lat_pulldown, chest_press, shoulder_press, leg_press, face_pull,
+biceps_curl, triceps_pushdown, back_extension, leg_curl, plank. Draft contact sheet sent to user.
+Production: 41 frames (ps41.txt) at 24 samples → frames in prod/<name>/, then
+`python3 -I assemble.py prod/<name> <name> ps41.txt "out/<Ukrainian title>"` (plank: 13 frames, mode hold).
+Row final frames: q/all/main_000..040 → assemble.py q/all main ps41.txt "out/Тяга нижнього блоку сидячи".
+- 03:00 DONE+sent: row (final), lat_pulldown. Next in order: leg_press, chest_press, plank(13 frames, hold), face_pull, back_extension, leg_curl, shoulder_press, biceps_curl, triceps_pushdown. Use: python3 -I prod.py <name> 9 (repeat until 41), then assemble.py.
+- DONE+sent: leg_press.
+- DONE+sent: chest_press. plank uses ps25.txt + assemble mode hold2.
+- DONE+sent: plank.
+- DONE+sent: face_pull.
+- DONE+sent: back_extension (caveat: erectors hidden, figure small).
+- DONE+sent: leg_curl.
+- DONE+sent: shoulder_press. Remaining: biceps_curl, triceps_pushdown.
+- biceps_curl + triceps_pushdown re-posed with pinned elbows (06:50); biceps frames re-rendering from scratch.
+- DONE+sent: biceps_curl (v2 pinned elbows). Remaining: triceps_pushdown only.
+
+## Face redo (Dec 8, 08:45) — user unhappy with face, asked for full redo "like references"
+- Reference: /mnt/user-data/uploads/fc4dfdc6-image.jpg (grey masculine face, buzz cut, strong jaw, low straight brows).
+- New head = variant M7 in /home/claude/work/r3d/variants.json (human_M7.blend, joints_M7.json); build.py got BROW param + nose-tip fix.
+- prep.py: shorter hair strands, head skin fades under jaw line (JAWK,JAWM, hcuff), baked shadow under jaw (seam), neck tuck only by neck weight.
+- build_an.py: darker skin, less SSS, greyer sclera. Fast previews: face_prev.py (clay, MakeHuman blend), face_final.py (final model).
+- anat.blend NOW has the new face. All videos in out/ (row + 9 exercises) still show the OLD face → need re-render after user approves.
+- triceps_pushdown production was stopped at 8/41 (old face) — discard prod/triceps_pushdown and re-render.
+- Comparison sheet sent: out/Нове обличчя - порівняння.png. WAITING for user approval before re-rendering everything (~7.5 h).
+- 09:35 User shared artifact "3D-референс голови" (slug ba191598-32d4-498a-9860-5aa05b0ab55f, his own, MakeHuman-based head with skin/eyes/brows/lashes/hair meshes + textures).
+  Files copied (data only) to /home/claude/work/ext3/headref/. Decoder+renderer: headref_view.py (pos f32 mm Y-up, uv u16 norm with v flipped, idx u16). Awaiting his decision on using it as the athlete's head.
+- 10:00 User chose: use HIS reference head (artifact) with NATURAL skin colour, and adapt body to it. DONE in anat.blend:
+  prep.py head block now loads /home/claude/work/ext3/headref (HS=1.22, HZ0=1408, HY0=-73.2), parts 'head skin/eyes/brows/lashes/hair' with attrs tex,uvx,uvy;
+  build_an.py: UV layer 'uv', image textures (packed), alpha cut-outs, no AO on textured head, hands/feet skin tone meta['skin_rgb']=[0.68,0.36,0.24].
+  Backups of the previous own-face state: prep_bak_M7.py, build_an_bak_M7.py, anat_M7.blend.
+  Approval sheet sent: out/Голова з твоєї моделі - на спортсмені.png. WAITING for approval, then re-render ALL 11 (row + 10 exercises) — prod/ frames are stale (old face): delete prod/* and q/all before re-rendering.
+- 10:40 User asked to compare our muscles with Z-Anatomy. Cloned https://github.com/Z-Anatomy/models-of-human-anatomy (read-only) to /home/claude/z-anatomy/…, unzipped template to /home/claude/work/ext4/za (Startup.blend 307 MB, CC BY-SA 4.0, derived from BodyParts3D).
+  Rendering the whole blend gets the process killed; working path: za_export.py (muscle meshes → za/za_muscles.npz, 481 objs, 0.98M verts, world coords m, height 1.70) + za_render.py (neutral render, rest_an cameras).
+  Finding: Z-Anatomy meshes keep sculpted fibre relief and sharp edges, natural slim build, but have gaps without bones/fascia; ours are bulked, closed, smoother/"inflated" with painted stripes. Sent 2 comparison images. Offered to rebuild our muscles from Z-Anatomy meshes — awaiting answer.
+
+## Z-Anatomy muscles (migration done, 2026-12-08)
+- prep.py now takes ALL muscles from za/za_muscles.npz (uniform scale 0.9685, offset (0,-97.8,-11.2) mm), no voxel remesh; grow along smoothed normals (INFL-0.5). Bones/joints/hands/feet/fillers/core/shorts unchanged. Backup of the old state: prep_bak_bp3dmuscles.py, anat_bp3dmuscles.blend.
+- Trapezius names swapped in the loader (Z-Anatomy "ascending" = upper fibres) so tokens keep the anatomical meaning.
+- tri_samples() used for core and shorts voxelisation (larger triangles).
+- New "layer order" pass before seams: deep parts pushed 5-7 mm under trapezius/deltoid/pectoralis major/latissimus (fixed grey patches through the lat when the arm reaches forward). Do NOT raise lat/trap INFL (rolls on the back).
+- build_an.py: seam darkening 0.35 -> 0.18 (sculpted borders are jagged).
+- All ex_an/scene_an activation tokens verified against the new names.
+- Stills sent: out/"Нові мязи Z-Anatomy - до і після.png", "... - у вправах.png". Videos NOT yet re-rendered (prod/* and q/all are stale: old face+muscles).
+
+## 2026-12-08 (later): fixes after user's "так + поправити", collision check, FINAL RENDER IN PROGRESS
+- User approved the new look and asked: fix leftovers as far as possible + make sure hands / machine parts never pass through the body.
+- prep.py: zmesh(i,grow,nm) smooths frayed ends (neck muscles NECKSM, quads below z 525) and un-folds growth; layer-order push is smoothed + un-folded
+  (flipped faces 14586 -> 5360 = source-mesh level); chest fascia strip recess 12 -> 7; neck skin edge higher at the back (tb_ blend, +55 mm). Backup before: prep_bak_za1.py.
+- collide.py (exec'd by ex_an.py / scene_an.py with OPT {"check":1}, no render): machine parts vs body verts, thin parts vs core volumes (ray parity),
+  forearms/hands vs core_ax/core_leg*/head/pelvis hull. Run: python3 -I ex_an.py anat.blend chk EX 0,0.25,0.5,0.75,1 24 '{"check":1}'.
+  All 11 exercises report clean after: biceps_curl (spine 4, elbow (0.022,-0.025), th 24..138), triceps_pushdown (spine 16, elbow x 0.03, th 108..12),
+  back_extension (pad D*0.15 FN*0.212, hands y -0.295), seated row elbow pole x 0.40. Backup of old poses: ex_an_bak_za.py.
+- ex_an.py OPT extras: camd [[dx,dy,dz],lensfactor], hide [name parts].
+- prod.py now also renders 'seated_row' (scene_an main view) into prod/seated_row/seated_row_NNN.png.
+- RENDER ORDER (41 frames each, plank 25 with ps25.txt): seated_row, lat_pulldown, leg_press, chest_press, plank, face_pull, back_extension, leg_curl,
+  shoulder_press, biceps_curl, triceps_pushdown. After each: assemble.py prod/EX EX ps41.txt "out/<укр назва>" [plank: ps25.txt hold2] and send MP4+GIF.
+  Old prod/ and q/all were deleted (stale).
+- 2026-12-08 evening: ALL 11 videos re-rendered with new head + Z-Anatomy muscles + collision-clean poses and sent (out/*.mp4, *.gif). Frames in prod/EX.
+  Known leftovers: calves/knee look ribbon-like at deep knee flexion (leg curl end, leg press start); back extension hands stick out in front of chest; erectors barely visible in back extension.
+  Next: integration into the app (deliver files, never commit) + attribution BodyParts3D (CC BY-SA 2.1 JP) and Z-Anatomy (CC BY-SA 4.0).
+
+## 2026-12-08 evening: back extension redo + APP INTEGRATION (mod v56)
+- User: "так + [гіперекстензія: кисті стирчать, розгиначі не світяться]" -> interpreted as: integrate videos into the app now + fix those two; knee flexion NOT redone.
+- ex_an.py: activate(prim,sec,through=...,tdist,tlev) = see-through glow (superficial verts within tdist over the listed deep muscles, z<1.33, lying behind them);
+  back_extension uses it for erectors; arms crossed on chest (right forearm on chest, left over it, wrist flex OPT wf=40, y offset grows when bent). Collision check clean.
+  Re-render of back_extension in prod/back_extension (resumable: python3 -I prod.py back_extension 8) -> assemble -> out/Гіперекстензія.mp4/.gif -> copy to app/site/anim/back-extension.mp4.
+- App working copy: /home/claude/work/app/site (git archive of repo HEAD e3cafaf after pull; NEVER commit, deliver files in chat).
+  Changed: index.html (mod v56 appended before final </script>, source in /home/claude/work/app/mod56.js; one _T55 entry), service-worker.js (CACHE v56, ANIM cache),
+  HANDOFF.md (v56 notes), new anim/*.mp4 (11 files, ASCII names). Tests: /home/claude/work/app/t1.py, t2.py (headless google-chrome via playwright) pass.
+- IMPORTANT finding: app's built-in plan is bench, latpull, incline, row, hyper, plank (A) / + birddog (B). No animations exist for bench, incline, birddog.
+  face-pull, shoulder-press, biceps-curl, triceps-pushdown, leg-press, leg-curl, chest-press show only for library exercises / alternates.
+- Deliverable: zip with index.html, service-worker.js, HANDOFF.md, anim/ (send after back-extension video is final).
+
+## 2026-12-08 night: BATCH 1 of new exercises (user: "продовж ... по 10 вправ до досягнення тижневого ліміту в 80%")
+- I cannot see the weekly limit; told user to write "стоп". Batches of 10; send each video when done; then add to app PR #4 (branch claude/v56-3d-animations in /home/claude/gym-start).
+- New exercises live in ex_more.py (exec'd by ex_an.py): bench_press, incline_press, db_bench_press, db_incline_press, bird_dog, glute_bridge, dead_bug, side_plank, db_row, bent_row.
+  Helpers: barbell(), dumbbell(), place(), flat_bench(x=), incline_bench(), press_pose(), rack(), floor_mat(), flat_hand(), supine().
+- prev.sh EX "p,p" [samples] [opt] -> b1/EX_prev.png ; batch.sh EX "Укр назва" ; queue1.sh renders the rest of batch 1 after bench (logs prod/bench.log, prod/queue1.log).
+- Model fixes tonight: prep drops small under-layer islands (core_ax pieces under the adductors made a rubber strap at bent hips) -> ALL 11 earlier videos may show that strap in seated/bent-hip poses (leg press, chest press, shoulder press, row, lat pulldown?) -> consider re-render.
+  prep saves model.npz['upid'] (muscle under each shorts vertex); build_an tints shorts dark red where act; ex_an.activate copies act to shorts via upid (glute work now visible).
+- collide.py also has stretch(), detached() (noisy, not used), inbox().
+- 2026-12-09: BATCH 2 done (superman, smith_incline, close_pulldown, assisted_pullup, leg_extension, lateral_raise, back_squat, romanian_deadlift, db_lunge, calf_raise) in ex_more.py; rendered with rend.sh (foreground 9-frame slices — background jobs die at 2h / env restarts).
+  Batch 1 + 2 pushed to PR #7 (branch claude/v56-3d-animations, 31 animations in anim/). PR #4 already merged by user.
+  Next batch candidates: hip thrust, deadlift, pec deck/cable fly, seated cable row variants, shrug, hammer curl, skull crusher, cable crunch, hanging knee raise, goblet squat.
+- BATCH 3 (in ex_more.py, all collision-clean): hip_thrust, deadlift, pec_deck, db_shrug, hammer_curl, skull_crusher, floor_crunch (cable crunch dropped: rope always crosses the head), hanging_knee_raise, goblet_squat, chest_supported_row.
+- BATCH 3 done and pushed to PR #7 (41 animations total). User feedback fixed: hanging_knee_raise (hands didn't reach bar -> body solved up to the bar, bar r 0.0125),
+  back_squat (bar through fingers -> arm(..., bar=axis, curl=(0.85,1.05,0.75)) open ring grip), skull_crusher (elbow pinned; palm direction -f x X to avoid 180° wrist flip -> bar flipped vertical).
+  arm() has new params bar= (knuckle line along bar). Jump scan: numpy diff of prod/*_seq/flat frames — all clean now.
+  Known: other barbell exercises use the old tight fist (fingers may cut through the bar slightly) — offered to re-render.
+- 2026-12-09 afternoon: GRIP FIX for all gripping exercises (user: "Спершу виправити хват"). arm(): default curl for grab = CURL_RING (0.5,0.55,0.45), sq ignored, grip() returns channel centre (GOFF [-0.010,-0.006] in hand frame); bar= aligns knuckle line;
+  all bars/handles radius 0.009-0.0095; scene_an.py same. collide.py strict 4 mm for hands on thin objects (<45 mm). Diagnostics: OPT hole (fist_hole), ka.
+  Re-render queue: regrip.txt, run ./qslice.sh repeatedly (one ~9-frame slice per call; regrip_done/ marks finished; prod2/ marks started). Then copy to gym-start anim/ (names in index tables) and push to PR #7.
+- Thumb fix (user screenshot: thumb tip through the bar): in RING mode thumb tip target sits >=26 mm from the bar axis, thumb joint pole away from the bar. Squat rack moved behind lifter (bar went through posts).
+  collide.py: PROP check (bars/handles vs other equipment). OPT camhand=[dx,dy,dz] renders a close-up aimed at the left fist.
+
+## Grip v3 (2026-12-09 evening) — user approved b1/gr14.png
+- Anatomical power grip: FT joint flexion from a straight finger (rest curvature subtracted), defaults index[47,72,38] middle[51,76,42] ring[53,78,42] little[55,75,41] (CT data 10/60 mm cylinders, scaled 0.85 to this mesh).
+- All bars/handles radius RB=0.015 (was 0.009/0.0095). Bar axis fitted inside the curl (_fit_bar: fingers + palm), cached FITC.
+- Thumb goes round the open side of the bar (opposite arc to fingers), tip near index/middle base, slack slides tip along ka; RT=RB+0.015.
+- Wrist radial/ulnar deviation (devmax 40) so knuckle line follows bar= axis.
+- scene_an.py (seated row) has the same grip. ex_an OPT save:<path> writes a posed .blend (sent user share/grip_bench.blend, old grip).
+- Re-render queue restarted: qslice.sh now uses regrip3_done/ and prod3/.
+- 2026-12-10: KNEE WEIGHTS FIX. Skin+muscle thigh/shin blend was centred 6-12 cm below the knee joint (calf dragged with the thigh -> looping bands in deep flexion). tools/fixknee.py re-centres it (smoothstep -0.04..+0.04 m around shin head, pure thigh/shin vertices only). anat.blend now = fixed (backup anat_bak_knee.blend). If anat.blend is ever rebuilt from build_an.py, run tools/fixknee.py after. Elbow/ankle checked with tools/jointw.py: fine.
+- leg_curl: knees/shins apart (lcx 0.05, lcs 0.06), flexion max 98 deg. leg_extension: foot = sd x X + 0.35 sd (toes forward), pad 0.09 up the shin.
+- 2026-12-10: leg_curl + leg_press fixed handles were vertical with the knuckle line across them (hand through the post). Now horizontal along y (bar=(0,1,0)), posts at the far end.
+- 2026-12-10: arm(via=, roll=) added. bird_dog raised arm: swing via chest-forward + roll -90*e (humeral external rotation), palm down -> no twisted shoulder/forearm. Same trick may help other overhead arms if they look twisted.
+- 2026-12-11: skull_crusher: forearm was twisted ~160 deg the WRONG way (extra supination past the supinated rest pose) -> rope-like forearms. pronfix (only skull_crusher, OPT default 0) flips to pronation side, clamps at pronmax 172; EZ bar (angled grips ezd -28 deg, ez* cylinders replace straight bar) cuts needed pronation to 161-172. arm(hinge=) exists but off (hinge was already aligned, ~7 deg). tools/twscan.sh compares twist.
