@@ -79,6 +79,45 @@ def wrap_fingers(s):
             if OPT.get('fdbg'): print('JOINT',s,f,k,'rest %.0f -> %.0f'%(math.degrees(cur),math.degrees(prev-(a-cur))))
     if 'c' not in FITC: FITC['c']=_fit_bar(s); print('BARFIT',[round(x,4) for x in FITC['c']])
     WRAP[0],WRAP[1]=FITC['c']; WRAP[2]=RB+0.016
+def palm_gap(s,c,R,pt=None):
+    """smallest distance from the palm surface to a ball (centre c, radius R); <0 = palm inside the ball"""
+    pt=OPT.get('bpt',0.016) if pt is None else pt; upd(); ka,u,w=hand_frame(s); hb=PB['hand'+s]; c=Vector(c); best=None
+    for t in (0.35,0.55,0.75,0.95):
+        q=hb.head.lerp(hb.tail,t)+w*pt; d=(q-c).length-R
+        if best is None or d<best[0]: best=(d,(q-c).normalized())
+    return best
+def cup_ball(s,c,R,ft=None):
+    """open hand on a ball: each phalanx flexes about the knuckle axis until it touches the surface (never into it)"""
+    sgn=1 if s=='L' else -1; c=Vector(c); ft=OPT.get('bft',0.0085) if ft is None else ft; T=R+ft
+    def solve(bn,ax,lo=-0.25,hi=1.65,sg=1.0):
+        upd(); b=PB[bn]; h=b.head.copy(); d=b.tail-b.head
+        dist=lambda t:(h+Matrix.Rotation(sg*t,3,ax)@d-c).length
+        ts=[lo+(hi-lo)*i/80 for i in range(81)]; ds=[dist(t) for t in ts]
+        k=next((i for i,v in enumerate(ds) if v<=T),None)
+        if k is None: t=ts[min(range(81),key=lambda i:ds[i])]      # never reaches the ball: closest approach
+        elif k==0: t=lo
+        else:
+            a,b_=ts[k-1],ts[k]
+            for _ in range(25):
+                m=(a+b_)/2
+                if dist(m)>T: a=m
+                else: b_=m
+            t=a
+        rot(bn,sg*t,ax)
+    for f in FING:
+        for k in range(3):
+            ka=(PB['index0'+s].head-PB['little0'+s].head).normalized(); solve('%s%d%s'%(f,k,s),ka,sg=-sgn)
+    for k in (0,1,2):      # thumb: the base (thenar pad, ~16 mm thick) swings out of the ball, the tip bends onto it
+        upd(); b=PB['thumb%d%s'%(k,s)]; d=b.tail-b.head; ax=d.cross(c-b.head)
+        if ax.length>1e-6:
+            if k==0: T0=T; T=R+OPT.get('bthen',0.020)
+            solve('thumb%d%s'%(k,s),ax.normalized(),lo=(-0.7 if k==0 else -0.3),hi=1.2)
+            if k==0: T=T0
+    if OPT.get('bdbg')==2:
+        upd(); print('GAPS',s,{f:[round(((PB['%s%d%s'%(f,k,s)].tail-c).length-R)*1000) for k in range(3)] for f in FING+('thumb',)})
+    if OPT.get('bdbg'):
+        upd(); g=min(((PB['%s%d%s'%(f,k,s)].tail-c).length-R for f in FING+('thumb',) for k in ((0,1,2) if f!='thumb' else (1,2))))
+        print('CUP',s,'min finger-tail gap %.1f mm'%(g*1000),'palm %.1f mm'%(palm_gap(s,c,R)[0]*1000))
 def arm(s,sgn,gp,pole,pdir,curl=None,sq=0.0,grab=True,tw=None,bar=None,via=None,roll=0.0,hinge=None):
     if hinge is None: hinge=OPT.get('hinge',0)
     if curl is None: curl=CURL_RING if grab else CURL
@@ -389,6 +428,7 @@ def biceps_curl():
     return dict(F=F,pose=pose,update=update,cam=((-3.3,Y0-1.75,1.6),(0.0,Y0-0.38,0.98),47))
 @ex
 def triceps_pushdown():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     F=-0.005; ty=Y0-0.95; st=Stack(ty,F,2.25); pp=Vector((0,Y0-0.50,2.02)); pulley(pp); beam('arm',(0,ty,2.14),(0,pp.y+0.1,2.14),0.07,STEEL); cable((0,pp.y+0.055,2.075),(0,ty,2.085+0.055-0.055))
     activate(('triceps brachii','anconeus'),('extensor carpi ulnaris','spinal part of&deltoid'))
     bar=cyl('bar',(-0.24,0,0),(0.24,0,0),RB,STEEL); c1=cable((0,0,0),(0,0,1))
@@ -451,6 +491,7 @@ def leg_curl():
     return dict(F=F,pose=pose,update=update,cam=((2.55,Y0+2.35,1.75),(0.0,Y0+0.02,0.60),52))
 @ex
 def plank():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     F=0.0; box('mat',(0,Y0-0.25,0.006),(0.66,1.95,0.012),MATM,None,0.003)
     activate(('rectus abdominis','external oblique'),('serratus anterior','gluteus maximus','rectus femoris','vastus','clavicular part of&deltoid','acromial part of&deltoid','pectoralis major'))
     def pose(p):
@@ -486,6 +527,7 @@ def shoulder_lbs(r0=0.09,r1=0.20):
     m2.show_viewport=bool(OPT.get('check') or OPT.get('bulge') or OPT.get('save')); m2.show_render=True      # posing only needs bones: the second deform pass runs at render time only
     i1=list(body.modifiers).index(m1)
     while list(body.modifiers).index(m2)>i1+1: bpy.ops.object.modifier_move_up({'object':body},modifier='armDQS') if False else body.modifiers.move(list(body.modifiers).index(m2),list(body.modifiers).index(m2)-1)
+if OPT.get('hb',1) and not (OPT.get('check') or OPT.get('bulge') or OPT.get('save')): body.hide_viewport=True      # posing reads bones only: skip evaluating the 1.1M-vertex mesh on every update (final render ignores hide_viewport)
 if OPT.get('shlbs',1): shoulder_lbs()      # default: linear skinning around the shoulders (no dual-quaternion bulge with the arm overhead)
 if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)

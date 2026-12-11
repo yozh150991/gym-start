@@ -68,7 +68,8 @@ def collide(tag, tol=None):
         tree, sgn, _, _ = _bvh(ov, tf); ci = np.where(cand)[0]; dep = _inside(tree, sgn, bco[ci]) * 1000
         vi = bi[ci]; pad = any('pad' in (m.name if m else '') for m in o.data.materials) or any(k in o.name.lower() for k in ('seat', 'back', 'pad', 'roll', 'bench'))
         thin = float(np.min(np.ptp(ov, 0))) < 0.045     # bars, handles, grips: fingers must wrap them, not cut through
-        t = np.where(C['hand'][vi] > 0.3, 4.0 if thin else 14.0, np.where(C['foot'][vi] > 0.3, 15.0, 6.0))
+        hard = any(k in o.name.lower() for k in ('ball', 'dumb', 'db', 'kettle'))      # rigid round props held in the open hand: fingers rest on them, they do not sink 14 mm like into a pad
+        t = np.where(C['hand'][vi] > 0.3, 4.0 if (thin or hard) else 14.0, np.where(C['foot'][vi] > 0.3, 15.0, 6.0))
         if pad: t = np.maximum(t, 40.0)
         if tol: t = np.maximum(t, tol.get(o.name.split('.')[0], 0.0))
         bad = dep > t

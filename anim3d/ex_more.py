@@ -140,6 +140,7 @@ def bird_dog():
 
 @ex
 def glute_bridge():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     YS=Y0+0.40; floor_mat(YS-0.25); D_=0.45; PM=R(21)
     activate(('gluteus maximus',),('long head of biceps femoris','semitendinosus','semimembranosus','gluteus medius','longissimus','iliocostalis','multifidus'),through=ERECT)
     def hipz(ph): return D_*math.sin(ph)+0.142*math.cos(ph)
@@ -173,6 +174,7 @@ def dead_bug():
 
 @ex
 def side_plank():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     floor_mat(Y0,0.70,2.0) if False else box('mat',(-0.25,Y0-0.05,0.006),(2.0,0.70,0.012),MATM,None,0.003)
     activate(('external oblique','rectus abdominis'),('gluteus medius','gluteus maximus','quadratus lumborum','acromial part of&deltoid','serratus anterior'))
     SHZ=0.325; ANK=0.05
@@ -190,7 +192,7 @@ def side_plank():
         e=smooth(p); a=A1*e+R(30)*(1-e); pz=solve(a); body_at(a,pz)
         dx=shx-PB['upperR'].head.x; move('pelvis',(dx,Y0,pz))
         for sgn,s,ak in ((1,'L',ankL),(-1,'R',ankR)): leg(s,sgn,ak,(0,-1,0.2),(-0.25,-0.75,-0.6) if s=='R' else (-0.25,-0.75,-0.3))
-        sh=PB['upperR'].head.copy(); arm('R',-1,Vector((sh.x-0.02,sh.y-0.25,0.045)),(0,0.3,-1),(0,0,-1),curl=FLAT,grab=False); flat_hand('R',(0,-1,-0.04))
+        sh=PB['upperR'].head.copy(); arm('R',-1,Vector((sh.x-0.02,sh.y-0.25,0.045)),(0,0.3,-1),(0,1,0),curl=FLAT,grab=False); flat_hand('R',(0,-1,-0.04))
         shL=PB['upperL'].head.copy(); up_=shL+Vector((0.0,-0.02,0.57)); arm('L',1,up_,(0,1,0.2),(0,-1,0),curl=FLAT,grab=False); flat_hand('L',(0,-0.05,1))
         rot('neck',R(-4),'Y')
         return {}
@@ -198,6 +200,7 @@ def side_plank():
 
 @ex
 def db_row():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     BT=0.44; flat_bench(Y0-0.05,BT,x=0.12); PZ=BT+0.05+0.405; YH=Y0+0.20
     activate(('latissimus dorsi right','teres major right','rhomboid major right','rhomboid minor right','transverse part of trapezius right','ascending part of trapezius right','scapular spinal part of deltoid right'),('biceps brachii right','brachialis right','brachioradialis right','infraspinatus right','teres minor right'))
     db=dumbbell(0.055,0.065,0.08)
@@ -205,7 +208,7 @@ def db_row():
         e=smooth(p); reset(); rot('pelvis',R(78),'X'); rot('pelvis',R(-3),'Y'); move('pelvis',(0.02,YH,PZ)); rot('neck',R(-12),'X'); spine(0)
         hip=PB['thighL'].head.copy(); leg('L',1,(0.11,hip.y+0.40,BT+0.075),(0,-1,-1),(0,1,-0.1))
         leg('R',-1,(-0.30,YH-0.02,0.068),(-0.3,-1,0.4),(-0.2,-0.93,-0.36))
-        shL=PB['upperL'].head.copy(); arm('L',1,(0.16,shL.y-0.04,BT+0.045),(0.2,1,-1),(0,0,-1),curl=FLAT,grab=False); flat_hand('L',(0,-1,-0.05))
+        shL=PB['upperL'].head.copy(); arm('L',1,(0.16,shL.y-0.04,BT+0.045),(0.2,1,-1),(0,1,0),curl=FLAT,grab=False); flat_hand('L',(0,-1,-0.05))
         sh=PB['upperR'].head.copy(); low=Vector((sh.x+0.03,sh.y-0.03,sh.z-0.60)); high=Vector((sh.x-0.035,sh.y+0.21,sh.z-0.16))
         rot('clavR',R(6*e),'Y')
         g=arm('R',-1,low.lerp(high,e),(-0.15,1.0,0.6),(1,0,0),sq=0.06)
@@ -215,6 +218,7 @@ def db_row():
 
 @ex
 def bent_row():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     YH=Y0+0.12; PZ=0.77
     activate(('latissimus dorsi','teres major','rhomboid','transverse part of&trapezius','ascending part of&trapezius','scapular spinal part of deltoid'),('biceps brachii','brachialis','brachioradialis','infraspinatus','teres minor','longissimus','iliocostalis'))
     bb=barbell()
@@ -376,13 +380,14 @@ def back_squat():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.20,Y0-0.04,0.068),(sgn*0.45,-1,0.1),(sgn*0.30,-0.88,-0.36))
         Tc=tf('chest'); c=Tc@Vector((0,0.045,1.395)); g={}; ax=(Tc.to_3x3()@Vector((1,0,0))).normalized()
         for sgn,s in ((1,'L'),(-1,'R')):
-            rot('clav'+s,R(sgn*-10),'Z'); g[s]=arm(s,sgn,c+ax*sgn*0.42,Tc.to_3x3()@Vector((sgn*0.6,0.5,-1.0)),Tc.to_3x3()@Vector((0,-1,0.6)),sq=0.0,bar=ax,curl=CURL_RING)
+            rot('clav'+s,R(sgn*-10),'Z'); g[s]=arm(s,sgn,c+ax*sgn*0.42,Tc.to_3x3()@Vector((sgn*0.6,0.5,-1.0)),Tc.to_3x3()@Vector((0,-1,0.6)),sq=0.0,bar=ax,curl=CURL_RING,roll=OPT.get('sqroll',-35))      # humeral external rotation holds the low bar; forearm stays near 0 instead of -36 supination
         return dict(g=g,c=c,ax=ax)
     def update(st_,p): place(bb,st_['c'],st_['ax'])
     return dict(F=0.0,pose=pose,update=update,cam=((2.45,Y0-1.85,1.40),(0.0,Y0+0.08,0.85),40))
 
 @ex
 def romanian_deadlift():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),('short head of biceps femoris','adductor magnus','longissimus','iliocostalis','multifidus'),through=ERECT)
     bb=barbell(0.225,1.05,1)
     def pose(p):
@@ -432,6 +437,7 @@ def bench_x(xc,yc,BT,L=1.20,W=0.30):
 
 @ex
 def hip_thrust():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     BT=0.42; YE=Y0+0.40; bench_x(0,YE+0.16,BT); D_=0.43; OFF=0.135
     activate(('gluteus maximus',),('long head of biceps femoris','semitendinosus','semimembranosus','gluteus medius','rectus femoris','vastus'))
     bb=barbell(0.225,1.05,1)
@@ -450,6 +456,7 @@ def hip_thrust():
 
 @ex
 def deadlift():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     activate(('gluteus maximus','long head of biceps femoris','semitendinosus','semimembranosus','rectus femoris','vastus'),('adductor magnus','longissimus','iliocostalis','multifidus','descending part of&trapezius','latissimus dorsi'),through=ERECT)
     bb=barbell(0.225,1.05,1)
     def pose(p):
@@ -792,6 +799,7 @@ def inverted_row():
 
 @ex
 def lying_leg_raise():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     YH=Y0; PZ=0.142; floor_mat(YH+0.10)
     activate(('rectus abdominis','iliacus','psoas'),('rectus femoris','external oblique','tensor fasciae','sartorius'))
     def pose(p):
@@ -833,6 +841,7 @@ def chin_up():
 
 @ex
 def close_grip_bench():
+    OPT.setdefault('pronfix',1)      # overhand: forearm near full pronation, never the supination side (twcheck)
     BT=0.44; PZ=BT+0.122; YH=Y0; flat_bench(YH+0.30,BT)
     activate(('triceps brachii',),('pectoralis major','clavicular part of&deltoid','anconeus'))
     bb=barbell()
@@ -850,6 +859,7 @@ def close_grip_bench():
 
 @ex
 def front_raise():
+    OPT.setdefault('pronfix',1)      # overhand: forearm near full pronation, never the supination side (twcheck)
     activate(('clavicular part of deltoid',),('acromial part of deltoid','clavicular head of pectoralis major','serratus anterior','descending part of&trapezius'))
     dbs={s:dumbbell(0.045,0.06,0.06) for s in 'LR'}
     def pose(p):
@@ -877,14 +887,15 @@ def step_up():
             sh=PB['upper'+s].head.copy(); sw=(0.12 if s=='L' else -0.12)*(2*e-1)
             arm(s,sgn,sh+Vector((sgn*0.07,sw,-0.57)),(sgn*0.2,1,0),(-sgn,0,0),curl=(0.25,0.35,0.25),grab=False)
         return {}
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.75,Y0-2.05,1.35),(0.0,Y0-0.22,0.95),38))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((OPT.get('sucx',3.05),Y0-OPT.get('sucy',0.95),1.30),(0.0,Y0-0.20,0.98),OPT.get('sulens',31)))      # side-on: the trailing foot on the floor is visible (front-on the box hid it), head stays in frame at the top
 
 @ex
 def seated_calf_raise():
+    OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     ST=0.46; SY=Y0+0.10
     box('seat',(0,SY,ST-0.04),(0.38,0.36,0.08),PAD); box('spost',(0,SY,(ST-0.08)/2),(0.07,0.07,ST-0.08),STEEL)
     box('base',(0,Y0-0.20,0.03),(0.60,0.90,0.06),STEEL); box('block',(0,Y0-0.47,0.10),(0.44,0.16,0.08),GREY,None,0.01)
-    box('cpost',(0.37,Y0-0.30,0.40),(0.06,0.06,0.74),STEEL)
+    CPY=Y0-OPT.get('cpy',0.02); box('cpost',(0.37,CPY,0.40),(0.06,0.06,0.74),STEEL)      # lever post beside the seat, behind the shins: it must not hide the calves
     pad=box('kpad',(0,0,0),(0.44,0.12,0.09),PAD); arm_=beam('karm',(0,0,0),(0,0,1),0.05,STEEL)
     activate(('soleus',),('medial head of gastrocnemius','lateral head of gastrocnemius','fibularis longus'))
     def pose(p):
@@ -897,8 +908,8 @@ def seated_calf_raise():
         k=(PB['shinL'].head+PB['shinR'].head)/2
         return dict(k=k)
     def update(st_,p):
-        k=st_['k']; pad.location=(0,k.y+0.10,k.z+OPT.get('kpz',0.135)); setbeam(arm_,Vector((0.37,k.y+0.10,k.z+OPT.get('kpz',0.135))),Vector((0.37,Y0-0.30,0.40)))
-    return dict(F=0.0,pose=pose,update=update,cam=((2.35,Y0-1.85,1.05),(0.0,Y0-0.18,0.42),38))
+        k=st_['k']; pad.location=(0,k.y+0.10,k.z+OPT.get('kpz',0.135)); setbeam(arm_,Vector((0.37,k.y+0.10,k.z+OPT.get('kpz',0.135))),Vector((0.37,CPY,0.77)))
+    return dict(F=0.0,pose=pose,update=update,cam=((OPT.get('sccx',2.55),Y0-OPT.get('sccy',1.05),0.95),(0.0,Y0-0.22,0.55),OPT.get('sclens',33)))      # more from the side: calves in view
 
 @ex
 def incline_db_fly():
@@ -927,13 +938,14 @@ def good_morning():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.2,-1,0.05),(sgn*0.12,-0.93,-0.36))
         Tc=tf('chest'); c=Tc@Vector((0,0.045,1.395)); g={}; ax=(Tc.to_3x3()@Vector((1,0,0))).normalized()
         for sgn,s in ((1,'L'),(-1,'R')):
-            rot('clav'+s,R(sgn*-10),'Z'); g[s]=arm(s,sgn,c+ax*sgn*0.42,Tc.to_3x3()@Vector((sgn*0.6,0.5,-1.0)),Tc.to_3x3()@Vector((0,-1,0.6)),bar=ax,curl=CURL_RING)
+            rot('clav'+s,R(sgn*-10),'Z'); g[s]=arm(s,sgn,c+ax*sgn*0.42,Tc.to_3x3()@Vector((sgn*0.6,0.5,-1.0)),Tc.to_3x3()@Vector((0,-1,0.6)),bar=ax,curl=CURL_RING,roll=OPT.get('sqroll',-35))      # humeral external rotation holds the low bar; forearm stays near 0 instead of -36 supination
         return dict(g=g,c=c,ax=ax)
     def update(st_,p): place(bb,st_['c'],st_['ax'])
     return dict(F=0.0,pose=pose,update=update,cam=((2.75,Y0-1.65,1.40),(0.0,Y0+0.10,0.90),38))
 
 @ex
 def sumo_deadlift():
+    OPT.setdefault('pronfix',1)      # overhand: forearm near full pronation, never the supination side (twcheck)
     activate(('gluteus maximus','adductor magnus','vastus','rectus femoris'),('long head of biceps femoris','semitendinosus','longissimus','iliocostalis','descending part of&trapezius','adductor longus'),through=ERECT)
     bb=barbell(0.225,1.05,1)
     def bar_y(z,y):
@@ -968,9 +980,15 @@ def russian_twist():
         for sgn,s in ((1,'L'),(-1,'R')):
             hip=PB['thigh'+s].head.copy(); leg(s,sgn,Vector((sgn*0.13,hip.y-0.52,0.075)),(sgn*0.15,-0.3,1.0),(sgn*0.05,-0.93,-0.36))
         Tc=tf('chest'); R3=Tc.to_3x3(); xs=(R3@Vector((1,0,0))).normalized(); fw=(R3@Vector((0,-1,0))).normalized(); td=(PB['chest'].head-PB['spine1'].head).normalized(); c=PB['spine2'].head+fw*OPT.get('rt_fw',0.30)-td*0.04
+        BR=OPT.get('rt_r',0.11)
         for sgn,s in ((1,'L'),(-1,'R')):
             w=c+xs*sgn*0.15-fw*0.03
-            arm(s,sgn,w,R3@Vector((sgn*0.8,0.3,-0.6)),-xs*sgn,curl=(0.35,0.45,0.35),grab=False)
+            for _ in range(4):      # move the wrist until the palm lies on the ball surface (not in it, not floating)
+                arm(s,sgn,w,R3@Vector((sgn*0.8,0.3,-0.6)),-xs*sgn,grab=False)
+                gp_,n_=palm_gap(s,c,BR)
+                if abs(gp_)<0.001: break
+                w=w-n_*gp_
+            cup_ball(s,c,BR)      # fingers follow the ball surface instead of a fixed curl (fingers went into the ball)
         return dict(c=c)
     def update(st_,p): mb.location=st_['c']
     return dict(F=0.0,pose=pose,update=update,cam=((2.30,Y0-1.75,1.05),(0.0,Y0+0.05,0.38),42))
