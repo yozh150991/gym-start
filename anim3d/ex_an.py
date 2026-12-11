@@ -542,6 +542,15 @@ for i,p in enumerate(PS):
     if 'breath' in body.modifiers: body.modifiers['breath'].strength=OPT.get('breath',0.0045)*E.get('breathf',lambda q:1-q)(p)
     print('frame',i,p,'grip err',{k:round(v,4) for k,v in ERR.items()})
     if OPT.get('ka'): print('KA',i,{k:tuple(round(c,2) for c in v) for k,v in KA.items()})
+    if OPT.get('jdbg')==2:
+        upd(); M=rig.matrix_world
+        for s_ in 'LR':
+            th=PB['thigh'+s_]; sh=PB['shin'+s_]; ft=PB['foot'+s_]
+            vt=(th.tail-th.head).normalized(); vs=(sh.tail-sh.head).normalized(); vf=(ft.tail-ft.head).normalized()
+            kx=(th.matrix.to_3x3()@Vector((1,0,0))).normalized(); bend=vt.cross(vs)
+            side=math.degrees(math.asin(max(-1,min(1,bend.normalized().dot((th.matrix.to_3x3()@Vector((0,0,1))).normalized()))))) if bend.length>1e-4 else 0
+            print('LEG %.2f %s knee %.0f ankle %.0f hingeoff %.0f'%(p,s_,math.degrees(vt.angle(vs)),math.degrees(vs.angle(vf)),side))
+    if OPT.get('jdbg'): upd(); print('JZ %.2f'%p,{b:round((rig.matrix_world@PB[b].head).z,3) for b in ('thighL','shinL','shinR','footL','footR')},'toeL',round((rig.matrix_world@PB['toeL'].tail).z,3))
     if OPT.get('dry'): continue      # pose only (twist / grip diagnostics), no render, no collision pass
     if OPT.get('check'):
         upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); continue

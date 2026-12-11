@@ -1008,13 +1008,21 @@ def mountain_climbers():
         if BETA[0] is None:
             _bisect(body,R(45),R(89),0.56); BETA[0]=PB['pelvis'].matrix.copy(); HY[0]=_shmid().y-0.01
             BETA.append([PB['foot'+s].head.copy() for s in 'LR'])
-        reset(); PB['pelvis'].matrix=BETA[0]; upd(); rot('neck',R(-14),'X'); rot('head',R(-6),'X')
+        def bump(x): x=max(0.0,min(1.0,x)); return 0.5-0.5*math.cos(2*math.pi*x)
+        KK={'R':bump(2*e),'L':bump(2*e-1)}; K=max(KK.values())
+        reset(); PB['pelvis'].matrix=BETA[0]; upd()
+        piv=_shmid(); X=Vector((1,0,0))      # small pike: the body turns about the shoulder line so the hips rise and the swinging knee clears the mat
+        PB['pelvis'].matrix=Matrix.Translation(piv)@Matrix.Rotation(R(OPT.get('mc_pa',9)*K+OPT.get('mc_pb',9)*math.sin(math.pi*K)),4,X)@Matrix.Translation(-piv)@BETA[0]; upd()      # hips highest mid-swing, when the thigh points down
+        rot('neck',R(-14),'X'); rot('head',R(-6),'X')
         ext={s:BETA[1][i] for i,s in enumerate('LR')}
+        # one leg at a time: right knee to the chest and back, then the left; the other foot stays on the floor
         for sgn,s in ((1,'L'),(-1,'R')):
-            hip=PB['thigh'+s].head.copy(); tuck=Vector((sgn*0.11,hip.y-OPT.get('mc_f',0.10),OPT.get('mc_z',0.13))); k=((1-e) if s=='L' else e)      # moving foot travels off the floor so the knee never drops onto the mat
-            A=ext[s].lerp(tuck,k); A.z+=OPT.get('mc_lift',0.24)*math.sin(math.pi*k)
-            leg(s,sgn,A,(0,-1,-0.05),Vector((0,-0.30,-0.95)).lerp(Vector((0,0.35,-0.94)),k)); aim('toe'+s,Vector((0,-1,0.15)).lerp(Vector((0,0.2,-1)),k))
+            k=KK[s]; leg(s,sgn,ext[s],(0,-1,-0.05),Vector((0,-0.30,-0.95))); aim('toe'+s,(0,-1,0.15))
+            if k>0:      # joint angles, not an ankle target: IK flipped the knee to the mat and then up into the torso as the foot passed under the hip
+                rot('thigh'+s,-sgn*R(OPT.get('mc_aa',12)*k+OPT.get('mc_ab',18)*math.sin(math.pi*k)),'Y')      # knee swings a little out mid-way, ends toward the elbow
+                rot('thigh'+s,-R(OPT.get('mc_hip',130))*k,X); rot('shin'+s,R(OPT.get('mc_knee',140))*(1-(1-k)**2),X)      # the heel lifts first (knee leads the hip), so the foot never drags through the mat
+                rot('foot'+s,R(OPT.get('mc_ank',-35))*k,X); rot('toe'+s,R(OPT.get('mc_toe',20))*k,X)
         for sgn,s in ((1,'L'),(-1,'R')):
             arm(s,sgn,Vector((sgn*0.25,HY[0],0.052)),(sgn*0.55,1.0,0.35),OPT.get('pu_pdir',(0,1,0)),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))      # palm faces the feet before the wrist extends: pdir must not lie along the vertical forearm, or the twist flips sign between frames
         return {}
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-1.85,1.05),(0.0,Y0+0.10,0.30),48))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-1.85,1.05),(0.0,Y0+0.10,0.30),48),glowf=lambda q:0.9)      # the legs work in turn: glow stays on
