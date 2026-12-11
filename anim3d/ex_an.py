@@ -1,4 +1,4 @@
-import bpy, sys, math, json, addon_utils
+import bpy, sys, os, math, json, addon_utils
 import numpy as np
 from mathutils import Vector, Matrix
 addon_utils.enable('cycles')
@@ -503,6 +503,7 @@ def plank():
     def update(st_,p): pass
     return dict(F=F,pose=pose,update=update,cam=((2.75,Y0-1.75,0.95),(0.0,Y0-0.12,0.26),58),glowf=lambda q:0.55+0.25*q,breathf=lambda q:q)
 exec(open(sys.argv[1].rsplit('/',1)[0]+'/ex_more.py').read())
+if os.path.exists(sys.argv[1].rsplit('/',1)[0]+'/ex_b6.py'): exec(open(sys.argv[1].rsplit('/',1)[0]+'/ex_b6.py').read())
 # ================================================================== run
 MODEL_DIR=sys.argv[1].rsplit('/',1)[0]
 if OPT.get('check'): exec(open(MODEL_DIR+'/collide.py').read())
