@@ -1,7 +1,7 @@
 # «Старт у залі» — документація проєкту
 
 > Передавальний документ для продовження в новому чаті Claude.
-> Актуальна версія: **service-worker `CACHE = 'start-u-zali-v56'`** (+ окремі кеші `ANAT = 'start-u-zali-anatomy-v1'` і `ANIM = 'start-u-zali-anim-v1'`).
+> Актуальна версія: **service-worker `CACHE = 'start-u-zali-v56'`** (+ окремі кеші `ANAT = 'start-u-zali-anatomy-v1'` і `ANIM = 'start-u-zali-anim-v3'`).
 > Оновлено після додавання: запису результатів, екрана входу, **системи планів**
 > та **4 способів додавання вправ** (пошук, опис українською, відео, фото/ШІ, своя вправа).
 > **v19:** base64-фото власних вправ винесено з `progress.data` у **Supabase Storage**
@@ -362,6 +362,10 @@
 > `leg-extension`, `lateral-raise`, `back-squat`, `romanian-deadlift`, `db-lunge`, `calf-raise` (лише бібліотека/власні плани).
 > **v56, партія 4:** `hip-thrust`, `deadlift`, `pec-deck`, `db-shrug`, `hammer-curl`, `skull-crusher`, `floor-crunch`, `hanging-knee-raise`, `goblet-squat`,
 > `chest-supported-row` (бібліотека/власні плани); `back-squat` перерендерено — гриф лежить у пальцях, а не проходить крізь кисть.
+> **v56, партія 5:** `push-up`, `pull-up`, `dips`, `overhead-press`, `db-shoulder-press`, `db-fly`, `reverse-fly`, `barbell-curl`, `inverted-row`, `lying-leg-raise`
+> (у `_A56_LIB` — ID бібліотеки, у `_A56_ALT` — укр. назви). Разом 51 анімація.
+> **anim-v2 / anim-v3:** перерендер усіх відео з анатомічним хватом (гриф 30 мм), потім — з виправленими вагами коліна (25 відео), французький жим з EZ-грифом,
+> пташиний пес без скрученого плеча, горизонтальні ручки в згинанні ніг і жимі ногами. Конвеєр, модель і правила рендеру — у PR #8, тека `anim3d/` (`RULES.md`).
 
 ---
 
@@ -439,7 +443,7 @@ PWA (manifest + service worker). Supabase для auth і синхронізац�
 | `i18n/exercises.uk.json`, `i18n/exercises.pl.json`, `i18n/exercises.en.json` | (v55) Переклади назв і кроків вправ. ЗГЕНЕРОВАНО `tools/translate_exercises.py` — руками правити можна, але `--redo` перезапише. Вантажиться лише файл поточної мови |
 | `tools/translate_exercises.py` | (v55) Скрипт перекладу бази через Claude Code (`claude -p`, ліміти підписки); продовжує з місця зупинки, перевіряє кількість кроків і абетку |
 | `anatomy/anatomy.json` | (v54) 3D-модель мʼязів і скелета з Z-Anatomy (CC BY-SA 4.0), ЗГЕНЕРОВАНО скриптом поза репо — руками не правити. Вантажиться ледаче, лише в режимі 3D |
-| `anim/*.mp4` | (v56) 3D-анімації виконання 41 вправи (hip-thrust, deadlift, pec-deck, db-shrug, hammer-curl, skull-crusher, floor-crunch, hanging-knee-raise, goblet-squat, chest-supported-row, superman, smith-incline, close-pulldown, assisted-pullup, leg-extension, lateral-raise, back-squat, romanian-deadlift, db-lunge, calf-raise, bench-press, incline-press, bird-dog, db-bench-press, db-incline-press, db-row, bent-row, glute-bridge, side-plank, dead-bug, seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
+| `anim/*.mp4` | (v56) 3D-анімації виконання 51 вправи (push-up, pull-up, dips, overhead-press, db-shoulder-press, db-fly, reverse-fly, barbell-curl, inverted-row, lying-leg-raise, hip-thrust, deadlift, pec-deck, db-shrug, hammer-curl, skull-crusher, floor-crunch, hanging-knee-raise, goblet-squat, chest-supported-row, superman, smith-incline, close-pulldown, assisted-pullup, leg-extension, lateral-raise, back-squat, romanian-deadlift, db-lunge, calf-raise, bench-press, incline-press, bird-dog, db-bench-press, db-incline-press, db-row, bent-row, glute-bridge, side-plank, dead-bug, seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
 | `anatomy/za3d.js` | (v54) ES-модуль 3D-переглядача (three.js): `create(base)`; вантажиться через `import()` |
 | `anatomy/three.module.min.js` | (v54) three.js r170 (MIT), вендорена копія — щоб 3D працювало офлайн і без CDN |
 | `anatomy/LICENSE-Z-Anatomy.txt` | (v54) Атрибуція Z-Anatomy / BodyParts3D, перелік змін, CC BY-SA 4.0 (обовʼязково лишати поряд із даними) |
