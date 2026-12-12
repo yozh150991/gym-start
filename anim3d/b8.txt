@@ -1,0 +1,10 @@
+rope_pushdown|Розгинання рук на блоці з канатною рукояткою|ps41.txt|pull
+rope_hammer_curl|Молоткові згинання на нижньому блоці з канатом|ps41.txt|pull
+low_cable_crossover|Зведення рук у кросовері знизу|ps41.txt|pull
+one_arm_pulldown|Тяга верхнього блока однією рукою|ps41.txt|pull
+db_rear_lunge|Випади назад з гантелями|ps41.txt|pull
+front_squat|Фронтальні присідання|ps41.txt|pull
+kb_swing|Махи гирею однією рукою|ps41.txt|pull
+tbar_row|Тяга Т-грифа з V-рукояттю|ps41.txt|pull
+farmers_walk|Прогулянка фермера|pswalk.txt|cycle3
+box_jump|Стрибок на тумбу|psbox.txt|seq33

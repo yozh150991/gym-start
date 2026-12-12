@@ -1,5 +1,5 @@
 import sys, os, shutil, subprocess
-# usage: assemble.py FRAMES_DIR PREFIX PSFILE OUT_BASENAME [loop: 'pull'|'hold']
+# usage: assemble.py FRAMES_DIR PREFIX PSFILE OUT_BASENAME [loop: 'pull'|'hold'|'cycleN'|'seqK']
 B=(os.environ.get('AN_DIR') or os.path.dirname(os.path.abspath(__file__))).rstrip('/')+'/'
 fr,prefix,psf,out=sys.argv[1:5]; mode=sys.argv[5] if len(sys.argv)>5 else 'pull'
 ps=[float(x) for x in open(psf).read().strip().split(',')]; N=len(ps)
@@ -13,7 +13,11 @@ def bez(t):
         if x<t: lo=m
         else: hi=m
     m=(lo+hi)/2; return 3*(1-m)*m*m+m**3
-if not mode.startswith('hold'):
+if mode.startswith('cycle'):      # cyclic movement rendered over p 0..1 (walking): frames in order, repeated; never played backward
+    rep=int(mode[5:] or 3); seq=list(range(N))*rep
+elif mode.startswith('seq'):      # two-part movement (box jump: up, then step down): in order, pause at frame K and at the end
+    K=int(mode[3:]); seq=list(range(K+1))+[K]*6+list(range(K+1,N))+[N-1]*4
+elif not mode.startswith('hold'):
     seq=list(range(N))+[N-1]*6; M=72
     for j in range(1,M):
         p=1-bez(j/M); seq.append(min(range(N),key=lambda k:abs(ps[k]-p)))
