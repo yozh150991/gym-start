@@ -591,18 +591,28 @@ def goblet_squat():
         e=smooth(p); reset(); pz=0.82-0.34*e; py=Y0+0.02+0.16*e
         rot('pelvis',R(3+26*e),'X'); move('pelvis',(0,py,pz)); rot('chest',R(-6*e),'X'); rot('neck',R(-10*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.21,Y0-0.04,0.068),(sgn*0.5,-1,0.1),(sgn*0.32,-0.88,-0.36))
-        Tc=tf('chest'); Rc=Tc.to_3x3(); c=Tc@Vector((0,-0.335,1.215)); up=(Rc@Vector((0,0,1))).normalized(); g={}
+        Tc=tf('chest'); Rc=Tc.to_3x3(); c=Tc@Vector((0,-OPT.get('gb_cy',0.36),1.215)); up=(Rc@Vector((0,0,1))).normalized(); g={}
         fw=(Rc@Vector((0,-1,0))).normalized(); xs=(Rc@Vector((1,0,0))).normalized()
-        for sgn,s in ((1,'L'),(-1,'R')):      # goblet hold: palms up, cupping the underside of the top plate, fingers round its rim
-            hd_=(fw+xs*sgn*OPT.get('gbo',0.3)).normalized()
-            P=c+up*(0.07-OPT.get('gbt',0.03))+xs*sgn*OPT.get('gbx',0.045)+fw*OPT.get('gbf',0.05)
-            W=P-hd_*OPT.get('gbw',0.045)
-            arm(s,sgn,W,Rc@Vector((sgn*0.4,-0.2,-1)),-hd_,grab=False)
-            aim('hand'+s,hd_+up*OPT.get('gbu',0.0)); upd()
-            ka_=(PB['index0'+s].head-PB['little0'+s].head).normalized()
-            for f in FING:
-                for kk,a_ in enumerate(OPT.get('gbc',(30,40,30))): rot('%s%d%s'%(f,kk,s),-sgn*math.radians(a_),ka_)
-            KA[s]=ka_
+        HC=c+up*(0.07+0.04); HR=0.065; HH=0.08      # top head of the vertical dumbbell
+        def dcyl(q):
+            v=q-HC; a=v.dot(up); r=(v-up*a).length; aa=abs(a)-HH/2; rr=r-HR
+            return max(aa,rr) if (aa<=0 and rr<=0) else math.hypot(max(aa,0.0),max(rr,0.0))
+        for sgn,s in ((1,'L'),(-1,'R')):      # goblet hold: palms up flat under the top head, fingers wrap its rim
+            hd_=(fw*OPT.get('gbf2',0.55)+xs*sgn*0.85).normalized()
+            P=HC-up*(HH/2+OPT.get('gbpt',0.024))+xs*sgn*OPT.get('gbx2',0.066)-hd_*OPT.get('gbin',0.035)
+            W=P-hd_*0.045
+            for _ in range(4):
+                arm(s,sgn,W,Rc@Vector((sgn*0.4,-0.2,-1)),up,grab=False)
+                aim('hand'+s,hd_); upd()
+                ka_,u_,w_=hand_frame(s); bd=(PB['hand'+s].tail-PB['hand'+s].head).normalized()      # roll about the hand bone itself so the palm faces straight up
+                w2=(w_-w_.dot(bd)*bd).normalized(); wp=(up-up.dot(bd)*bd).normalized()
+                rot('hand'+s,math.atan2(bd.dot(w2.cross(wp)),w2.dot(wp)),bd); upd()
+                g_=palm_dist(s,dcyl,pt=OPT.get('gbpt',0.024))
+                if OPT.get('gbdbg'): ka_,u_,w_=hand_frame(s); hb_=PB['hand'+s]; print('GB',s,'gap %.3f'%g_,'axial %.3f'%((hb_.head.lerp(hb_.tail,0.6)-HC).dot(up)),'w.up %.2f'%w_.dot(up),'u.up %.2f'%u_.dot(up))
+                if abs(g_)<0.0015: break
+                W=W+up*g_      # palm onto the bottom face (inside -> down, gap -> up)
+            cup_shape(s,dcyl,ft=OPT.get('gbft',0.012))
+            KA[s]=(PB['index0'+s].head-PB['little0'+s].head).normalized()
         return dict(c=c,up=up)
     return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['c'],st_['up']),cam=((2.45,Y0-1.85,1.40),(0.0,Y0+0.05,0.85),40))
 

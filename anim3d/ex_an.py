@@ -118,6 +118,42 @@ def cup_ball(s,c,R,ft=None):
     if OPT.get('bdbg'):
         upd(); g=min(((PB['%s%d%s'%(f,k,s)].tail-c).length-R for f in FING+('thumb',) for k in ((0,1,2) if f!='thumb' else (1,2))))
         print('CUP',s,'min finger-tail gap %.1f mm'%(g*1000),'palm %.1f mm'%(palm_gap(s,c,R)[0]*1000))
+def cup_shape(s,dist,ft=None,then=None):
+    """open hand on any rigid shape: dist(point) = distance from the surface (negative inside); each phalanx flexes about the knuckle axis until it touches"""
+    sgn=1 if s=='L' else -1; ft=OPT.get('bft',0.0085) if ft is None else ft
+    def solve(bn,ax,T,lo=-0.25,hi=1.65,sg=1.0):
+        upd(); b=PB[bn]; h=b.head.copy(); d=b.tail-b.head
+        f=lambda t:dist(h+Matrix.Rotation(sg*t,3,ax)@d)
+        ts=[lo+(hi-lo)*i/80 for i in range(81)]; ds=[f(t) for t in ts]
+        k=next((i for i,v in enumerate(ds) if v<=T),None)
+        if k is None: t=ts[min(range(81),key=lambda i:ds[i])]
+        elif k==0: t=lo
+        else:
+            a,b_=ts[k-1],ts[k]
+            for _ in range(25):
+                m=(a+b_)/2
+                if f(m)>T: a=m
+                else: b_=m
+            t=a
+        rot(bn,sg*t,ax)
+    for f_ in FING:
+        for k in range(3):
+            ka=(PB['index0'+s].head-PB['little0'+s].head).normalized(); solve('%s%d%s'%(f_,k,s),ka,ft,sg=-sgn)
+    for k in (0,1,2):      # thumb: a bone whose tail is inside the shape swings straight out along the surface gradient
+        upd(); b=PB['thumb%d%s'%(k,s)]; h=b.head.copy(); tl=b.tail.copy(); T=ft+(0.012 if k==0 else 0.0)
+        if dist(tl)>=T: continue
+        e_=1e-3; gr=Vector((dist(tl+Vector((e_,0,0)))-dist(tl-Vector((e_,0,0))),dist(tl+Vector((0,e_,0)))-dist(tl-Vector((0,e_,0))),dist(tl+Vector((0,0,e_)))-dist(tl-Vector((0,0,e_)))))
+        ax=(tl-h).cross(gr)
+        if ax.length<1e-9: continue
+        ax.normalize(); d=tl-h; t=0.0
+        for _ in range(40):
+            t+=0.03
+            if dist(h+Matrix.Rotation(t,3,ax)@d)>=T: break
+        rot('thumb%d%s'%(k,s),t,ax)
+    if then: then()
+def palm_dist(s,dist,pt=None):
+    pt=OPT.get('bpt',0.016) if pt is None else pt; upd(); ka,u,w=hand_frame(s); hb=PB['hand'+s]
+    return min(dist(hb.head.lerp(hb.tail,t)+w*pt) for t in (0.35,0.55,0.75,0.95))
 def arm(s,sgn,gp,pole,pdir,curl=None,sq=0.0,grab=True,tw=None,bar=None,via=None,roll=0.0,hinge=None):
     if hinge is None: hinge=OPT.get('hinge',0)
     if curl is None: curl=CURL_RING if grab else CURL
@@ -207,7 +243,7 @@ def leg(s,sgn,ank,pole=(0,0,1),foot=FOOT_FLAT,hinge=False):
         n=(k-hipp).cross(ank-k)
         if n.length>1e-5:
             n=(n-n.dot(ax)*ax).normalized(); n=n if n.dot(lx)>=0 else -n
-            rot('thigh'+s,math.atan2(ax.dot(lx.cross(n)),lx.dot(n)),ax)
+            hm_=math.radians(OPT.get('hingemax',30)); a_=math.atan2(ax.dot(lx.cross(n)),lx.dot(n)); rot('thigh'+s,max(-hm_,min(hm_,a_)),ax)      # capped: a large axial roll (76 deg in the sumo stance) collapses the hip skin
     aim('shin'+s,ank-PB['shin'+s].head); aim('foot'+s,foot)
 def spine(deg,w=(0.45,0.18,0.18,0.19)):
     for b,k in zip(('pelvis','spine1','spine2','spine3'),w): rot(b,R(deg*k),'X')
