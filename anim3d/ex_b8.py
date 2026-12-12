@@ -137,19 +137,22 @@ def front_squat():
         Tc=tf('chest'); T3=Tc.to_3x3(); c=Tc@Vector((0,-OPT.get('fs_y',0.17),OPT.get('fs_z',1.37))); ax=(T3@Vector((1,0,0))).normalized(); g={}
         def dbar(q):
             v=q-c; return (v-v.dot(ax)*ax).length-0.0145
-        pn=(T3@Vector((0,OPT.get('fs_pb',0.55),1.0))).normalized(); hd=(T3@Vector((0,1.0,OPT.get('fs_hu',0.35)))).normalized()      # palm up and back, fingers toward the shoulder (wrist bent back)
-        for sgn,s in ((1,'L'),(-1,'R')):      # clean grip: the bar lies across the fingers, wrist in front of and below it; a fist round the bar cannot reach (15 cm short)
+        hd=(T3@Vector((0,1.0,OPT.get('fs_hu',0.25)))).normalized(); pn=(T3@Vector((0,-OPT.get('fs_hu',0.25),1.0))).normalized()      # fingers back toward the shoulder, palm up
+        for sgn,s in ((1,'L'),(-1,'R')):      # clean grip: the bar lies across the fingers (not the palm), the palm sits in front of and below it,
+            # the elbows point forward. v1 put the bar in the palm, so the fingers curled up over the top of the bar and the elbows went out sideways.
             rot('clav'+s,R(-sgn*OPT.get('fs_clav',8)),'Y')      # shoulders shrug up and forward: the delts form the shelf
-            B=c+ax*sgn*OPT.get('fs_x',0.235); W=B-hd*OPT.get('fs_hl',0.075)-pn*0.03
-            for _ in range(5):
-                arm(s,sgn,W,T3@Vector((sgn*OPT.get('fs_px',0.4),OPT.get('fs_py',-1.0),OPT.get('fs_pz',-0.2))),pn,grab=False,roll=OPT.get('fs_roll',-40))      # humeral external rotation (as in the back squat): keeps the forearm out of impossible supination      # pole down and out: with the wrist this close to the shoulder a forward pole put the elbow above the head
+            B=c+ax*sgn*OPT.get('fs_x',0.235); W=B-hd*OPT.get('fs_hl',0.105)-pn*0.026
+            for _ in range(6):
+                arm(s,sgn,W,T3@Vector((sgn*OPT.get('fs_px',0.12),OPT.get('fs_py',-1.0),OPT.get('fs_pz',-0.12))),pn,grab=False,roll=OPT.get('fs_roll',-40))
                 aim('hand'+s,hd); upd()
                 ka_,u_,w_=hand_frame(s); bd=(PB['hand'+s].tail-PB['hand'+s].head).normalized()
                 w2=(w_-w_.dot(bd)*bd).normalized(); wp=(pn-pn.dot(bd)*bd).normalized(); rot('hand'+s,math.atan2(bd.dot(w2.cross(wp)),w2.dot(wp)),bd); upd()
-                g_=palm_dist(s,dbar,pt=0.022)
+                mb=PB['middle0'+s]; g_=dbar(mb.head.lerp(mb.tail,0.5))-0.010      # bar resting on the middle finger's first phalanx
                 if abs(g_)<0.0015: break
                 W=W+pn*g_
-            close_fingers(s,0.6); cup_shape(s,dbar,ft=0.008); g[s]=B
+            for f_ in FING:      # fingers nearly straight under the bar, tips hooking slightly round it
+                for k_,a_ in ((1,0.25),(2,0.35)): rot('%s%d%s'%(f_,k_,s),-sgn*a_,(PB['index0'+s].head-PB['little0'+s].head).normalized())
+            g[s]=B
         return dict(g=g,c=c,ax=ax)
     def update(st_,p): place(bb,st_['c'],st_['ax'])
     return dict(F=0.0,pose=pose,update=update,cam=((2.30,Y0-2.10,1.40),(0.0,Y0+0.05,0.85),38))

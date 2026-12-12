@@ -7,4 +7,4 @@ front_squat|Фронтальні присідання|ps41.txt|pull
 kb_swing|Махи гирею однією рукою|ps41.txt|pull
 tbar_row|Тяга Т-грифа з V-рукояттю|ps41.txt|pull
 farmers_walk|Прогулянка фермера|pswalk.txt|cycle3
-box_jump|Стрибок на тумбу|psbox.txt|seq33
+box_jump|Стрибок на тумбу|psbox.txt|seq33x2

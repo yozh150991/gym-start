@@ -15,8 +15,9 @@ def bez(t):
     m=(lo+hi)/2; return 3*(1-m)*m*m+m**3
 if mode.startswith('cycle'):      # cyclic movement rendered over p 0..1 (walking): frames in order, repeated; never played backward
     rep=int(mode[5:] or 3); seq=list(range(N))*rep
-elif mode.startswith('seq'):      # two-part movement (box jump: up, then step down): in order, pause at frame K and at the end
-    K=int(mode[3:]); seq=list(range(K+1))+[K]*6+list(range(K+1,N))+[N-1]*4
+elif mode.startswith('seq'):      # two-part movement (box jump: up, then step down): in order, pause at frame K and at the end; 'seqKxR' shows each frame R times
+    import re as _re; m_=_re.match(r'seq(\d+)(?:x(\d+))?',mode); K=int(m_.group(1)); rep=int(m_.group(2) or 1)
+    seq=[k for k in list(range(K+1))+[K]*4+list(range(K+1,N))+[N-1]*3 for _ in range(rep)]
 elif not mode.startswith('hold'):
     seq=list(range(N))+[N-1]*6; M=72
     for j in range(1,M):
