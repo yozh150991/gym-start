@@ -58,13 +58,13 @@ def cable_crossover():
 
 @ex
 def split_squat_db():
-    BT=0.44; bench_x(0,Y0+0.66,BT,0.90,0.30)
+    BT=0.44; bench_x(0,Y0+OPT.get('ss_by',0.73),BT,0.90,0.30)      # bench front edge right behind the rear ankle
     activate(('rectus femoris','vastus','gluteus maximus'),('adductor magnus','gluteus medius','long head of biceps femoris','semitendinosus','soleus'))
     dbs={s:dumbbell(0.05,0.06,0.07) for s in 'LR'}
     def pose(p):
-        e=smooth(p); reset(); pz=OPT.get('ss_z0',0.80)-OPT.get('ss_dz',0.30)*e; move('pelvis',(0,Y0+0.08+0.03*e,pz)); spine(5+9*e); rot('neck',R(-5-6*e),'X'); g={}
-        leg('L',1,(0.11,Y0-0.40,0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36))      # front foot flat
-        leg('R',-1,(-0.11,Y0+0.60,BT+0.055),(0,-0.5,-1),(0,0.80,-0.45)); aim('toeR',(0,0.9,-0.30))      # rear instep on the bench, toes back
+        e=smooth(p); reset(); pz=OPT.get('ss_z0',0.70)-OPT.get('ss_dz',0.24)*e; move('pelvis',(0,Y0+0.08+0.03*e,pz)); spine(5+9*e); rot('neck',R(-5-6*e),'X'); g={}      # top low enough that the front foot stays planted (short legs: 0.76 m hip-to-ankle)
+        leg('L',1,(0.11,Y0-OPT.get('ss_fy',0.32),0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36))      # front foot flat on the floor the whole time
+        leg('R',-1,(-0.11,Y0+OPT.get('ss_ry',0.565),BT+OPT.get('ss_rz',0.058)),(0,-0.5,-1),(0,0.96,-0.22)); aim('toeR',(0,0.97,-0.15))      # rear instep lies along the bench top, ankle at its front edge (the shin went through the edge)
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.24,sh.y+0.02,sh.z-0.60),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
@@ -119,7 +119,7 @@ def preacher_curl():
             bx=Matrix.Rotation(sgn*EZD,3,f)@Vector((1,0,0)); pd=V*math.cos(th)-U*math.sin(th); mid_=(sh+E_+f*lf_)/2
             g[s]=arm(s,sgn,E_+f*(lf_+0.075),E_-mid_,pd,sq=0.0,bar=bx,curl=CURL_RING); els[s]=E_
         if 'pad' not in built:      # the pad lies under the upper arms
-            m=(els['L']+els['R'])/2; npd=Vector((0,0.69,0.72)).normalized(); c=m-U*0.10-npd*0.075
+            m=(els['L']+els['R'])/2; nd=Vector((0,0.69,-0.72)).normalized(); c=m-U*0.08+nd*OPT.get('pc_pad',0.085)      # nd: square to the upper arm, toward its underside; pad top = arm thickness below the bone line (the old offset ran ALONG the arm, so the arms went through the pad)
             box('ppad',tuple(c),(0.52,0.07,0.36),PAD,(R(-46),0,0))
             for sx in (1,-1): box('ppost',(sx*0.30,c.y,(c.z-0.04)/2),(0.05,0.05,c.z-0.04),STEEL); box('pfoot',(sx*0.30,c.y,0.025),(0.08,0.40,0.05),STEEL)      # posts outside the legs, not through the body
             for sx in (1,-1): box('pstub',(sx*0.285,c.y,c.z-0.03),(0.05,0.05,0.05),STEEL)      # short stubs from the posts to the pad sides (a cross bar under the pad hit the elbows)
@@ -207,9 +207,9 @@ def smith_squat():
     activate(('rectus femoris','vastus','gluteus maximus'),('adductor magnus','longissimus','iliocostalis','soleus','gastrocnemius'),through=ERECT)
     bb=barbell(0.225,1.05,1); sl={sx:box('slide',(0,0,0),(0.07,0.09,0.12),STEEL) for sx in (1,-1)}; built={}
     def body(py,e):
-        reset(); pz=0.82-OPT.get('sm_dz',0.31)*e
+        reset(); pz=OPT.get('sm_z0',0.79)-OPT.get('sm_dz',0.36)*e      # top: knees soft and heels down (0.82 left the feet 2 cm off the floor); bottom: thighs about parallel
         rot('pelvis',R(4+OPT.get('sm_lean',24)*e),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-8*e),'X'); rot('head',R(-4*e),'X')
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.20,Y0-OPT.get('sm_fy',0.16),0.068),(sgn*0.45,-1,0.1),(sgn*0.30,-0.88,-0.36))
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.20,Y0-OPT.get('sm_fy',0.16),0.068),(sgn*0.45,-1,0.1),(sgn*0.30,-0.88,-0.36),hinge=True)
         Tc=tf('chest'); return Tc,Tc@Vector((0,0.045,1.395))
     def pose(p):
         e=smooth(p)

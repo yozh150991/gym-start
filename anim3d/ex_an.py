@@ -199,9 +199,16 @@ def arm(s,sgn,gp,pole,pdir,curl=None,sq=0.0,grab=True,tw=None,bar=None,via=None,
         wr=wr+err
     KA[s]=ka; ERR[s]=err.length; upd(); return grip(s) if grab else PB['hand'+s].head.copy()
 FOOT_FLAT=(0,-0.93,-0.36)
-def leg(s,sgn,ank,pole=(0,0,1),foot=FOOT_FLAT):
+def leg(s,sgn,ank,pole=(0,0,1),foot=FOOT_FLAT,hinge=False):
     hipp=PB['thigh'+s].head.copy(); ank=Vector(ank)
-    k=ik2(hipp,ank,PB['thigh'+s].bone.length,PB['shin'+s].bone.length,pole); aim('thigh'+s,k-hipp); aim('shin'+s,ank-PB['shin'+s].head); aim('foot'+s,foot)
+    k=ik2(hipp,ank,PB['thigh'+s].bone.length,PB['shin'+s].bone.length,pole); aim('thigh'+s,k-hipp)
+    if hinge or OPT.get('leghinge',1):      # roll the thigh about its own axis so the knee bends about its anatomical hinge: kneecap over the toes, no sideways-twisted knee
+        upd(); M=PB['thigh'+s].matrix.to_3x3(); ax=(M@Vector((0,1,0))).normalized(); lx=(M@Vector((1,0,0))).normalized()
+        n=(k-hipp).cross(ank-k)
+        if n.length>1e-5:
+            n=(n-n.dot(ax)*ax).normalized(); n=n if n.dot(lx)>=0 else -n
+            rot('thigh'+s,math.atan2(ax.dot(lx.cross(n)),lx.dot(n)),ax)
+    aim('shin'+s,ank-PB['shin'+s].head); aim('foot'+s,foot)
 def spine(deg,w=(0.45,0.18,0.18,0.19)):
     for b,k in zip(('pelvis','spine1','spine2','spine3'),w): rot(b,R(deg*k),'X')
 def activate(prim,sec,through=None,tdist=0.028,tlev=0.95):
@@ -503,7 +510,8 @@ def plank():
     def update(st_,p): pass
     return dict(F=F,pose=pose,update=update,cam=((2.75,Y0-1.75,0.95),(0.0,Y0-0.12,0.26),58),glowf=lambda q:0.55+0.25*q,breathf=lambda q:q)
 exec(open(sys.argv[1].rsplit('/',1)[0]+'/ex_more.py').read())
-if os.path.exists(sys.argv[1].rsplit('/',1)[0]+'/ex_b6.py'): exec(open(sys.argv[1].rsplit('/',1)[0]+'/ex_b6.py').read())
+import glob as _glob
+for _bf in sorted(_glob.glob(sys.argv[1].rsplit('/',1)[0]+'/ex_b[0-9]*.py')): exec(open(_bf).read())      # batch files ex_b6.py, ex_b7.py, ...
 # ================================================================== run
 MODEL_DIR=sys.argv[1].rsplit('/',1)[0]
 if OPT.get('check'): exec(open(MODEL_DIR+'/collide.py').read())
@@ -552,6 +560,12 @@ for i,p in enumerate(PS):
             side=math.degrees(math.asin(max(-1,min(1,bend.normalized().dot((th.matrix.to_3x3()@Vector((0,0,1))).normalized()))))) if bend.length>1e-4 else 0
             print('LEG %.2f %s knee %.0f ankle %.0f hingeoff %.0f'%(p,s_,math.degrees(vt.angle(vs)),math.degrees(vs.angle(vf)),side))
     if OPT.get('jdbg'): upd(); print('JZ %.2f'%p,{b:round((rig.matrix_world@PB[b].head).z,3) for b in ('thighL','shinL','shinR','footL','footR')},'toeL',round((rig.matrix_world@PB['toeL'].tail).z,3))
+    if OPT.get('edbg'):
+        upd(); M=rig.matrix_world
+        for s_ in 'LR':
+            S_=M@PB['upper'+s_].head; E__=M@PB['fore1'+s_].head; W_=M@PB['hand'+s_].head
+            ua=(E__-S_).normalized(); fa=(W_-E__).normalized()
+            print('ELB %.2f %s elev %.0f flex %.0f elbow-sh %+.3f elbow-wrist %+.3f wrist-fwd %.3f'%(p,s_,math.degrees(ua.angle(Vector((0,0,-1)))),math.degrees(ua.angle(fa)),E__.z-S_.z,E__.z-W_.z,S_.y-W_.y))
     if OPT.get('dry'): continue      # pose only (twist / grip diagnostics), no render, no collision pass
     if OPT.get('check'):
         upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); continue
