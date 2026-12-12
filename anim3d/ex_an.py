@@ -151,6 +151,13 @@ def cup_shape(s,dist,ft=None,then=None):
             if dist(h+Matrix.Rotation(t,3,ax)@d)>=T: break
         rot('thumb%d%s'%(k,s),t,ax)
     if then: then()
+def close_fingers(s,k=0.7):
+    """pull index, ring and little finger toward the middle finger in the palm plane (k = share of the gap closed).
+    The rest pose fans the fingers out; in a cupped hold (goblet) they read as a splayed claw instead of a grip."""
+    upd(); ka,u,w=hand_frame(s); m=(PB['middle0'+s].tail-PB['middle0'+s].head); m=(m-m.dot(w)*w).normalized()
+    for f in ('index','ring','little'):
+        b=PB[f+'0'+s]; d=b.tail-b.head; d=(d-d.dot(w)*w).normalized()
+        rot(f+'0'+s,k*math.atan2(w.dot(d.cross(m)),d.dot(m)),w)
 def palm_dist(s,dist,pt=None):
     pt=OPT.get('bpt',0.016) if pt is None else pt; upd(); ka,u,w=hand_frame(s); hb=PB['hand'+s]
     return min(dist(hb.head.lerp(hb.tail,t)+w*pt) for t in (0.35,0.55,0.75,0.95))
@@ -235,16 +242,54 @@ def arm(s,sgn,gp,pole,pdir,curl=None,sq=0.0,grab=True,tw=None,bar=None,via=None,
         wr=wr+err
     KA[s]=ka; ERR[s]=err.length; upd(); return grip(s) if grab else PB['hand'+s].head.copy()
 FOOT_FLAT=(0,-0.93,-0.36)
+HG={}
 def leg(s,sgn,ank,pole=(0,0,1),foot=FOOT_FLAT,hinge=False):
     hipp=PB['thigh'+s].head.copy(); ank=Vector(ank)
     k=ik2(hipp,ank,PB['thigh'+s].bone.length,PB['shin'+s].bone.length,pole); aim('thigh'+s,k-hipp)
     if hinge or OPT.get('leghinge',1):      # roll the thigh about its own axis so the knee bends about its anatomical hinge: kneecap over the toes, no sideways-twisted knee
         upd(); M=PB['thigh'+s].matrix.to_3x3(); ax=(M@Vector((0,1,0))).normalized(); lx=(M@Vector((1,0,0))).normalized()
-        n=(k-hipp).cross(ank-k)
-        if n.length>1e-5:
-            n=(n-n.dot(ax)*ax).normalized(); n=n if n.dot(lx)>=0 else -n
-            hm_=math.radians(OPT.get('hingemax',30)); a_=math.atan2(ax.dot(lx.cross(n)),lx.dot(n)); rot('thigh'+s,max(-hm_,min(hm_,a_)),ax)      # capped: a large axial roll (76 deg in the sumo stance) collapses the hip skin
+        hm_=math.radians(OPT.get('hingemax',30)); td=Vector((Vector(foot).x,Vector(foot).y,0.0)); vt=k-hipp; vs=ank-k
+        if OPT.get('hingeref')=='legacy':      # old rule, kept only to reproduce old videos: the sign test picks the reversed knee when the roll needed exceeds 90 deg
+            n=vt.cross(vs)
+            if n.length>1e-5:
+                n=(n-n.dot(ax)*ax).normalized(); n=n if n.dot(lx)>=0 else -n
+                a_=math.atan2(ax.dot(lx.cross(n)),lx.dot(n)); rot('thigh'+s,max(-hm_,min(hm_,a_)),ax); HG[s]=(math.degrees(a_),math.degrees(max(-hm_,min(hm_,a_))))
+        else:
+            # hinge axis with a FIXED orientation: the knee lies in front of the hip-ankle line, so (hip->knee) x (knee->ankle) is the
+            # anatomical hinge (+X at rest = the thigh's local x). The old sign test (n.lx >= 0) flipped between the knee and its mirror
+            # image whenever the roll passed 90 deg: in the sumo the thigh snapped ~120 deg mid-lift with the quads facing backward
+            # ("muscles jump and vanish"). With an almost straight knee (< 3 deg) the plane is noise, so keep the old choice there
+            # (it is what every other video was rendered with; tools/hgcheck.sh found no other exercise past 90 deg).
+            n=vt.cross(vs); ka_=math.degrees(vt.angle(vs)) if vt.length>1e-6 and vs.length>1e-6 else 0.0
+            if n.length>1e-7:
+                n=n-n.dot(ax)*ax
+                if n.length>1e-7:
+                    n.normalize()
+                    if ka_<3.0 and n.dot(lx)<0: n=-n
+                    a_=math.atan2(ax.dot(lx.cross(n)),lx.dot(n)); rot('thigh'+s,max(-hm_,min(hm_,a_)),ax); HG[s]=(math.degrees(a_),math.degrees(max(-hm_,min(hm_,a_))))
     aim('shin'+s,ank-PB['shin'+s].head); aim('foot'+s,foot)
+def knee_over_toes(s,sgn,ank,toe_deg,pz=0.05):
+    """knee pole that puts the knee over the toes (top view: knee straight out from the ankle along the foot) at every depth.
+    A fixed pole let the sumo knees cave in on the way up (-20 deg) and pushed them past the feet at the bottom."""
+    hipp=PB['thigh'+s].head.copy(); ank=Vector(ank); l1=PB['thigh'+s].bone.length; l2=PB['shin'+s].bone.length; toe=math.radians(toe_deg)
+    def f(a):
+        k=ik2(hipp,ank,l1,l2,(sgn*math.sin(a),-math.cos(a),pz)); return math.atan2(sgn*(k.x-ank.x),ank.y-k.y)-toe
+    lo,hi=math.radians(5),math.radians(88)
+    if f(lo)>0: hi=lo
+    elif f(hi)<0: lo=hi
+    for _ in range(30):
+        m=(lo+hi)/2
+        if f(m)<0: lo=m
+        else: hi=m
+    a=(lo+hi)/2; pk=Vector((sgn*math.sin(a),-math.cos(a),pz))
+    # near full extension "knee over the toes, seen from above" is ill-posed (the knee sits on the hip-ankle line) and the search
+    # ran into its limit: the bend plane turned sideways and the kneecaps faced out 90 deg at lockout. There the pole is the toe
+    # direction square to the hip-ankle line, so the kneecap points at the toes; blend between 45 and 65 deg of knee flexion.
+    u=(ank-hipp).normalized(); L=min((ank-hipp).length,l1+l2-1e-4); th=math.degrees(math.acos(max(-1,min(1,(L*L-l1*l1-l2*l2)/(2*l1*l2)))))
+    td=Vector((sgn*math.sin(toe),-math.cos(toe),0.0)); pt=td-td.dot(u)*u; pk=pk-pk.dot(u)*u
+    if pt.length<1e-6: return tuple(pk)
+    pt.normalize(); pk.normalize(); w=max(0.0,min(1.0,(th-45.0)/20.0)); w=w*w*(3-2*w)      # the search has no solution below ~45 deg
+    return tuple((pk*w+pt*(1-w)).normalized())
 def spine(deg,w=(0.45,0.18,0.18,0.19)):
     for b,k in zip(('pelvis','spine1','spine2','spine3'),w): rot(b,R(deg*k),'X')
 def activate(prim,sec,through=None,tdist=0.028,tlev=0.95):
@@ -557,6 +602,9 @@ def shoulder_lbs(r0=0.09,r1=0.20):
     """dual-quaternion skinning bulges the armpit when the arm goes overhead: blend to linear skinning around the shoulders"""
     me=body.data; n=len(me.vertices); co=np.zeros(n*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)
     d=np.full(n,9.0,np.float32)
+    if OPT.get('shr'):      # custom linear/DQS radii for one exercise: drop the baked group and rebuild it
+        r0,r1=OPT['shr']; g_=body.vertex_groups.get('dqs')
+        if g_ is not None: body.vertex_groups.remove(g_)
     if body.vertex_groups.get('dqs') is not None: co=co[:1]
     for s_ in 'LR':
         J=np.array(rig.data.bones['upper'+s_].head_local,np.float32); d=np.minimum(d,np.linalg.norm(co-J,axis=1))
@@ -569,10 +617,10 @@ def shoulder_lbs(r0=0.09,r1=0.20):
             if idx: vg.add(idx,k/20.0,'REPLACE')
     m1=body.modifiers['arm']; m1.use_deform_preserve_volume=False
     m2=body.modifiers.new('armDQS','ARMATURE'); m2.object=m1.object; m2.use_deform_preserve_volume=True; m2.use_multi_modifier=True; m2.vertex_group='dqs'
-    m2.show_viewport=bool(OPT.get('check') or OPT.get('bulge') or OPT.get('save')); m2.show_render=True      # posing only needs bones: the second deform pass runs at render time only
+    m2.show_viewport=bool(OPT.get('check') or OPT.get('bulge') or OPT.get('save') or OPT.get('thick')); m2.show_render=True      # posing only needs bones: the second deform pass runs at render time only
     i1=list(body.modifiers).index(m1)
     while list(body.modifiers).index(m2)>i1+1: bpy.ops.object.modifier_move_up({'object':body},modifier='armDQS') if False else body.modifiers.move(list(body.modifiers).index(m2),list(body.modifiers).index(m2)-1)
-if OPT.get('hb',1) and not (OPT.get('check') or OPT.get('bulge') or OPT.get('save')): body.hide_viewport=True      # posing reads bones only: skip evaluating the 1.1M-vertex mesh on every update (final render ignores hide_viewport)
+if OPT.get('hb',1) and not (OPT.get('check') or OPT.get('bulge') or OPT.get('save') or OPT.get('thick')): body.hide_viewport=True      # posing reads bones only: skip evaluating the 1.1M-vertex mesh on every update (final render ignores hide_viewport)
 if OPT.get('shlbs',1): shoulder_lbs()      # default: linear skinning around the shoulders (no dual-quaternion bulge with the arm overhead)
 if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)
@@ -595,6 +643,8 @@ for i,p in enumerate(PS):
             kx=(th.matrix.to_3x3()@Vector((1,0,0))).normalized(); bend=vt.cross(vs)
             side=math.degrees(math.asin(max(-1,min(1,bend.normalized().dot((th.matrix.to_3x3()@Vector((0,0,1))).normalized()))))) if bend.length>1e-4 else 0
             print('LEG %.2f %s knee %.0f ankle %.0f hingeoff %.0f'%(p,s_,math.degrees(vt.angle(vs)),math.degrees(vs.angle(vf)),side))
+        tv=(PB['chest'].head-PB['pelvis'].head).normalized(); kL=PB['shinL'].head; tL=PB['toeL'].tail; aL=PB['footL'].head
+        print('TORSO %.2f lean %.0f deg from vertical; knee-over-ankle dir %.0f deg out (toes %.0f), knee x %.3f ankle x %.3f; thighL below horizontal %.0f'%(p,math.degrees(math.acos(max(-1,min(1,tv.z)))),math.degrees(math.atan2(kL.x-aL.x,aL.y-kL.y)),math.degrees(math.atan2(tL.x-aL.x,aL.y-tL.y)),kL.x,aL.x,math.degrees(math.asin(max(-1,min(1,-(kL-PB['thighL'].head).normalized().z))))))
     if OPT.get('jdbg'): upd(); print('JZ %.2f'%p,{b:round((rig.matrix_world@PB[b].head).z,3) for b in ('thighL','shinL','shinR','footL','footR')},'toeL',round((rig.matrix_world@PB['toeL'].tail).z,3))
     if OPT.get('edbg'):
         upd(); M=rig.matrix_world
@@ -602,6 +652,7 @@ for i,p in enumerate(PS):
             S_=M@PB['upper'+s_].head; E__=M@PB['fore1'+s_].head; W_=M@PB['hand'+s_].head
             ua=(E__-S_).normalized(); fa=(W_-E__).normalized()
             print('ELB %.2f %s elev %.0f flex %.0f elbow-sh %+.3f elbow-wrist %+.3f wrist-fwd %.3f'%(p,s_,math.degrees(ua.angle(Vector((0,0,-1)))),math.degrees(ua.angle(fa)),E__.z-S_.z,E__.z-W_.z,S_.y-W_.y))
+    if OPT.get('hdbg'): print('HINGE %.2f '%p+' '.join('%s need %.0f applied %.0f'%(k,v[0],v[1]) for k,v in sorted(HG.items())))
     if OPT.get('dry'): continue      # pose only (twist / grip diagnostics), no render, no collision pass
     if OPT.get('check'):
         upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); continue
@@ -615,6 +666,34 @@ for i,p in enumerate(PS):
         m1.use_deform_preserve_volume=True; m2.show_viewport=False; A=_co()
         m1.use_deform_preserve_volume=False; m2.show_viewport=True; B=_co()
         dd=np.linalg.norm(A-B,axis=1); print('BULGE %.2f %.1f cm'%(p,dd.max()*100), 'n>1.5cm',int((dd>0.015).sum())); continue
+    if OPT.get('rolldbg'):   # upper-arm roll relative to the chest: a large swing over the movement twists the lat/pec/deltoid insertions
+        upd(); Ci=tf('chest').to_3x3().inverted()
+        for s_ in 'LR':
+            u_=PB['upper'+s_]; f_=PB['fore1'+s_]; du=(u_.tail-u_.head).normalized(); df=(PB['fore3'+s_].tail-f_.head).normalized(); hx=du.cross(df)
+            ux=(u_.matrix.to_3x3()@Vector((1,0,0))).normalized(); uz=(u_.matrix.to_3x3()@Vector((0,0,1))).normalized()
+            print('ROLL %.2f %s dir %s  boneX %s  boneZ %s  hinge %s  elbow %.0f'%(p,s_,tuple(round(c,2) for c in Ci@du),tuple(round(c,2) for c in Ci@ux),tuple(round(c,2) for c in Ci@uz),tuple(round(c,2) for c in (Ci@hx).normalized()) if hx.length>1e-3 else '-',math.degrees(du.angle(df))))
+        continue
+    if OPT.get('thick'):     # limb thickness vs rest: catches skin/muscle collapsing at a twisted or deeply bent joint ("muscles disappear")
+        upd(); dg=bpy.context.evaluated_depsgraph_get(); ev=body.evaluated_get(dg); me_=ev.to_mesh(); A_=np.zeros(len(me_.vertices)*3,np.float32); me_.vertices.foreach_get('co',A_); ev.to_mesh_clear(); A_=A_.reshape(-1,3)
+        if 'TK' not in globals():
+            co0=np.zeros(len(body.data.vertices)*3,np.float32); body.data.vertices.foreach_get('co',co0); co0=co0.reshape(-1,3); kd_=np.zeros(len(co0),np.float32); body.data.attributes['kind'].data.foreach_get('value',kd_)
+            TK={}
+            for b_ in OPT['thick']:
+                h0=np.array(rig.data.bones[b_].head_local); t0=np.array(rig.data.bones[b_].tail_local); ax0=t0-h0; L0=np.linalg.norm(ax0); ax0/=L0
+                rel=co0-h0; t_=rel@ax0/L0; r_=np.linalg.norm(rel-np.outer(rel@ax0,ax0),axis=1)
+                oth=[x for x in OPT['thick'] if x!=b_]
+                sel=(t_>0.05)&(t_<0.95)&(r_<0.13)&(kd_<1.5)
+                for o_ in oth:
+                    h1=np.array(rig.data.bones[o_].head_local); t1=np.array(rig.data.bones[o_].tail_local); a1=(t1-h1)/np.linalg.norm(t1-h1); rl=co0-h1; r1=np.linalg.norm(rl-np.outer(rl@a1,a1),axis=1); sel&=r_<r1
+                idx=np.nonzero(sel)[0]; TK[b_]=(idx,t_[idx],r_[idx],L0)
+        for b_,(idx,t0_,r0_,L0) in TK.items():
+            pb_=PB[b_]; h=np.array(rig.matrix_world@pb_.head); t=np.array(rig.matrix_world@pb_.tail); ax=(t-h)/np.linalg.norm(t-h); rel=A_[idx]-h; r=np.linalg.norm(rel-np.outer(rel@ax,ax),axis=1); q=r/np.maximum(r0_,0.01)
+            out=[]
+            for lo_,hi_ in ((0.05,0.25),(0.25,0.45),(0.45,0.7),(0.7,0.95)):
+                m_=(t0_>=lo_)&(t0_<hi_)&(r0_>0.03)
+                if m_.any(): out.append('%.2f-%.2f mean %.2f p5 %.2f thin%% %.0f'%(lo_,hi_,q[m_].mean(),np.percentile(q[m_],5),100*(q[m_]<0.7).mean()))
+            print('THICK %.2f %s | %s'%(p,b_,' | '.join(out)))
+        continue
     if OPT.get('camb'):      # close-up of a joint: [bone, eye offset, lens]
         upd(); j__=rig.matrix_world@PB[OPT['camb'][0]].head; S.camera.data.lens=OPT['camb'][2]; look(S.camera,j__+Vector(OPT['camb'][1]),j__)
     if OPT.get('save'):      # hand the posed scene over as a .blend (no render)

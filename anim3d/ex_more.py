@@ -591,7 +591,7 @@ def goblet_squat():
         e=smooth(p); reset(); pz=0.82-0.34*e; py=Y0+0.02+0.16*e
         rot('pelvis',R(3+26*e),'X'); move('pelvis',(0,py,pz)); rot('chest',R(-6*e),'X'); rot('neck',R(-10*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.21,Y0-0.04,0.068),(sgn*0.5,-1,0.1),(sgn*0.32,-0.88,-0.36))
-        Tc=tf('chest'); Rc=Tc.to_3x3(); c=Tc@Vector((0,-OPT.get('gb_cy',0.36),1.215)); up=(Rc@Vector((0,0,1))).normalized(); g={}
+        Tc=tf('chest'); Rc=Tc.to_3x3(); c=Tc@Vector((0,-OPT.get('gb_cy',0.29),1.215)); up=(Rc@Vector((0,0,1))).normalized(); g={}
         fw=(Rc@Vector((0,-1,0))).normalized(); xs=(Rc@Vector((1,0,0))).normalized()
         HC=c+up*(0.07+0.04); HR=0.065; HH=0.08      # top head of the vertical dumbbell
         def dcyl(q):
@@ -611,10 +611,10 @@ def goblet_squat():
                 if OPT.get('gbdbg'): ka_,u_,w_=hand_frame(s); hb_=PB['hand'+s]; print('GB',s,'gap %.3f'%g_,'axial %.3f'%((hb_.head.lerp(hb_.tail,0.6)-HC).dot(up)),'w.up %.2f'%w_.dot(up),'u.up %.2f'%u_.dot(up))
                 if abs(g_)<0.0015: break
                 W=W+up*g_      # palm onto the bottom face (inside -> down, gap -> up)
-            cup_shape(s,dcyl,ft=OPT.get('gbft',0.012))
+            close_fingers(s,OPT.get('gbclose',0.75)); cup_shape(s,dcyl,ft=OPT.get('gbft',0.012))
             KA[s]=(PB['index0'+s].head-PB['little0'+s].head).normalized()
         return dict(c=c,up=up)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['c'],st_['up']),cam=((2.45,Y0-1.85,1.40),(0.0,Y0+0.05,0.85),40))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['c'],st_['up']),cam=((1.25,Y0-2.78,1.30),(0.0,Y0+0.0,0.84),38))      # front three-quarter: both hands under the top head are visible (from the side only one hand showed and the grip was unclear); dumbbell against the chest (0.36 left it floating ~10 cm in front; 0.26 put the lower head into the abs)
 
 @ex
 def chest_supported_row():
@@ -955,7 +955,7 @@ def good_morning():
 
 @ex
 def sumo_deadlift():
-    OPT.setdefault('pronfix',1)      # overhand: forearm near full pronation, never the supination side (twcheck)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hingemax',180)      # full hinge alignment: knees over the toes need 80-108 deg of thigh roll (a cap leaves the quads facing inward)      # overhand: forearm near full pronation, never the supination side (twcheck)
     activate(('gluteus maximus','adductor magnus','vastus','rectus femoris'),('long head of biceps femoris','semitendinosus','longissimus','iliocostalis','descending part of&trapezius','adductor longus'),through=ERECT)
     bb=barbell(0.225,1.05,1)
     def bar_y(z,y):
@@ -965,16 +965,18 @@ def sumo_deadlift():
                 if min(a_.z,t_.z)<=z<=max(a_.z,t_.z): k_=(z-a_.z)/(t_.z-a_.z+1e-9); y=min(y,a_.y+(t_.y-a_.y)*k_-r_-0.05)
         return y
     def pose(p):
-        e=smooth(p); lo=OPT.get('sumo_lo',0.52); pz=lo+(0.80-lo)*e; py=Y0+0.10*(1-e); zb=0.225*(1-e)+0.74*e; y0=(Y0-0.12)*(1-e)+(Y0-0.15)*e
+        e=smooth(p); lo=OPT.get('sumo_lo',0.52); hi=OPT.get('sumo_hi',0.775); pz=lo+(hi-lo)*e; py=Y0+0.10*(1-e); zb=0.225*(1-e)+0.74*e; y0=(Y0-0.12)*(1-e)+(Y0-0.15)*e
         def at(th):
             reset(); rot('pelvis',th,'X'); move('pelvis',(0,py,pz)); rot('neck',R(-24*(1-e)),'X')
-            for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.34,Y0-0.06,0.068),(sgn*1.0,-0.8,0.05),(sgn*0.42,-0.84,-0.36))
+            ta_=R(OPT.get('sumo_toe',35)); sw_=OPT.get('sumo_w',0.34)      # toes turned out ta_; knees track over the toes at every depth (a fixed pole pushed them past the feet at the bottom and let them cave in on the way up)
+            for sgn,s in ((1,'L'),(-1,'R')):
+                an_=(sgn*sw_,Y0-0.06,0.068); leg(s,sgn,an_,knee_over_toes(s,sgn,an_,math.degrees(ta_)),(sgn*math.sin(ta_)*0.93,-math.cos(ta_)*0.93,-0.36))
             return -(_shmid()-Vector((0,bar_y(zb,y0),zb))).length
         _bisect(at,R(0),R(75),-0.570)
         z=min(zb,_shmid().z-0.570); c=Vector((0,bar_y(z,y0),z)); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.19,0,0)),(sgn*0.4,1.0,0.0),(0,1,0),bar=(1,0,0))
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.75,Y0-1.95,1.30),(0.0,Y0+0.05,0.68),36))
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((1.50,Y0-2.83,1.25),(0.0,Y0+0.0,0.62),36))      # front three-quarter: from the old side camera the near thigh pointed at the lens and the quads read as a shapeless blob
 
 @ex
 def russian_twist():

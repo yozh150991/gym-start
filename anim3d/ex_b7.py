@@ -124,31 +124,34 @@ def calf_press_lp():
 
 @ex
 def rope_overhead_ext():
-    ty=Y0+0.95; st=Stack(ty,0.0,2.25); PP=Vector((0,ty-0.20,0.30)); pulley(tuple(PP)); beam('lowarm',(0.11,ty-0.09,0.30),(0.11,ty-0.20,0.30),0.05,STEEL)      # low pulley in front of the stack, bracket beside the pulley
+    # high-pulley version: back to the stack, staggered stance, torso leaning forward, rope behind the head; the cable runs straight
+    # from the rope knot up to the pulley above and behind. The low-pulley version needed the cable to bend in mid-air behind the
+    # neck (it would otherwise pass through the back), and the rope at the hands looked unconnected to the cable.
+    ty=Y0+0.95; H=2.25; st=Stack(ty,0.0,H); PP=Vector((0,ty-0.20,OPT.get('ro_pz',1.98))); pulley(tuple(PP)); beam('hiarm',(0,ty,PP.z+0.075),(0,ty-0.20,PP.z+0.075),0.05,STEEL)
     activate(('long head of triceps brachii','lateral head of triceps brachii','medial head of triceps brachii'),('anconeus',))
-    rp=_rope(); c1=cable((0,0,0),(0,0,1)); c2=cable((0,0,0),(0,0,1)); L0=[None]
+    rp=_rope(); c1=cable((0,0,0),(0,0,1)); L0=[None]
     def pose(p):
-        e=smooth(p); reset(); move('pelvis',(0,Y0,ZH-0.03)); spine(OPT.get('ro_lean',8)); rot('neck',R(-4),'X')
-        leg('L',1,(0.12,Y0-0.22,0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36)); leg('R',-1,(-0.12,Y0+0.20,0.068),(0,-1,0.15),(-0.06,-0.93,-0.36))
+        e=smooth(p); reset(); rot('pelvis',R(OPT.get('ro_hip',16)),'X'); move('pelvis',(0,Y0,ZH-0.07)); spine(OPT.get('ro_lean',14)); rot('neck',R(-14),'X'); rot('head',R(-6),'X')
+        leg('L',1,(0.12,Y0-0.30,0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36)); leg('R',-1,(-0.12,Y0+0.24,0.068),(0,-1,0.15),(-0.06,-0.93,-0.36))
         Tc=tf('chest').to_3x3(); up=(Tc@Vector((0,0,1))).normalized(); fw=(Tc@Vector((0,-1,0))).normalized()
-        u=(up+fw*OPT.get('ro_uf',0.12)).normalized(); bk=(up.cross(Vector((1,0,0)))).normalized()
+        u=(up+fw*OPT.get('ro_uf',0.30)).normalized(); bk=(up.cross(Vector((1,0,0)))).normalized()
         if bk.dot(fw)>0: bk=-bk      # behind the head, square to the upper arm
-        bk=(bk-bk.dot(u)*u).normalized(); th=R(OPT.get('ro_t0',138)-OPT.get('ro_rng',126)*e); g={}
+        bk=(bk-bk.dot(u)*u).normalized(); th=R(OPT.get('ro_t0',140)-OPT.get('ro_rng',128)*e); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); E_=sh+(u+Vector((-sgn*0.10,0,0))).normalized()*PB['upper'+s].bone.length      # elbows close to the head
             f=u*math.cos(th)+bk*math.sin(th); lf_=(PB['fore3'+s].bone.tail_local-PB['fore1'+s].bone.head_local).length; mid_=(sh+E_+f*lf_)/2
             g[s]=arm(s,sgn,E_+f*(lf_+0.075)+Vector((-sgn*0.025,0,0)),E_-mid_,Vector((-sgn,0,0)),sq=0.04,via=(tf('chest').to_3x3()@Vector((0,-1,0))))
-        Th=tf('head').to_3x3(); hc=PB['head'].head+(Th@Vector((0,0,1))).normalized()*0.09; hb=(Th@Vector((0,1,0))).normalized()
-        return dict(g=g,f=f,hc=hc,hb=hb)
+        Th=tf('head').to_3x3(); hc=PB['head'].head+(Th@Vector((0,0,1))).normalized()*0.09
+        return dict(g=g,f=f,hc=hc)
     def update(st_,p):
-        g=st_['g']; m=(g['L']+g['R'])/2; hc=st_['hc']; hb=st_['hb']; Q=hc+hb*OPT.get('ro_q',0.17)      # the rope drapes behind the head on its way to the low pulley
-        kn=m-st_['f']*0.09
-        if (kn-Q).dot(hb)<0: kn=kn+hb*(Q-kn).dot(hb)*0.5
+        g=st_['g']; m=(g['L']+g['R'])/2; d=(PP-m).normalized(); kn=m+d*OPT.get('ro_kn',0.16)      # rope ends hang from the knot, which points at the pulley
         for s in 'LR': setcyl(rp[s],g[s],kn)
-        setcyl(c1,kn,Q); setcyl(c2,Q,PP); L=(Q-kn).length+(PP-Q).length
+        setcyl(c1,kn,PP); L=(PP-kn).length
+        if OPT.get('rodbg'):
+            hc=st_['hc']; v=PP-kn; t_=max(0,min(1,(hc-kn).dot(v)/v.dot(v))); print('RO p %.2f cable-head %.3f knot z %.2f'%(p,(kn+v*t_-hc).length,kn.z))
         if L0[0] is None: L0[0]=L
-        st.set(max(0.0,L-L0[0]))
-    return dict(F=0.0,pose=pose,update=update,cam=((2.45,Y0-1.95,1.55),(0.0,Y0+0.20,1.15),38))
+        st.set(max(0.0,L-L0[0]))      # extending the arms pulls cable out of the pulley: the stack rises
+    return dict(F=0.0,pose=pose,update=update,cam=((2.85,Y0-1.05,1.50),(0.0,Y0+0.30,1.20),36))
 
 @ex
 def db_kickback():
@@ -169,13 +172,13 @@ def db_kickback():
 
 @ex
 def db_pullover():
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('shr',[0.06,0.13])      # narrow linear zone at the shoulder: with the default 9-20 cm blend the lat twisted into a ribbon at the armpit and 'slid' as the arm swept overhead
     BT=0.44; PZ=BT+0.122; YH=Y0; flat_bench(YH+0.30,BT)
     activate(('sternocostal head of pectoralis major','latissimus dorsi'),('long head of triceps brachii','serratus anterior','teres major'))
     db=dumbbell(0.06,0.115,0.07)
     def pose(p):
         e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); g={}
-        a=R(OPT.get('po_a0',105)-OPT.get('po_rng',100)*e); Rr=OPT.get('po_r',0.56)      # from behind the head (105) to over the chest (5)
+        a=R(OPT.get('po_a0',85)-OPT.get('po_rng',80)*e); Rr=OPT.get('po_r',0.56)      # from behind the head, arms about in line with the torso (85), to over the chest (5); 105 was ~195 deg of shoulder flexion, past the anatomical range
         sm=(PB['upperL'].head+PB['upperR'].head)/2; d=Vector((0,math.sin(a),math.cos(a))); H=sm+d*Rr
         via=tf('chest').to_3x3()@Vector((0,-1,0))
         for sgn,s in ((1,'L'),(-1,'R')):
@@ -193,9 +196,9 @@ def hack_squat():
     FY=Y0-OPT.get('hk_fy',0.50); box('platform',(0,FY-0.02,OPT.get('hk_pz',0.115)),(0.70,0.50,0.05),GREY,(R(-14),0,0)); box('pbase',(0,FY,0.05),(0.74,0.62,0.10),STEEL)
     built={}
     def pose(p):
-        e=smooth(p); reset(); P0=Vector((0,Y0+OPT.get('hk_y0',0.10),ZH-0.06)); P=P0+Dr*OPT.get('hk_dist',0.40)*e
+        e=smooth(p); reset(); P0=Vector((0,Y0+OPT.get('hk_y0',0.10),ZH-0.06)); s0=OPT.get('hk_s0',0.07); P=P0+Dr*(s0+(OPT.get('hk_dist',0.40)-s0)*e)      # start s0 down the sled: at P0 the legs were locked straight and the feet hung 4 cm above the platform
         rot('pelvis',-TH,'X'); move('pelvis',P); rot('neck',R(18),'X'); rot('head',R(6),'X')
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.18,FY,0.21),(sgn*0.45,-1,0.3),(sgn*0.25,-0.96,0.22))      # foot flat on the platform, which rises toward the toes
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.18,FY,0.21),(sgn*0.45,-1,0.3),(sgn*0.25,-0.99,-0.12))      # foot flat on the platform: the floor-flat foot (21 deg down to the ball) tilted up by the platform's 14 deg; (.., +0.22) pointed the foot UP and the toes floated 6-7 cm above the platform
         g={}; Tc=tf('chest'); R3=Tc.to_3x3()
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); gp=sh+R3@Vector((sgn*0.10,-0.16,0.04))

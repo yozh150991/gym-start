@@ -1,0 +1,5 @@
+sumo_deadlift|Станова тяга сумо
+hack_squat|Гак-присідання
+goblet_squat|Присідання з гантеллю (гоблет)
+rope_overhead_ext|Французький жим канату з-за голови
+db_pullover|Пуловер з гантеллю
