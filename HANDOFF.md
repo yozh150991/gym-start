@@ -375,6 +375,8 @@
 > `hip-thrust` не перерендерено: відхилення лише 3–7°.
 > **v56, партія 7 (anim-v7):** `seated-leg-curl`, `cable-crossover`, `split-squat-db`, `thigh-abductor`, `thigh-adductor`, `preacher-curl`,
 > `concentration-curl`, `straight-arm-pulldown`, `reverse-crunch`, `smith-squat`. Разом 71 анімація.
+> **anim-v8:** болгарські присідання (передня стопа більше не висить, задня нога не проходить крізь лавку), лава Скотта (подушка під руками),
+> присідання в Сміті (стопи на підлозі, глибина до паралелі); вісь коліна вирівняна (`leg(hinge)`) у присіданнях зі штангою, гоблет, сумо, жимі ногами, good morning.
 
 ---
 
