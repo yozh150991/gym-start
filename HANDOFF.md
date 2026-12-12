@@ -385,6 +385,8 @@
 > французький жим канату з-за голови (верхній блок, прямий трос), пуловер (діапазон до лінії тулуба, найширший м'яз не скручується).
 > **v56, партія 9 (anim-v12):** `rope-pushdown`, `rope-hammer-curl`, `low-cable-crossover`, `one-arm-pulldown`, `db-rear-lunge`, `front-squat`,
 > `kb-swing`, `tbar-row`, `farmers-walk` (цикл кроків), `box-jump` (стрибок і крок униз). Разом 91 анімація.
+> **v56, партія 10 (anim-v13):** `rope-sa-pulldown`, `cable-rear-delt-fly`, `incline-hammer-curl`, `preacher-hammer-curl`, `reverse-grip-pulldown`,
+> `alt-hammer-curl` (цикл), `barbell-lunge`, `standing-rope-crunch`, `kb-thruster` (цикл), `kb-row-2arm`. Разом 101 анімація.
 
 ---
 
