@@ -389,6 +389,7 @@
 > `alt-hammer-curl` (цикл), `barbell-lunge`, `standing-rope-crunch`, `kb-thruster` (цикл), `kb-row-2arm`. Разом 101 анімація.
 > **v56, партія 11 (anim-v14):** `db-curl`, `bodyweight-squat`, `db-bent-row`, `db-rdl`, `barbell-shrug`, `vbar-pushdown`,
 > `reverse-barbell-curl`, `bench-dips`, `pallof-press` (антиротація: вага піднята весь час), `single-leg-glute-bridge`. Разом 111 анімацій.
+> **anim-v15:** `bench-dips` v3 — висота тіла від довжини рук (кисті не висять над лавою), ноги витягнуті, упор на п'ятах.
 
 ---
 
