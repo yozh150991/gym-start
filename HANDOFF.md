@@ -390,6 +390,7 @@
 > **v56, партія 11 (anim-v14):** `db-curl`, `bodyweight-squat`, `db-bent-row`, `db-rdl`, `barbell-shrug`, `vbar-pushdown`,
 > `reverse-barbell-curl`, `bench-dips`, `pallof-press` (антиротація: вага піднята весь час), `single-leg-glute-bridge`. Разом 111 анімацій.
 > **anim-v15:** `bench-dips` v3 — висота тіла від довжини рук (кисті не висять над лавою), ноги витягнуті, упор на п'ятах.
+> **anim-v16:** `pallof-press` v3 — руки випрямляються майже повністю (лікоть ~11°), камера спереду збоку від стійки: жим іде від блока, трос тягне вбік.
 
 ---
 
