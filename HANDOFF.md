@@ -398,6 +398,9 @@
 > Перероблено після перегляду: `ez-curl` (ривок унизу), `db-step-up` (задня нога стає на платформу), `barbell-upright-row` (ривок біля верху),
 > `barbell-glute-bridge` (штанга з подушкою лежить у складці стегна й рухається з тазом). Разом 131 анімація.
 > **anim-v19:** `reverse-bent-row` v2 — нахил майже паралельно підлозі (за описом), штанга йде від гомілок до низу живота, руки внизу не замкнені.
+> **v56, партія 14 (anim-v20):** `decline-push-up`, `db-neutral-bench`, `db-incline-neutral`, `close-ez-curl`, `db-incline-row`, `leg-pull-in`,
+> `box-squat`, `rack-pull` (диски стартують з підставок), `smith-bench`, `db-one-arm-press`. Аліаси: `Decline_Push-Up`, `Incline_Dumbbell_Bench_With_Palms_Facing_In`,
+> `Front_Two-Dumbbell_Raise` (наявне `front-raise`). Разом 141 анімація.
 
 ---
 
