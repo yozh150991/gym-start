@@ -393,6 +393,10 @@
 > **anim-v16:** `pallof-press` v3 — руки випрямляються майже повністю (лікоть ~11°), камера спереду збоку від стійки: жим іде від блока, трос тягне вбік.
 > **v56, партія 12 (anim-v17):** `standing-db-tri-ext`, `ez-curl`, `incline-push-up`, `air-bike` (цикл), `db-step-up`, `barbell-upright-row`,
 > `barbell-glute-bridge`, `ab-roller`, `kb-sl-deadlift`, `db-side-bend` (цикл). `Seated_Dumbbell_Press` тепер показує наявне `db-shoulder-press`. Разом 121 анімація.
+> **v56, партія 13 (anim-v18):** `db-squat`, `sit-up`, `push-up-wide`, `push-up-close`, `db-floor-press`, `seated-db-curl`,
+> `seated-lateral-raise`, `alt-db-curl` (цикл), `reverse-pushdown`, `reverse-bent-row`. `Incline_Push-Up_Medium` показує `incline-push-up`.
+> Перероблено після перегляду: `ez-curl` (ривок унизу), `db-step-up` (задня нога стає на платформу), `barbell-upright-row` (ривок біля верху),
+> `barbell-glute-bridge` (штанга з подушкою лежить у складці стегна й рухається з тазом). Разом 131 анімація.
 
 ---
 
