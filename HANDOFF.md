@@ -391,6 +391,8 @@
 > `reverse-barbell-curl`, `bench-dips`, `pallof-press` (антиротація: вага піднята весь час), `single-leg-glute-bridge`. Разом 111 анімацій.
 > **anim-v15:** `bench-dips` v3 — висота тіла від довжини рук (кисті не висять над лавою), ноги витягнуті, упор на п'ятах.
 > **anim-v16:** `pallof-press` v3 — руки випрямляються майже повністю (лікоть ~11°), камера спереду збоку від стійки: жим іде від блока, трос тягне вбік.
+> **v56, партія 12 (anim-v17):** `standing-db-tri-ext`, `ez-curl`, `incline-push-up`, `air-bike` (цикл), `db-step-up`, `barbell-upright-row`,
+> `barbell-glute-bridge`, `ab-roller`, `kb-sl-deadlift`, `db-side-bend` (цикл). `Seated_Dumbbell_Press` тепер показує наявне `db-shoulder-press`. Разом 121 анімація.
 
 ---
 
