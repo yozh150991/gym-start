@@ -397,6 +397,7 @@
 > `seated-lateral-raise`, `alt-db-curl` (цикл), `reverse-pushdown`, `reverse-bent-row`. `Incline_Push-Up_Medium` показує `incline-push-up`.
 > Перероблено після перегляду: `ez-curl` (ривок унизу), `db-step-up` (задня нога стає на платформу), `barbell-upright-row` (ривок біля верху),
 > `barbell-glute-bridge` (штанга з подушкою лежить у складці стегна й рухається з тазом). Разом 131 анімація.
+> **anim-v19:** `reverse-bent-row` v2 — нахил майже паралельно підлозі (за описом), штанга йде від гомілок до низу живота, руки внизу не замкнені.
 
 ---
 
