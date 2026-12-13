@@ -387,6 +387,8 @@
 > `kb-swing`, `tbar-row`, `farmers-walk` (цикл кроків), `box-jump` (стрибок і крок униз). Разом 91 анімація.
 > **v56, партія 10 (anim-v13):** `rope-sa-pulldown`, `cable-rear-delt-fly`, `incline-hammer-curl`, `preacher-hammer-curl`, `reverse-grip-pulldown`,
 > `alt-hammer-curl` (цикл), `barbell-lunge`, `standing-rope-crunch`, `kb-thruster` (цикл), `kb-row-2arm`. Разом 101 анімація.
+> **v56, партія 11 (anim-v14):** `db-curl`, `bodyweight-squat`, `db-bent-row`, `db-rdl`, `barbell-shrug`, `vbar-pushdown`,
+> `reverse-barbell-curl`, `bench-dips`, `pallof-press` (антиротація: вага піднята весь час), `single-leg-glute-bridge`. Разом 111 анімацій.
 
 ---
 
