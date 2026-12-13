@@ -178,15 +178,15 @@ def reverse_bent_row():
     # Reverse_Grip_Bent-Over_Rows: hinged near parallel with soft knees, underhand grip shoulder width; row the bar to the lower
     # stomach with the elbows close to the body
     OPT.setdefault('pronfix',1)
-    YH=Y0+0.12; PZ=0.77
+    YH=Y0+OPT.get('rb_yh',0.17); PZ=OPT.get('rb_pz',0.76)      # hips back over the heels for the deeper hinge
     activate(('latissimus dorsi','teres major','rhomboid','transverse part of&trapezius'),('biceps brachii','brachialis','scapular spinal part of deltoid','longissimus','iliocostalis'))
     bb=barbell()
     def pose(p):
-        e=smooth(p); reset(); rot('pelvis',R(OPT.get('rb_hip',50)),'X'); move('pelvis',(0,YH,PZ)); rot('spine3',R(-4),'X'); rot('neck',R(-24),'X')
+        e=smooth(p); reset(); rot('pelvis',R(OPT.get('rb_hip',68)),'X'); move('pelvis',(0,YH,PZ)); rot('spine3',R(-4),'X'); rot('neck',R(-30),'X')      # torso near parallel to the floor, head up (library text); at 50 deg the bar rode up the thighs into the hips
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.15,-1,0.1),(sgn*0.12,-0.93,-0.36))
         T2=tf('spine2'); belly=T2@Vector((0,-0.245,OPT.get('rb_bz',1.02))); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.21,sh.y-0.02,sh.z-0.60)); high=Vector((sgn*0.21,belly.y,belly.z))
+            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.21,sh.y-0.02,sh.z-OPT.get('rb_low',0.583))); high=Vector((sgn*0.21,belly.y,belly.z))      # arms hang under the shoulders with a soft elbow (0.60 locked them straight and the bar slipped 9 mm out of the hands)
             g[s]=arm(s,sgn,low.lerp(high,e),(sgn*0.20,1.0,0.3),(0,-1,0),sq=0.05,bar=(1,0,0))      # palms forward (underhand), elbows tucked
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.35,Y0-1.75,1.45),(0.0,Y0+0.05,0.72),40))
