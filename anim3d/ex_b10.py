@@ -125,28 +125,48 @@ def bench_dips():
     BT=0.45; BE=Y0+0.12      # bench top height, front edge y
     activate(('triceps brachii',),('clavicular part of&deltoid','sternocostal head of pectoralis major','anconeus'))
     box('bench',(0,BE+0.20,BT-0.04),(1.10,0.40,0.08),PAD); [box('bleg',(sx*0.45,BE+0.20,(BT-0.08)/2),(0.06,0.30,BT-0.08),STEEL) for sx in (1,-1)]
+    C_={}
     def pose(p):
         e=smooth(p); g={}
-        def at(pz):
-            reset(); rot('pelvis',R(-8),'X'); move('pelvis',(0,BE-OPT.get('bd_py',0.25),pz))      # hips in front of the bench edge (0.13 sat the lifter on the bench); rot('neck',R(-6),'X')
-            for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.10,Y0-OPT.get('bd_heel',0.62),0.075),(sgn*0.1,-0.3,1.0),(sgn*0.08,-0.72,0.69))      # heels on the floor (0.78 was out of reach)
-            return _shmid().z
-        tz=BT+OPT.get('bd_top',0.56)-OPT.get('bd_drop',0.27)*e; _bisect(at,0.05,1.2,tz)
-        pn=Vector((0,0,-1)); dtop=lambda q: q.z-BT
-        for sgn,s in ((1,'L'),(-1,'R')):      # palm flat on the bench top, knuckles at the front edge, fingers curled down over it
-            # (v1 set only the wrist point and a fixed hand angle: the palm floated above the pad at the top and dug into it at the bottom)
-            W=Vector((sgn*0.21,BE+OPT.get('bd_wy',0.095),BT+0.03)); hd=Vector((sgn*0.06,-1,0)).normalized()
-            for _ in range(6):
-                arm(s,sgn,W,(sgn*0.25,1.0,0.0),(0,1,0),curl=FLAT,grab=False)      # palm faces back before the wrist bends: (0,0,-1) was parallel to the forearm and the twist flipped
-                aim('hand'+s,hd); upd()
-                ka_,u_,w_=hand_frame(s); bd=(PB['hand'+s].tail-PB['hand'+s].head).normalized()
-                w2=(w_-w_.dot(bd)*bd).normalized(); wp=(pn-pn.dot(bd)*bd).normalized(); rot('hand'+s,math.atan2(bd.dot(w2.cross(wp)),w2.dot(wp)),bd); upd()
-                g_=palm_dist(s,dtop)
-                if abs(g_)<0.0015: break
-                W=W+pn*g_
-            kx=(PB['index0'+s].head-PB['little0'+s].head).normalized()
-            for f_ in FING:
-                for k_,a_ in ((1,0.75),(2,0.45)): rot('%s%d%s'%(f_,k_,s),-sgn*a_,kx)
+        lu=PB['upperL'].bone.length; lf=(PB['fore3L'].bone.tail_local-PB['fore1L'].bone.head_local).length
+        W0=Vector((0.21,BE+OPT.get('bd_wy',0.095),C_.get('wz',BT+0.03)))      # wrist height above the pad: measured once from the flat-palm solve below
+        def chord(e_):      # shoulder-to-wrist distance for the elbow flexion at this point of the rep
+            th=R(OPT.get('bd_f0',8)+(OPT.get('bd_f1',95)-OPT.get('bd_f0',8))*e_); return math.sqrt(lu*lu+lf*lf+2*lu*lf*math.cos(th))
+        def at(pz,ank_y=None,e_=None):
+            e_=e if e_ is None else e_
+            reset(); rot('pelvis',R(-8),'X'); move('pelvis',(0,BE-OPT.get('bd_py',0.17)-OPT.get('bd_pf',-0.045)*e_,pz))      # hips drift a little back under the pad edge on the way down, so the planted heels need only a slight knee bend (forward drift doubled it)      # hips just in front of the bench edge (0.13 sat the lifter on the bench)
+            if ank_y is not None:      # legs straight forward on the heels (app text: legs extended, body bent ~90 deg at the hips); foot ~110 deg to the shin, toes up-forward
+                upd()
+                for sgn,s in ((1,'L'),(-1,'R')):
+                    A=Vector((sgn*0.11,ank_y,0.075)); sd=(A-PB['thigh'+s].head).normalized()
+                    leg(s,sgn,A,(sgn*0.1,-0.3,1.0),(Vector((sgn*0.05,0,0))+Vector((0,sd.z,-sd.y))+0.35*sd).normalized())
+            upd(); return (PB['upperL'].head-W0).length
+        # the shoulder height is solved from the arm length (v2 used a fixed height: at the top the arms could not reach the bench and the hands hung above it)
+        def hands():
+            pn=Vector((0,0,-1)); dtop=lambda q: q.z-BT; W=None
+            for sgn,s in ((1,'L'),(-1,'R')):      # palm flat on the bench top, knuckles at the front edge, fingers curled down over it
+                # (v1 set only the wrist point and a fixed hand angle: the palm floated above the pad at the top and dug into it at the bottom)
+                W=Vector((sgn*0.21,BE+OPT.get('bd_wy',0.095),BT+0.03)); hd=Vector((sgn*0.06,-1,0)).normalized()
+                for _ in range(6):
+                    arm(s,sgn,W,(sgn*0.25,1.0,0.0),(0,1,0),curl=FLAT,grab=False)      # palm faces back before the wrist bends: (0,0,-1) was parallel to the forearm and the twist flipped
+                    aim('hand'+s,hd); upd()
+                    ka_,u_,w_=hand_frame(s); bd=(PB['hand'+s].tail-PB['hand'+s].head).normalized()
+                    w2=(w_-w_.dot(bd)*bd).normalized(); wp=(pn-pn.dot(bd)*bd).normalized(); rot('hand'+s,math.atan2(bd.dot(w2.cross(wp)),w2.dot(wp)),bd); upd()
+                    g_=palm_dist(s,dtop)
+                    if abs(g_)<0.0015: break
+                    W=W+pn*g_
+                kx=(PB['index0'+s].head-PB['little0'+s].head).normalized()
+                for f_ in FING:
+                    for k_,a_ in ((1,0.75),(2,0.45)): rot('%s%d%s'%(f_,k_,s),-sgn*a_,kx)
+            return [W.z]
+        if 'wz' not in C_:
+            _bisect(lambda z: at(z,None,0.5),0.15,1.2,chord(0.5)); C_['wz']=hands()[0]; W0.z=C_['wz']      # measured with bent elbows: at full reach the wrist cannot follow the palm search and the loop drifts
+        if 'ank' not in C_:
+            _bisect(lambda z: at(z,None,0.0),0.15,1.2,chord(0.0)); hp=PB['thighL'].head; L=(PB['thighL'].bone.length+PB['shinL'].bone.length)*OPT.get('bd_lk',0.995)
+            C_['ank']=hp.y-math.sqrt(max(0.0,L*L-(hp.z-0.075)**2))      # heel placed so the knees are almost straight at the top
+        _bisect(lambda z: at(z,C_['ank']),0.15,1.2,chord(e))
+        hands()
+        if OPT.get('bddbg'): print('BD p=%.2f C=%s W0=%s chord=%.3f dist=%.3f wrist=%s'%(p,{k:round(v,3) for k,v in C_.items()},tuple(round(x,3) for x in W0),chord(e),(PB['upperL'].head-W0).length,tuple(round(x,3) for x in PB['handL'].head)))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.70,Y0-1.30,1.15),(0.0,Y0-0.20,0.55),38))
 
