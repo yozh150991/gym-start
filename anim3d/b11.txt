@@ -1,0 +1,10 @@
+standing_db_tri_ext|Розгинання гантелі з-за голови стоячи|ps41.txt|pull
+ez_curl|Згинання рук зі штангою EZ|ps41.txt|pull
+incline_push_up|Віджимання від підвищення|ps41.txt|pull
+air_bike|Велосипед у повітрі|ps64c.txt|cycle2
+db_step_up|Зашагування на платформу з гантелями|ps41.txt|pull
+barbell_upright_row|Тяга штанги до підборіддя|ps41.txt|pull
+barbell_glute_bridge|Сідничний місток зі штангою|ps41.txt|pull
+ab_roller|Ролик для преса|ps41.txt|pull
+kb_sl_deadlift|Станова тяга на одній нозі з гирею|ps41.txt|pull
+db_side_bend|Нахили вбік з гантеллю|ps64c.txt|cycle2
