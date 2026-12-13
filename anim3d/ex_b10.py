@@ -179,7 +179,7 @@ def pallof_press():
     def pose(p):
         e=smooth(p); reset(); move('pelvis',(0,Y0,ZH-0.07)); spine(2)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.16,Y0-0.03,0.068),(sgn*0.25,-1,0.2),(sgn*0.10,-0.93,-0.36))
-        Tc=tf('chest'); m=Tc@Vector((0,-OPT.get('pp_f',0.28),1.24)); m=m+Vector((0,-OPT.get('pp_reach',0.29)*e,0)); g={}      # handle a hand's width in front of the sternum (0.20 put the fists in the chest)
+        Tc=tf('chest'); m=Tc@Vector((0,-OPT.get('pp_f',0.28),1.24)); m=m+Vector((0,-OPT.get('pp_reach',0.34)*e,0)); g={}      # press out to nearly straight elbows (0.29 stopped at ~50 deg elbow flex); handle a hand's width in front of the sternum (0.20 put the fists in the chest)
         for sgn,s in ((1,'L'),(-1,'R')):
             g[s]=arm(s,sgn,m+Vector((sgn*0.042,0,0)),(sgn*0.6,0.3,-1.0),Vector((-sgn,0,0)),sq=0.05,bar=(0,0.25,1))      # palms in, thumbs up
         return dict(g=g)
@@ -189,7 +189,7 @@ def pallof_press():
         setcyl(xb,g['L']-ax*0.06,g['R']-ax*0.06); a=(g['L']+g['R'])/2-ax*0.06; setcyl(c1,a,PP); L=(PP-a).length
         if L0[0] is None: L0[0]=L
         st.set(OPT.get('pp_pre',0.12)+max(0.0,L-L0[0]))      # the weight hangs in tension the whole time (lifter stepped away from the tower); pressing out barely changes the cable length
-    return dict(F=0.0,pose=pose,update=update,cam=((1.65,Y0-2.85,1.45),(-0.25,Y0-0.05,1.00),34))
+    return dict(F=0.0,pose=pose,update=update,cam=((-1.9,Y0-2.86,1.55),(-0.35,Y0-0.16,1.0),30))      # front three-quarter from the tower side: the press goes away from the pulley and the cable reads as a straight sideways pull (the old view pressed toward the camera)
 
 @ex
 def single_leg_glute_bridge():

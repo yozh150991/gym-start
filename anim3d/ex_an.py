@@ -626,6 +626,7 @@ if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)
     _h=np.array([any(k in n for k in OPT['hide']) for n in meta['parts']]); _cf[_h[_p]]=1.0; body.data.attributes['cuff'].data.foreach_set('value',_cf)
 if _d: E['cam']=(E['cam'][0],tuple(Vector(E['cam'][1])+Vector(_d[0])),E['cam'][2]*_d[1])
+print('Y0=%.4f ZH=%.4f'%(Y0,ZH)) if OPT.get('y0dbg') else None
 stage(E['F'],*((tuple(_c[0]),tuple(_c[1]),_c[2]) if _c else E['cam']))
 glow=body.data.materials[0].node_tree.nodes['glow']
 E['update'](E['pose'](E.get('p0',0.0)),E.get('p0',0.0))
