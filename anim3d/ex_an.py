@@ -620,7 +620,7 @@ def shoulder_lbs(r0=0.09,r1=0.20):
     m2.show_viewport=bool(OPT.get('check') or OPT.get('bulge') or OPT.get('save') or OPT.get('thick')); m2.show_render=True      # posing only needs bones: the second deform pass runs at render time only
     i1=list(body.modifiers).index(m1)
     while list(body.modifiers).index(m2)>i1+1: bpy.ops.object.modifier_move_up({'object':body},modifier='armDQS') if False else body.modifiers.move(list(body.modifiers).index(m2),list(body.modifiers).index(m2)-1)
-if OPT.get('hb',1) and not (OPT.get('check') or OPT.get('bulge') or OPT.get('save') or OPT.get('thick')): body.hide_viewport=True      # posing reads bones only: skip evaluating the 1.1M-vertex mesh on every update (final render ignores hide_viewport)
+if OPT.get('hb',1) and not (OPT.get('bulge') or OPT.get('save') or OPT.get('thick')): body.hide_viewport=True      # posing reads bones only: skip evaluating the 1.1M-vertex mesh on every update (final render ignores hide_viewport)
 if OPT.get('shlbs',1): shoulder_lbs()      # default: linear skinning around the shoulders (no dual-quaternion bulge with the arm overhead)
 if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)
@@ -656,7 +656,7 @@ for i,p in enumerate(PS):
     if OPT.get('hdbg'): print('HINGE %.2f '%p+' '.join('%s need %.0f applied %.0f'%(k,v[0],v[1]) for k,v in sorted(HG.items())))
     if OPT.get('dry'): continue      # pose only (twist / grip diagnostics), no render, no collision pass
     if OPT.get('check'):
-        upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); continue
+        hb_=body.hide_viewport; body.hide_viewport=False; upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); body.hide_viewport=hb_; continue      # check mode also poses with the body hidden (push-up palm solvers re-evaluate the mesh on every step) and shows it only for the collision pass
     if OPT.get('camhand'):
         RING['on']=True; g__=grip(OPT.get('hand','L')); S.camera.data.lens=OPT.get('hlens',70); look(S.camera,g__+Vector(OPT['camhand']),g__)
     if OPT.get('bulge'):     # how far dual-quaternion skinning pushes the shoulder skin away from linear skinning
