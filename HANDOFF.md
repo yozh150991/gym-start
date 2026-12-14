@@ -419,6 +419,8 @@
 > **v56, виправлення після перегляду (anim-v30):** `oblique-floor-crunch` — нижня рука витягнута вперед по підлозі й нерухома (раніше проходила крізь груди й килимок), грудна клітка спирається на нижнє плече вище за таз, підсвічено лише робочий (верхній) бік.
 > **v56, партія 21 (anim-v31):** `zottman-curl` (цикл), `standing-db-reverse-curl`, `drag-curl`, `upright-cable-row`, `lying-db-tri-ext`, `one-arm-db-upright`, `single-db-front-raise`,
 > `one-arm-db-preacher`, `lying-rear-lateral`. Аліаси: `Barbell_Full_Squat` → `back-squat`, `Wide-Grip_Barbell_Bench_Press` → `bench-press`, `Wide-Grip_Decline_Barbell_Bench_Press` → `decline-bb-press`, `Stiff-Legged_Barbell_Deadlift` → `romanian-deadlift`, `Narrow_Stance_Leg_Press` → `leg-press`, `Narrow_Stance_Hack_Squats` → `hack-squat`, `Dumbbell_One-Arm_Triceps_Extension` → `one-arm-db-tri-ext`, `Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension` → `db-kickback`, `Standing_Dumbbell_Calf_Raise` → `calf-raise`, `Elevated_Cable_Rows` → `seated-row`. Разом 209 анімацій.
+> **v56, партія 22 (anim-v32):** `prone-incline-curl`, `middle-back-shrug`, `lying-supine-db-curl`, `incline-inner-curl`, `front-incline-db-raise`, `db-incline-shoulder-raise`,
+> `side-lat-front-raise` (цикл), `standing-one-arm-cable-curl`, `front-cable-raise`, `low-pulley-delt-raise`. Аліаси: `Alternate_Incline_Dumbbell_Curl` → `incline-db-curl`, `Front_Barbell_Squat` → `front-squat`, `Barbell_Squat_To_A_Bench` → `box-squat`, `Straight-Arm_Dumbbell_Pullover` → `db-pullover`. Разом 219 анімацій.
 
 ---
 
