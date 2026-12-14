@@ -416,6 +416,7 @@
 > **v56, виправлення після перегляду (anim-v28):** `decline-db-tri-ext` — без ривка біля повного розгинання (старт із м'яким ліктем 12°, стабільний полюс ліктя), гантелі проходять обабіч голови; `hands-overhead-crunch` — плечова кістка повернута як у природному положенні над головою (було на 180° інакше: зім'яті плечі й пахви), руки трохи над підлогою в лінію з тулубом.
 > **v56, партія 20 (anim-v29):** `reverse-cable-curl`, `cable-preacher-curl`, `cable-shrugs`, `standing-cable-chest-press`, `decline-ez-tri-ext`, `flutter-kicks` (цикл), `oblique-floor-crunch`,
 > `db-one-leg-calf`, `seated-inner-curl`; перероблено `standing-conc-curl` (рука більше не «замикається» внизу). Аліаси `Triceps_Overhead_Extension_with_Rope` → `rope-overhead-ext`, `Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension` → `db-kickback`. Разом 200 анімацій.
+> **v56, виправлення після перегляду (anim-v30):** `oblique-floor-crunch` — нижня рука витягнута вперед по підлозі й нерухома (раніше проходила крізь груди й килимок), грудна клітка спирається на нижнє плече вище за таз, підсвічено лише робочий (верхній) бік.
 
 ---
 
