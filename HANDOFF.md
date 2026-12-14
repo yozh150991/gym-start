@@ -401,6 +401,8 @@
 > **v56, партія 14 (anim-v20):** `decline-push-up`, `db-neutral-bench`, `db-incline-neutral`, `close-ez-curl`, `db-incline-row`, `leg-pull-in`,
 > `box-squat`, `rack-pull` (диски стартують з підставок), `smith-bench`, `db-one-arm-press`. Аліаси: `Decline_Push-Up`, `Incline_Dumbbell_Bench_With_Palms_Facing_In`,
 > `Front_Two-Dumbbell_Raise` (наявне `front-raise`). Разом 141 анімація.
+> **v56, партія 15 (anim-v21):** `smith-close-bench`, `smith-calf-raise`, `close-bb-curl`, `kb-sumo-high-pull`, `alt-kb-press` (цикл), `kb-row-1arm`,
+> `rear-delt-bb-row`, `kb-front-squat`, `bb-shrug-behind`, `jump-squat` (цикл зі стрибком). Аліас `Rope_Crunch` → `cable-crunch`. Разом 151 анімація.
 
 ---
 
