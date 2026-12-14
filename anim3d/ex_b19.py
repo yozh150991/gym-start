@@ -4,9 +4,11 @@
 def _pin_arm(s,sgn,E_,f,lf,pdir,sq=0.04,bar=None,curl=None,its=4,bend=None,tw=None):
     """upper arm still: the fist target is corrected until the WRIST sits at E_+f*lf (pole at E_, biased away from the bend side so a
     near-straight arm keeps its elbow side)"""
-    sh=PB['upper'+s].head.copy(); W=E_+f*lf; gp=W+f*0.062; g=None; bias=(Vector(bend).normalized()*0.03) if bend is not None else Vector((0,0,0))
+    sh=PB['upper'+s].head.copy(); E_=sh+(Vector(E_)-sh).normalized()*PB['upper'+s].bone.length      # elbow exactly one upper-arm length out: a few mm too far straightened a 24 deg elbow
+    W=E_+f*lf; gp=W+f*0.062; g=None; bias=(Vector(bend).normalized()*0.03) if bend is not None else Vector((0,0,0))
     for _ in range(its):
         g=arm(s,sgn,gp,E_-(sh+W)/2-bias,pdir,sq=sq,bar=bar,curl=curl,tw=tw); gp=gp+(W-PB['hand'+s].head)
+    if OPT.get('pindbg'): print('PIN',s,'miss %.4f'%(W-PB['hand'+s].head).length,'reach %.3f'%(W-sh).length,'elbow-off %.4f'%(PB['fore1'+s].head-E_).length)
     return g
 
 def _low_stack(ty,toward,x0=0.0,F=-0.005):
@@ -151,20 +153,26 @@ def flutter_kicks():
 
 @ex
 def oblique_floor_crunch():
-    # Oblique_Crunches_-_On_The_Floor: lying on the right side, legs stacked with the knees a little bent, left hand behind the head;
-    # lift the upper body sideways (left elbow toward the ceiling), hold, lower back down
+    # Oblique_Crunches_-_On_The_Floor: lying on the right side, legs stacked with the knees a little bent, left hand behind the head, the
+    # bottom arm stretched forward along the floor; lift the upper body sideways (left elbow toward the ceiling), hold, lower back down
     YH=Y0; floor_mat(YH+0.20)
-    activate(('external oblique','internal oblique'),('quadratus lumborum','rectus abdominis'))
-    def pose(p):
-        e=smooth(p); reset(); rot('pelvis',R(-90),'X'); rot('pelvis',R(-90),'Y'); move('pelvis',(0,YH,OPT.get('of_pz',0.20)))
-        sb=R(OPT.get('of_a',26))*e      # side bend lifting the left shoulder (rotation about the front axis, world X here)
-        for b,k in (('spine2',0.30),('spine3',0.35),('chest',0.35)): rot(b,-sb*k*OPT.get('of_sg',-1),'X')
-        rot('neck',-sb*0.3*OPT.get('of_sg',-1)+R(OPT.get('of_nk',14))*(1-e),'X')      # head tilted down toward the floor at rest, in line with the spine at the top
+    activate(('external oblique&left','internal oblique&left'),('quadratus lumborum&left','rectus abdominis&left'))      # only the top (left) side works
+    st0={}
+    def body(e):
+        reset(); rot('pelvis',R(-90),'X'); rot('pelvis',R(-90),'Y'); move('pelvis',(0,YH,OPT.get('of_pz',0.195)))
+        sb=R(OPT.get('of_b0',10)+OPT.get('of_a',24)*e)      # the chest rests a little higher than the hips on the bottom shoulder, then lifts sideways
+        for b,k in (('spine2',0.30),('spine3',0.35),('chest',0.35)): rot(b,sb*k,'X')
+        rot('neck',sb*0.3+R(OPT.get('of_nk',14))*(1-e),'X')
         for sgn,s,dz in ((1,'L',0.11),(-1,'R',0.0)):
-            hip=PB['thigh'+s].head.copy(); leg(s,sgn,(hip.x-0.10,hip.y-0.72,0.065+dz),(-1,0,0.1),(-0.35,-0.85,0.0))
-        Th=tf('head')
+            hip=PB['thigh'+s].head.copy(); leg(s,sgn,(hip.x-0.10,hip.y-0.72,OPT.get('of_az',0.08)+dz),(-1,0,0.1),(-0.35,-0.85,0.0))
+    def pose(p):
+        e=smooth(p)
+        if 'w' not in st0:
+            body(0.0); sR=PB['upperR'].head.copy(); st0['w']=Vector((sR.x-OPT.get('of_rx',0.50),sR.y+OPT.get('of_ry',0.04),OPT.get('of_rz',0.045)))      # bottom hand flat on the floor in front of the chest, fixed
+        body(e); Th=tf('head')
         w=Th@Vector((0.055,0.085,1.55)); arm('L',1,w,(Th.to_3x3()@Vector((1.0,-0.35,0.1))),Th.to_3x3()@Vector((-0.3,-1.0,0.0)),grab=False)
-        sR=PB['upperR'].head.copy(); arm('R',-1,Vector((sR.x-0.30,sR.y-0.10,0.035)),(-0.3,0.3,1.0),(0,0,-1),grab=False,curl=FLAT)      # lower arm rests on the floor in front of the chest
+        for b_ in ('upper','fore1','fore2','fore3','hand'): PB[b_+'R'].matrix_basis=Matrix.Identity(4)
+        upd(); arm('R',-1,st0['w'],(0.0,0.3,1.0),(0,0,-1),grab=False,curl=FLAT); flat_hand('R',(-1,0.05,-0.02))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((-2.45,Y0-1.35,1.15),(0.0,Y0+0.15,0.30),40))
 
