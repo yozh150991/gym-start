@@ -403,6 +403,8 @@
 > `Front_Two-Dumbbell_Raise` (наявне `front-raise`). Разом 141 анімація.
 > **v56, партія 15 (anim-v21):** `smith-close-bench`, `smith-calf-raise`, `close-bb-curl`, `kb-sumo-high-pull`, `alt-kb-press` (цикл), `kb-row-1arm`,
 > `rear-delt-bb-row`, `kb-front-squat`, `bb-shrug-behind`, `jump-squat` (цикл зі стрибком). Аліас `Rope_Crunch` → `cable-crunch`. Разом 151 анімація.
+> **v56, партія 16 (anim-v22):** `smith-bent-row`, `db-squat-bench`, `seated-rear-delt-raise`, `one-arm-lateral` (вільна рука тримає круглу ручку на стійці), `incline-pushup-close`,
+> `incline-pushup-wide`, `narrow-squat`, `single-leg-ext`, `seated-leg-tuck`, `db-bent-row-neutral`. Аліаси `Seated_Flat_Bench_Leg_Pull-In` → `seated-leg-tuck`, `Flat_Bench_Leg_Pull-In` → `leg-pull-in`, `Barbell_Walking_Lunge` → `barbell-lunge`, `Calf_Press` → `calf-press-lp`. Разом 161 анімація.
 
 ---
 
