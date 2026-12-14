@@ -417,6 +417,8 @@
 > **v56, партія 20 (anim-v29):** `reverse-cable-curl`, `cable-preacher-curl`, `cable-shrugs`, `standing-cable-chest-press`, `decline-ez-tri-ext`, `flutter-kicks` (цикл), `oblique-floor-crunch`,
 > `db-one-leg-calf`, `seated-inner-curl`; перероблено `standing-conc-curl` (рука більше не «замикається» внизу). Аліаси `Triceps_Overhead_Extension_with_Rope` → `rope-overhead-ext`, `Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension` → `db-kickback`. Разом 200 анімацій.
 > **v56, виправлення після перегляду (anim-v30):** `oblique-floor-crunch` — нижня рука витягнута вперед по підлозі й нерухома (раніше проходила крізь груди й килимок), грудна клітка спирається на нижнє плече вище за таз, підсвічено лише робочий (верхній) бік.
+> **v56, партія 21 (anim-v31):** `zottman-curl` (цикл), `standing-db-reverse-curl`, `drag-curl`, `upright-cable-row`, `lying-db-tri-ext`, `one-arm-db-upright`, `single-db-front-raise`,
+> `one-arm-db-preacher`, `lying-rear-lateral`. Аліаси: `Barbell_Full_Squat` → `back-squat`, `Wide-Grip_Barbell_Bench_Press` → `bench-press`, `Wide-Grip_Decline_Barbell_Bench_Press` → `decline-bb-press`, `Stiff-Legged_Barbell_Deadlift` → `romanian-deadlift`, `Narrow_Stance_Leg_Press` → `leg-press`, `Narrow_Stance_Hack_Squats` → `hack-squat`, `Dumbbell_One-Arm_Triceps_Extension` → `one-arm-db-tri-ext`, `Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension` → `db-kickback`, `Standing_Dumbbell_Calf_Raise` → `calf-raise`, `Elevated_Cable_Rows` → `seated-row`. Разом 209 анімацій.
 
 ---
 
