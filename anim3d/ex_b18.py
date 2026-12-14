@@ -67,11 +67,11 @@ def decline_db_tri_ext():
     def pose(p):
         e=smooth(p); kc,ac=body(); g={}; lu,lf=_arm_len()
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); u=Vector((-sgn*0.04,OPT.get('dt_uy',0.12),1)).normalized(); E_=sh+u*lu
-            ph=math.atan2(u.y,u.z)+R(OPT.get('dt_t0',6)+OPT.get('dt_rng',134)*e)      # start in line with the upper arm: a smaller angle asked for hyperextension and the elbow bent the wrong way
+            sh=PB['upper'+s].head.copy(); u=Vector((-sgn*OPT.get('dt_in',0.0),OPT.get('dt_uy',0.12),1)).normalized(); E_=sh+u*lu
+            ph=math.atan2(u.y,u.z)+R(OPT.get('dt_t0',12)+OPT.get('dt_rng',134)*e)      # start in line with the upper arm: a smaller angle asked for hyperextension and the elbow bent the wrong way
             f=Vector((0,math.sin(ph),math.cos(ph))); mid_=(sh+E_+f*lf)/2; W=E_+f*lf; gp=W+f*0.062
             for _ in range(4):      # fist target so the WRIST lands at E_+f*lf: the elbow then stays at E_ (upper arm still)
-                g[s]=arm(s,sgn,gp,E_-mid_,Vector((-sgn,0,0)),sq=0.04); gp=gp+(W-PB['hand'+s].head)
+                g[s]=arm(s,sgn,gp,E_-(sh+W)/2+Vector((0,-0.03,0)),Vector((-sgn,0,0)),sq=0.04); gp=gp+(W-PB['hand'+s].head)      # pole biased to the feet side: with a near-straight arm E_-mid vanishes and the elbow side flipped
             if OPT.get('dtdbg'): print('DT',s,'p=%.2f'%p,'sh',tuple(round(c,3) for c in sh),'E',tuple(round(c,3) for c in PB['fore1'+s].head),'E_',tuple(round(c,3) for c in E_),'W',tuple(round(c,3) for c in PB['hand'+s].head),'grip',tuple(round(c,3) for c in g[s]))
         return dict(g=g,kc=kc,ac=ac)
     def update(st_,p):
@@ -174,8 +174,8 @@ def hands_overhead_crunch():
             hip=PB['thigh'+s].head.copy(); leg(s,sgn,(sgn*0.14,hip.y-0.42,0.07),(sgn*0.2,-0.4,1.0),(sgn*0.05,-0.93,-0.36))
         Tc=tf('chest'); Rc=Tc.to_3x3()
         for sgn,s,dy in ((1,'L',-OPT.get('ho_dy',0.035)),(-1,'R',0.0)):      # left hand on top of the right one
-            w=Tc@Vector((sgn*0.03,OPT.get('ho_y',-0.03)+dy,OPT.get('ho_z',1.98)))
-            arm(s,sgn,w,Rc@Vector((sgn*1.0,0.2,0.0)),Rc@Vector((0,-1,0)),grab=False,curl=FLAT,via=Rc@Vector((0,-1,0)))
+            w=Tc@Vector((sgn*OPT.get('ho_x',0.06),OPT.get('ho_y',-0.16)+dy,OPT.get('ho_z',1.95)))
+            arm(s,sgn,w,Rc@Vector((sgn*1.0,0.2,0.0)),Rc@Vector((0,-1,0)),grab=False,curl=FLAT,via=Rc@Vector((0,-1,0)),roll=OPT.get('ho_roll',180))      # raising the arm through the front left the humerus turned 180 deg from a natural overhead position (pull-up): the shoulders and armpits crumpled
             flat_hand(s,Rc@Vector((-sgn*0.15,0,1)))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,YH-1.20,1.25),(0.0,YH+0.30,0.30),42))
