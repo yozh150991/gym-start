@@ -407,6 +407,8 @@
 > `incline-pushup-wide`, `narrow-squat`, `single-leg-ext`, `seated-leg-tuck`, `db-bent-row-neutral`. Аліаси `Seated_Flat_Bench_Leg_Pull-In` → `seated-leg-tuck`, `Flat_Bench_Leg_Pull-In` → `leg-pull-in`, `Barbell_Walking_Lunge` → `barbell-lunge`, `Calf_Press` → `calf-press-lp`. Разом 161 анімація.
 > **v56, партія 17 (anim-v23):** `standing-db-press`, `decline-db-press`, `decline-bb-press` (лава з негативним нахилом, ноги під валиками), `bb-calf-raise`, `wide-bb-curl`,
 > `cross-hammer-curl` (почергово, цикл), `smith-ohp`, `smith-upright-row`, `plie-db-squat`, `seated-triceps-press`. У `i18n/exercises.uk.json` виправлено 7 назв зі змішаними літерами («на triceps» → «на трицепс», «лікtem», «Пулover»). Разом 171 анімація.
+> **v56, партія 18 (anim-v24):** `one-arm-db-bench`, `decline-db-fly`, `decline-smith-press`, `smith-sldl`, `palm-in-db-press`, `tuck-crunch`,
+> `cross-body-crunch` (почергово, цикл), `standing-conc-curl`, `two-arm-db-preacher`, `one-arm-db-tri-ext`. Аліаси `Decline_Smith_Press` → `decline-smith-press`, `Stiff_Leg_Barbell_Good_Morning` → `good-morning`, `3_4_Sit-Up` → `sit-up`. Разом 181 анімація.
 
 ---
 
