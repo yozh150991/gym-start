@@ -168,7 +168,9 @@ def standing_conc_curl():
         lu,lf=_arm_len(); sh=PB['upperL'].head.copy(); E_=sh+Vector((OPT.get('sc_ex',0.03),0,-lu))
         d=Vector((-OPT.get('sc_in',0.35),-1.0,0)).normalized(); ZU=Vector((0,0,1)); th=R(OPT.get('sc_t0',8)+OPT.get('sc_rng',122)*e)
         f=(d*math.sin(th)-ZU*math.cos(th)).normalized(); pd=(d*math.cos(th)+ZU*math.sin(th)).normalized()      # palm faces the flexion side all the way (supinated, no twist)
-        g={'L':arm('L',1,E_+f*(lf+0.062),(0.6,0.3,-0.2),pd,sq=0.04)}
+        W=E_+f*lf; gp=W+f*0.062; g={}
+        for _ in range(4):      # fist target so the WRIST lands at E_+f*lf: the elbow stays put (the upper arm drifted 37 deg without it)
+            g['L']=arm('L',1,gp,E_-(sh+W)/2,pd,sq=0.04); gp=gp+(W-PB['handL'].head)      # pole straight at the wanted elbow
         thR=PB['thighR']; wr=thR.head.lerp(thR.tail,OPT.get('k1_rk',0.80))+Vector((0.0,-OPT.get('k1_rf',0.16),0.02))      # free hand on the front of the thigh above the knee
         arm('R',-1,wr,(-1.0,0.2,-0.2),Vector((0,1,0)),grab=False)
         return dict(g=g)
