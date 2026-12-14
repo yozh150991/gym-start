@@ -412,6 +412,7 @@
 > **v56, виправлення після перегляду (anim-v25):** `seated-triceps-press` і `standing-db-tri-ext` — хват: долоні лежать під верхнім диском (диск 7,5 см замість 5,5 см, долоні були за його краєм), пальці обхоплюють край, великі пальці — гриф під диском; згинання внизу до 116°.
 > **v56, партія 19 (anim-v26):** `smith-shrug-behind`, `smith-split-squat`, `decline-db-tri-ext` (після перегляду: плечі нерухомі, лікоть до 140°, гантелі до вух), `one-arm-flat-fly`, `db-scaption`,
 > `alt-db-press` (цикл), `bb-side-bend` (цикл), `seated-bb-twist` (цикл), `hands-overhead-crunch`, `bb-seated-calf`. Аліаси `Elbow_to_Knee` → `cross-body-crunch`, `Bent-Knee_Hip_Raise` → `reverse-crunch`, `Rocking_Standing_Calf_Raise` → `bb-calf-raise`. Разом 191 анімація.
+> **v56, виправлення (anim-v27):** `standing-conc-curl` — плече тепер нерухоме (було відхилення на 37° за рух); лікоть утримується в одній точці так само, як у `decline-db-tri-ext`.
 
 ---
 
