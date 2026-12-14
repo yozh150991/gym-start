@@ -410,6 +410,8 @@
 > **v56, партія 18 (anim-v24):** `one-arm-db-bench`, `decline-db-fly`, `decline-smith-press`, `smith-sldl`, `palm-in-db-press`, `tuck-crunch`,
 > `cross-body-crunch` (почергово, цикл), `standing-conc-curl`, `two-arm-db-preacher`, `one-arm-db-tri-ext`. Аліаси `Decline_Smith_Press` → `decline-smith-press`, `Stiff_Leg_Barbell_Good_Morning` → `good-morning`, `3_4_Sit-Up` → `sit-up`. Разом 181 анімація.
 > **v56, виправлення після перегляду (anim-v25):** `seated-triceps-press` і `standing-db-tri-ext` — хват: долоні лежать під верхнім диском (диск 7,5 см замість 5,5 см, долоні були за його краєм), пальці обхоплюють край, великі пальці — гриф під диском; згинання внизу до 116°.
+> **v56, партія 19 (anim-v26):** `smith-shrug-behind`, `smith-split-squat`, `decline-db-tri-ext` (після перегляду: плечі нерухомі, лікоть до 140°, гантелі до вух), `one-arm-flat-fly`, `db-scaption`,
+> `alt-db-press` (цикл), `bb-side-bend` (цикл), `seated-bb-twist` (цикл), `hands-overhead-crunch`, `bb-seated-calf`. Аліаси `Elbow_to_Knee` → `cross-body-crunch`, `Bent-Knee_Hip_Raise` → `reverse-crunch`, `Rocking_Standing_Calf_Raise` → `bb-calf-raise`. Разом 191 анімація.
 
 ---
 
