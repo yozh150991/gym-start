@@ -421,6 +421,8 @@
 > `one-arm-db-preacher`, `lying-rear-lateral`. Аліаси: `Barbell_Full_Squat` → `back-squat`, `Wide-Grip_Barbell_Bench_Press` → `bench-press`, `Wide-Grip_Decline_Barbell_Bench_Press` → `decline-bb-press`, `Stiff-Legged_Barbell_Deadlift` → `romanian-deadlift`, `Narrow_Stance_Leg_Press` → `leg-press`, `Narrow_Stance_Hack_Squats` → `hack-squat`, `Dumbbell_One-Arm_Triceps_Extension` → `one-arm-db-tri-ext`, `Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension` → `db-kickback`, `Standing_Dumbbell_Calf_Raise` → `calf-raise`, `Elevated_Cable_Rows` → `seated-row`. Разом 209 анімацій.
 > **v56, партія 22 (anim-v32):** `prone-incline-curl`, `middle-back-shrug`, `lying-supine-db-curl`, `incline-inner-curl`, `front-incline-db-raise`, `db-incline-shoulder-raise`,
 > `side-lat-front-raise` (цикл), `standing-one-arm-cable-curl`, `front-cable-raise`, `low-pulley-delt-raise`. Аліаси: `Alternate_Incline_Dumbbell_Curl` → `incline-db-curl`, `Front_Barbell_Squat` → `front-squat`, `Barbell_Squat_To_A_Bench` → `box-squat`, `Straight-Arm_Dumbbell_Pullover` → `db-pullover`. Разом 219 анімацій.
+> **v56, партія 23 (anim-v33):** `standing-inner-curl`, `cable-one-arm-pushdown`, `external-rotation-cable`, `cable-internal-rotation`, `high-cable-curl`, `tate-press`,
+> `alt-heel-touchers` (цикл), `decline-crunch`, `standing-palms-in-press`, `seated-bent-tri-ext`. Аліаси: `Power_Partials` → `lateral-raise`, `Close-Grip_EZ-Bar_Press` → `close-grip-bench`, `Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension` → `seated-bent-tri-ext`, `Overhead_Cable_Curl` → `high-cable-curl`. Разом 229 анімацій.
 
 ---
 
