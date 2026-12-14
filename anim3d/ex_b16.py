@@ -209,13 +209,13 @@ def seated_triceps_press():
     BT=0.44; YH=Y0+0.02; flat_bench(YH+0.42,BT)
     BY=YH+OPT.get('st_by',0.165); box('sback',(0,BY,BT+0.33),(0.30,0.07,0.40),PAD); box('sbpost',(0,BY+0.06,BT+0.07),(0.06,0.05,0.14),STEEL)
     activate(('long head of triceps brachii','lateral head of triceps brachii','medial head of triceps brachii'),('anconeus',))
-    HR=0.055; HH=0.05; HL=0.05; db=dumbbell(HR,HL,HH); ZU=Vector((0,0,1)); YB=Vector((0,1,0))
+    HR=OPT.get('te_hr',0.075); HH=0.05; HL=OPT.get('te_hl',0.065); db=dumbbell(HR,HL,HH); ZU=Vector((0,0,1)); YB=Vector((0,1,0))      # top plate big enough for both palms (0.055 left the palms past the rim)
     def pose(p):
         e=smooth(p); _seated(YH,BT); rot('neck',R(OPT.get('te_neck',10)),'X')
         Rc=tf('chest').to_3x3(); fw=(Rc@Vector((0,-1,0))).normalized(); xs=Vector((1,0,0))
         u=(ZU+YB*OPT.get('te_ub',0.06)).normalized(); bk=(u.cross(xs)).normalized()
         if bk.dot(fw)>0: bk=-bk
-        th=R(OPT.get('te_t0',6)+OPT.get('te_rng',122)*e); f=(u*math.cos(th)+bk*math.sin(th)).normalized()
+        th=R(OPT.get('te_t0',6)+OPT.get('te_rng',110)*e); f=(u*math.cos(th)+bk*math.sin(th)).normalized()
         lu,lf=_arm_len()
         E={s:PB['upper'+s].head+(u+xs*(-sgn)*OPT.get('te_in',0.05)).normalized()*lu for sgn,s in ((1,'L'),(-1,'R'))}
         Em=(E['L']+E['R'])/2; HC=Em+f*(lf+OPT.get('te_hc',-0.028))+YB*OPT.get('te_yb',0.05)+ZU*(HH/2+0.024)
@@ -235,7 +235,7 @@ def seated_triceps_press():
                 g_=palm_dist(s,dcyl,pt=0.024)
                 if abs(g_)<0.0015: break
                 W=W+ZU*g_
-            close_fingers(s,0.75); cup_shape(s,dcyl,ft=0.012)
+            close_fingers(s,0.75); cup_shape(s,dcyl,ft=0.012); _thumb_round(s,HC-ZU*(HH/2),ZU)      # thumbs round the handle
             KA[s]=(PB['index0'+s].head-PB['little0'+s].head).normalized()
         return dict(c=HC-ZU*(HH/2+HL),f=ZU)
     return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['c'],st_['f']),cam=((2.70,Y0-1.30,1.45),(0.0,Y0+0.05,0.90),38))

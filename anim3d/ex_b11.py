@@ -37,6 +37,17 @@ def _rest_z(co,c,half,wy):
 def _surf_top(c,half,wy=0.02): return _rest_z(_skin_co(),c,half,wy)
 def _arm_len(s='L'):
     return PB['upper'+s].bone.length,(PB['fore3'+s].bone.tail_local-PB['fore1'+s].bone.head_local).length
+def _thumb_round(s,A,ZU,rh=0.015,phi=75.0,zlo=0.012):
+    """thumb wrapped round a vertical handle (axis through A along ZU, radius rh): the tip goes part way round the far side"""
+    upd(); ka=(PB['index0'+s].head-PB['little0'+s].head).normalized(); t0=PB['thumb0'+s]
+    aim('thumb0'+s,((t0.tail-t0.head).normalized()+(A-t0.head).normalized()*OPT.get('thw0',0.6)).normalized()); upd()
+    t1=PB['thumb1'+s]; S1=t1.head.copy(); Az=A+ZU*min((S1-A).dot(ZU)-zlo,-zlo)      # never above the plate's bottom face
+    r=S1-Az; r=r-r.dot(ZU)*ZU
+    if r.length<1e-4: return
+    r.normalize(); t=ZU.cross(r)
+    if t.dot(ka)<0: t=-t
+    ph=math.radians(phi); T=Az+(r*math.cos(ph)+t*math.sin(ph))*(rh+0.011)
+    e=ik2(S1,T,t1.bone.length,PB['thumb2'+s].bone.length,r); aim('thumb1'+s,e-S1); aim('thumb2'+s,T-PB['thumb2'+s].head); upd()
 def _flat_palm(s,sgn,W,hd,pn,dist,pole,pdir,iters=6,bar=None,roll=0.0):
     """palm flat on a surface: wrist at W (moved along -pn until the palm touches), hand aimed along hd, palm normal = pn"""
     for _ in range(iters):
@@ -58,13 +69,13 @@ def standing_db_tri_ext():
     # between the forearms at the bottom and drove it through the head
     OPT.setdefault('pronfix',1)
     activate(('long head of triceps brachii','lateral head of triceps brachii','medial head of triceps brachii'),('anconeus',))
-    HR=0.055; HH=0.05; HL=0.05; db=dumbbell(HR,HL,HH); ZU=Vector((0,0,1)); YB=Vector((0,1,0))      # a short bell: a longer one reached the head with this model's arm length
+    HR=OPT.get('te_hr',0.075); HH=0.05; HL=OPT.get('te_hl',0.065); db=dumbbell(HR,HL,HH); ZU=Vector((0,0,1)); YB=Vector((0,1,0))      # a short bell: a longer one reached the head with this model's arm length
     def pose(p):
         e=smooth(p); reset(); spine(OPT.get('te_sp',8)); stand_legs(); rot('neck',R(OPT.get('te_neck',10)),'X')      # chin a little down: room for the forearms and the bell behind the head
         Rc=tf('chest').to_3x3(); up=(Rc@Vector((0,0,1))).normalized(); fw=(Rc@Vector((0,-1,0))).normalized(); xs=Vector((1,0,0))
         u=(ZU+YB*OPT.get('te_ub',0.06)).normalized(); bk=(u.cross(xs)).normalized()      # upper arms vertical in the world, a touch behind (the torso leans slightly forward)
         if bk.dot(fw)>0: bk=-bk
-        th=R(OPT.get('te_t0',6)+OPT.get('te_rng',122)*e); f=(u*math.cos(th)+bk*math.sin(th)).normalized()      # forearm direction, swinging back behind the head
+        th=R(OPT.get('te_t0',6)+OPT.get('te_rng',110)*e); f=(u*math.cos(th)+bk*math.sin(th)).normalized()      # forearm direction, swinging back behind the head
         lu,lf=_arm_len()
         E={s:PB['upper'+s].head+(u+xs*(-sgn)*OPT.get('te_in',0.05)).normalized()*lu for sgn,s in ((1,'L'),(-1,'R'))}      # elbows in, close to the head
         Em=(E['L']+E['R'])/2; HC=Em+f*(lf+OPT.get('te_hc',-0.028))+YB*OPT.get('te_yb',0.05)+ZU*(HH/2+0.024)      # top head sits on the palms, just above and behind the wrists
@@ -86,7 +97,7 @@ def standing_db_tri_ext():
                 if OPT.get('tedbg'): print('TE',s,'p=%.2f gap %.4f reach %.3f'%(p,g_,(W-PB['upper'+s].head).length))
                 if abs(g_)<0.0015: break
                 W=W+ZU*g_
-            close_fingers(s,0.75); cup_shape(s,dcyl,ft=0.012)
+            close_fingers(s,0.75); cup_shape(s,dcyl,ft=0.012); _thumb_round(s,HC-ZU*(HH/2),ZU)      # palms under the top plate, thumbs round the handle (library: the weight rests in the palms, thumbs around it)
             KA[s]=(PB['index0'+s].head-PB['little0'+s].head).normalized()
         return dict(c=HC-ZU*(HH/2+HL),f=ZU)
     return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['c'],st_['f']),cam=((1.9,Y0+2.05,1.65),(0.0,Y0-0.05,1.08),33))      # behind at three-quarter: the bell behind the head is hidden from the front and the side

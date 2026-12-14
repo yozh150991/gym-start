@@ -18,8 +18,8 @@ for vid,lid,name in [tuple(x) for x in spec['new']]+[(v,l,None) for v,l in spec.
         seen.add(n); na.append("'%s':'%s'"%(n.replace("'","\\'"),vid))
 for vid,name in spec.get('replace',[]):
     assert os.path.exists('anim/%s.mp4'%vid); shutil.copy(W+name+'.mp4','anim/%s.mp4'%vid)
-i=m.end(1); s=s[:i]+','+','.join(nl)+s[i:]
-ma=re.search(r"_A56_ALT=\{(.*?)\};",s,re.S); j=ma.end(1); s=s[:j]+','+','.join(na)+s[j:]
+i=m.end(1); s=s[:i]+(','+','.join(nl) if nl else '')+s[i:]
+ma=re.search(r"_A56_ALT=\{(.*?)\};",s,re.S); j=ma.end(1); s=s[:j]+(','+','.join(na) if na else '')+s[j:]
 open('index.html','w').write(s)
 sw=open('service-worker.js').read(); v=int(re.search(r"start-u-zali-anim-v(\d+)",sw).group(1)); sw=sw.replace('start-u-zali-anim-v%d'%v,'start-u-zali-anim-v%d'%(v+1)); open('service-worker.js','w').write(sw)
 t=open('HANDOFF.md').read(); k=t.index('\n\n---',t.index('партія')); t=t[:k]+'\n'+spec['note'].rstrip('\n')+t[k:]; open('HANDOFF.md','w').write(t)
