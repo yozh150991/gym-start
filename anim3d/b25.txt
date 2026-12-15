@@ -1,0 +1,10 @@
+standing_cable_lift|Підйом на блоці стоячи по діагоналі|ps41.txt|pull
+pallof_press_rotation|Жим Паллофа з поворотом|ps41.txt|pull
+one_leg_cable_kickback|Відведення ноги назад на блоці|ps41.txt|pull
+cable_lying_tri_ext|Розгинання рук на трицепс лежачи на блоці|ps41.txt|pull
+kneeling_high_pulley_row|Тяга верхнього блока на колінах|ps41.txt|pull
+kneeling_single_arm_row|Тяга верхнього блока однією рукою на колінах|ps41.txt|pull
+bent_low_pulley_lateral|Розведення в бік на нижньому блоці в нахилі|ps41.txt|pull
+db_tri_ext_pronated|Розгинання рук з гантелями лежачи нахватом|ps41.txt|pull
+one_arm_supinated_tri_ext|Розгинання руки з гантеллю лежачи зворотним хватом|ps41.txt|pull
+one_arm_pronated_tri_ext|Розгинання руки з гантеллю лежачи прямим хватом|ps41.txt|pull
