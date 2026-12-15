@@ -434,6 +434,9 @@
 > **v56, партія 28 (anim-v38):** `wide-stance-bb-squat`, `front-squat-to-bench`, `zercher-squat`, `bb-side-split-squat`, `elevated-back-lunge`, `cuban-press`,
 > `see-saw-press` (цикл), `bottoms-up`, `frog-situp`, `decline-oblique-crunch`. Разом 279 анімацій.
 > **v56, виправлення після перегляду (anim-v39):** `seated-bb-behind-neck-press`, `bb-press-behind-neck` — хват ширший, у нижній точці кисті й гриф більше не стрибають (IK не сходився через перекидання повороту передпліччя), голова не заходить у гриф; `incline-db-fly-twist` — вгорі руки прямовисно над грудьми, гантелі торець до торця, плавний поворот кистей, камера спереду; `standing-cable-lift` — прямі руки по діагоналі від правого коліна до лівого плеча, кисті поруч (не навхрест); `kneeling-high-pulley-row`, `kneeling-single-arm-row` — атлет далі від блока, руки вперед-угору; `db-tri-ext-pronated`, `one-arm-pronated-tri-ext`, `one-arm-supinated-tri-ext` — без ривка у верхній точці (лікоть 18°); `butt-ups` — передпліччя нерухомі на маті, долоні пласкі, нічого під підлогою; `front-squat-to-bench` — хват навхрест за інструкцією; `bottoms-up` — коліна ледь зігнуті, стегна більше не провертаються.
+> **v56, партія 29 (anim-v40):** `neck-press` (+ гільйотинний жим), `one-leg-bb-squat`, `smith-one-arm-upright-row`, `close-grip-pushup-db`,
+> `lying-cg-tri-press-to-chin`, `incline-bench-pull`, `lying-cambered-bb-row`, `seated-cg-conc-bb-curl`, `smith-reverse-calf-raise`,
+> `standing-bradford-press` (цикл). Прив'язки: швидкі присідання → `back-squat`, присідання на тумбу з ланцюгами → `box-squat`. Разом 289 анімацій.
 
 ---
 
