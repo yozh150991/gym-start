@@ -437,6 +437,7 @@
 > **v56, партія 29 (anim-v40):** `neck-press` (+ гільйотинний жим), `one-leg-bb-squat`, `smith-one-arm-upright-row`, `close-grip-pushup-db`,
 > `lying-cg-tri-press-to-chin`, `incline-bench-pull`, `lying-cambered-bb-row`, `seated-cg-conc-bb-curl`, `smith-reverse-calf-raise`,
 > `standing-bradford-press` (цикл). Прив'язки: швидкі присідання → `back-squat`, присідання на тумбу з ланцюгами → `box-squat`. Разом 289 анімацій.
+> **v56, виправлення за автоматичною перевіркою ривків (anim-v41):** `drag-curl` (старт трохи вище — рука не на межі довжини), `cable-one-arm-pushdown` (у кінці лікоть 18°), `smith-incline` (хід грифа в межах досяжності) — кулак більше не «стрибає» до руків'я/грифа.
 
 ---
 
