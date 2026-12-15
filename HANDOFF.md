@@ -427,6 +427,8 @@
 > `lying-cable-curl`, `seated-cable-shoulder-press`, `leg-lift`, `alt-deltoid-raise` (цикл). Аліаси: `Lying_Rear_Delt_Raise`, `Dumbbell_Lying_One-Arm_Rear_Lateral_Raise` → `lying-rear-lateral`. Разом 239 анімацій.
 > **v56, партія 25 (anim-v35):** `seated-bb-behind-neck-press`, `bb-press-behind-neck`, `reverse-grip-bench`, `jm-press`, `incline-db-fly-twist`, `single-arm-cable-crossover`,
 > `cable-hip-adduction`, `cable-shoulder-press`, `kneeling-cable-crunch-twist` (цикл), `cable-wood-chop`. Разом 249 анімацій.
+> **v56, партія 26 (anim-v36):** `standing-cable-lift`, `pallof-press-rotation`, `one-leg-cable-kickback`, `cable-lying-tri-ext`, `kneeling-high-pulley-row`, `kneeling-single-arm-row`,
+> `bent-low-pulley-lateral`, `db-tri-ext-pronated`, `one-arm-supinated-tri-ext`, `one-arm-pronated-tri-ext`. Разом 259 анімацій.
 
 ---
 
