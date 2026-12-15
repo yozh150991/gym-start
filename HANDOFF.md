@@ -429,6 +429,8 @@
 > `cable-hip-adduction`, `cable-shoulder-press`, `kneeling-cable-crunch-twist` (цикл), `cable-wood-chop`. Разом 249 анімацій.
 > **v56, партія 26 (anim-v36):** `standing-cable-lift`, `pallof-press-rotation`, `one-leg-cable-kickback`, `cable-lying-tri-ext`, `kneeling-high-pulley-row`, `kneeling-single-arm-row`,
 > `bent-low-pulley-lateral`, `db-tri-ext-pronated`, `one-arm-supinated-tri-ext`, `one-arm-pronated-tri-ext`. Разом 259 анімацій.
+> **v56, партія 27 (anim-v37):** `bb-incline-shoulder-raise`, `smith-incline-shoulder-raise`, `bent-arm-bb-pullover`, `lying-high-bench-bb-curl`, `straight-raises-incline`, `zottman-preacher-curl` (цикл),
+> `oblique-crunches`, `jackknife-situp`, `butt-ups`, `bb-step-ups`. Аліас `Barbell_Ab_Rollout_-_On_Knees` → `ab-roller`. Разом 269 анімацій.
 
 ---
 
