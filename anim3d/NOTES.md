@@ -186,3 +186,10 @@ Box_Squat_with_Chains → box-squat.
 cable_one_arm_pushdown (кінець 8° → 18°), smith_incline (хід 0.50 → 0.37), перероблено (черга `fx2.txt`, anim-v41).
 Решта — зміни швидкості на межах фаз (cuban_press, zottman_preacher_curl), цикли зі зміною ніг (mountain_climbers,
 farmers_walk), чергування рук (alt_kb_press) або шум рендера; `grip err` і поворот там стабільні.
+
+## Партія 29 (застосунок «партія 30», anim-v42, 298 анімацій)
+bradford_rocky_press (сидячи, як жим Бредфорда стоячи), lying_one_arm_lateral_raise (права рука на ніжці лави),
+reverse_flyes_ext_rotation, lying_cg_bar_curl_high_pulley (плечі 20 → 32° до ніг, як у жимі до підборіддя), `_bar_lean`
+(тіло рівне від носків, спирається на гриф: body_tricep_press, incline_pushup_reverse_grip; низькі стійки й камера збоку —
+високі стійки закривали тіло), bb_hack_squat (кисті на повній довжині руки до точки за сідницями, долоні назад),
+spell_caster (цикл; лікті назовні — інакше передпліччя в тулубі), cable_iron_cross. Аліас Flexor_Incline_Dumbbell_Curls → incline-db-curl.

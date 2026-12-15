@@ -1,0 +1,9 @@
+bradford_rocky_press|Жим Бредфорда сидячи|ps64c.txt|cycle1
+lying_one_arm_lateral_raise|Підйом гантелі в сторону однією рукою лежачи|ps41.txt|pull
+reverse_flyes_ext_rotation|Розведення гантелей у нахилі із зовнішньою ротацією|ps41.txt|pull
+lying_cg_bar_curl_high_pulley|Згинання рук з грифом вузьким хватом на верхньому блоці лежачи|ps41.txt|pull
+body_tricep_press|Французький жим з власною вагою|ps41.txt|pull
+incline_pushup_reverse_grip|Віджимання від підвищення зворотним хватом|ps41.txt|pull
+bb_hack_squat|Гакк-присідання зі штангою|ps41.txt|pull
+spell_caster|Маховий поворот з гантелями|ps64c.txt|cycle1
+cable_iron_cross|Залізний хрест на блоках|ps41.txt|pull
