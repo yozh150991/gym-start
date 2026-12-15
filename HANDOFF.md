@@ -431,6 +431,8 @@
 > `bent-low-pulley-lateral`, `db-tri-ext-pronated`, `one-arm-supinated-tri-ext`, `one-arm-pronated-tri-ext`. Разом 259 анімацій.
 > **v56, партія 27 (anim-v37):** `bb-incline-shoulder-raise`, `smith-incline-shoulder-raise`, `bent-arm-bb-pullover`, `lying-high-bench-bb-curl`, `straight-raises-incline`, `zottman-preacher-curl` (цикл),
 > `oblique-crunches`, `jackknife-situp`, `butt-ups`, `bb-step-ups`. Аліас `Barbell_Ab_Rollout_-_On_Knees` → `ab-roller`. Разом 269 анімацій.
+> **v56, партія 28 (anim-v38):** `wide-stance-bb-squat`, `front-squat-to-bench`, `zercher-squat`, `bb-side-split-squat`, `elevated-back-lunge`, `cuban-press`,
+> `see-saw-press` (цикл), `bottoms-up`, `frog-situp`, `decline-oblique-crunch`. Разом 279 анімацій.
 
 ---
 
