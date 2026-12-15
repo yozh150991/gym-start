@@ -172,3 +172,11 @@ seated/standing behind-neck press, incline fly twist (v5: вертикальна
 прямі руки, кисті не навхрест), kneeling high-pulley rows (стійка на 1,45 м), lying DB extensions ×3 (мінімум 18°),
 butt-ups (лікті на місці, `_flat_palm`, `hinge` 1), front squat to bench (хват навхрест), bottoms-up (коліна ≥8°).
 Нові перевірки: `FLOOR` у `collide.py`; `HG_PS=` у `tools/hgcheck.sh`. Правила — у кінці RULES.md.
+
+## Партія 28 (застосунок «партія 29», anim-v40, 289 анімацій)
+neck_press (+ аліас Barbell_Guillotine_Bench_Press), one_leg_bb_squat, smith_one_arm_upright_row (ліва рука робоча — на боці камери),
+close_grip_pushup_db (гантель стоїть вертикально, долоні +4 мм), lying_cg_tri_press_to_chin (плечі 38 → 26° до ніг, лікоть ≥18°,
+v2 після скарги на ривок), incline_bench_pull, lying_cambered_bb_row (гриф з вигином 22 см, ніжки лави на самих кінцях),
+seated_cg_conc_bb_curl (передпліччя по конусу — кисті на сталій відстані), smith_reverse_calf_raise (п'ятка — вісь обертання),
+standing_bradford_press (цикл, кубічна Безьє спереду → над головою → за голову). Аліаси: Speed_Squats → back-squat,
+Box_Squat_with_Chains → box-squat.

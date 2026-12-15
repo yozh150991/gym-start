@@ -1,0 +1,10 @@
+neck_press|Жим лежачи до шиї|ps41.txt|pull
+one_leg_bb_squat|Присідання зі штангою на одній нозі|ps41.txt|pull
+smith_one_arm_upright_row|Тяга до підборіддя однією рукою в тренажері Сміта|ps41.txt|pull
+close_grip_pushup_db|Віджимання вузьким хватом з гантелі|ps41.txt|pull
+lying_cg_tri_press_to_chin|Жим штанги вузьким хватом лежачи до підборіддя на трицепс|ps41.txt|pull
+incline_bench_pull|Тяга гантелей лежачи на похилій лаві|ps41.txt|pull
+lying_cambered_bb_row|Тяга штанги з вигнутим грифом лежачи на лаві|ps41.txt|pull
+seated_cg_conc_bb_curl|Концентроване згинання зі штангою сидячи вузьким хватом|ps41.txt|pull
+smith_reverse_calf_raise|Зворотний підйом на литки в тренажері Сміта|ps41.txt|pull
+standing_bradford_press|Жим Бредфорда стоячи|ps64c.txt|cycle1
