@@ -433,6 +433,7 @@
 > `oblique-crunches`, `jackknife-situp`, `butt-ups`, `bb-step-ups`. Аліас `Barbell_Ab_Rollout_-_On_Knees` → `ab-roller`. Разом 269 анімацій.
 > **v56, партія 28 (anim-v38):** `wide-stance-bb-squat`, `front-squat-to-bench`, `zercher-squat`, `bb-side-split-squat`, `elevated-back-lunge`, `cuban-press`,
 > `see-saw-press` (цикл), `bottoms-up`, `frog-situp`, `decline-oblique-crunch`. Разом 279 анімацій.
+> **v56, виправлення після перегляду (anim-v39):** `seated-bb-behind-neck-press`, `bb-press-behind-neck` — хват ширший, у нижній точці кисті й гриф більше не стрибають (IK не сходився через перекидання повороту передпліччя), голова не заходить у гриф; `incline-db-fly-twist` — вгорі руки прямовисно над грудьми, гантелі торець до торця, плавний поворот кистей, камера спереду; `standing-cable-lift` — прямі руки по діагоналі від правого коліна до лівого плеча, кисті поруч (не навхрест); `kneeling-high-pulley-row`, `kneeling-single-arm-row` — атлет далі від блока, руки вперед-угору; `db-tri-ext-pronated`, `one-arm-pronated-tri-ext`, `one-arm-supinated-tri-ext` — без ривка у верхній точці (лікоть 18°); `butt-ups` — передпліччя нерухомі на маті, долоні пласкі, нічого під підлогою; `front-squat-to-bench` — хват навхрест за інструкцією; `bottoms-up` — коліна ледь зігнуті, стегна більше не провертаються.
 
 ---
 
