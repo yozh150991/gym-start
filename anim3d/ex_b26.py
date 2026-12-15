@@ -162,7 +162,7 @@ def jackknife_situp():
 def butt_ups():
     # Butt-Ups: forearm plank; raise the hips toward the ceiling into a high pike squeezing the abs, lower back to the plank (forearms
     # and toes stay put)
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1)      # humeral roll follows the elbow hinge: the planted forearms keep one twist (172) instead of turning 172 -> 126
     box('mat',(0,Y0-0.25,0.006),(0.66,1.95,0.012),MATM,None,0.003)
     activate(('rectus abdominis','external oblique'),('iliacus','psoas','serratus anterior','clavicular part of&deltoid','rectus femoris'))
     C_={}
@@ -174,14 +174,18 @@ def butt_ups():
         if 'S' not in C_:
             plank_body(R(80),Vector((0,Y0,0.238))); upd(); hm=(PB['thighL'].head+PB['thighR'].head)/2; C_['S']=_shmid(); C_['A']=(PB['shinL'].tail+PB['shinR'].tail)/2
             C_['lt']=(C_['S']-hm).length; C_['ll']=(C_['A']-hm).length; C_['el']={s:PB['upper'+s].head.copy() for s in 'LR'}
-        S=C_['S']+Vector((0,OPT.get('bu_sb',0.24)*e,-0.04*e)); A=C_['A']; lt=C_['lt']; ll=C_['ll']      # shoulders roll back over the elbows, letting the hips rise
+            if OPT.get('budbg'): print('BU S0',tuple(round(v,3) for v in C_['S']),'lu %.3f'%PB['upperL'].bone.length,'A',tuple(round(v,3) for v in C_['A']))
+        lu,lf=_arm_len(); EZ=OPT.get('bu_ez',0.066); Em=Vector((0,C_['S'].y,EZ)); gm=R(OPT.get('bu_g',45)*e)
+        S=Em+Vector((0,math.sin(gm),math.cos(gm)))*lu; A=C_['A']; lt=C_['lt']; ll=C_['ll']      # elbows stay planted: the shoulders swing back on the upper-arm arc round them (user: arms went through the floor when the shoulders slid 24 cm back)
         d=(S-A).length; a=(ll*ll-lt*lt+d*d)/(2*d); h=math.sqrt(max(0.0,ll*ll-a*a)); u=(S-A)/d; up=Vector((0,0,1)); up=(up-up.dot(u)*u).normalized()
         H=A+u*a+up*h      # hip on the two-circle intersection (toes fixed, torso and legs rigid)
         td=(S-H).normalized(); beta=math.atan2(-td.y,td.z)
         plank_body(beta,Vector((0,Y0,0.238))); upd(); hm=(PB['thighL'].head+PB['thighR'].head)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+(H-hm)); upd()
         for sgn,s in ((1,'L'),(-1,'R')):
-            leg(s,sgn,Vector((sgn*0.10,A.y,A.z)),(0,-1,-1.0),(0,-0.22,-0.97)); aim('toe'+s,(0,-1,0.12))
-            sh=PB['upper'+s].head.copy(); el=C_['el'][s]; arm(s,sgn,(sgn*0.15,el.y-0.225,0.045),(sgn*0.2,1,-1),(0,0,-1),grab=False,tw=R(OPT.get('bu_tw',170)))      # forearms flat, palms down the whole way (a free twist flipped once the shoulders moved back)
+            leg(s,sgn,Vector((sgn*0.10,A.y,A.z+OPT.get('bu_az',0.05))),(0,-1,-1.0),(0,-0.22,-0.97)); aim('toe'+s,(0,-1,0.12))      # ankles raised 5 cm: the toes were 4.5 cm into the floor
+            sh=PB['upper'+s].head.copy(); E_=Vector((sgn*OPT.get('bu_ex',0.17),Em.y,EZ)); E_=sh+(E_-sh).normalized()*lu
+            W=E_+Vector((sgn*-0.02,-1,0)).normalized()*lf; W.z=OPT.get('bu_wz',0.045)      # forearm flat on the mat ahead of the elbow
+            _flat_palm(s,sgn,W,Vector((sgn*-0.10,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-0.012-OPT.get('bu_lift',0.024),E_-(sh+W)/2,(0,0,-1),bar=(1,0,0))      # palms flat on the mat (curled fists went 4 cm into the floor; the palm skin sits ~2.4 cm under the sampled palm points)
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.75,Y0-1.65,1.05),(0.0,Y0-0.15,0.40),50))
 

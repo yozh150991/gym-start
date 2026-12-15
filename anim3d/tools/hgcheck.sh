@@ -3,7 +3,7 @@
 # Flags: FLIP = neighbouring samples differ by more than 40 deg (the thigh visibly snaps); MIRROR = the legacy rule needed |roll|>90
 # (it then picked the mirrored knee: quads turned backward). Exercises without leg() calls print 'no-leg'.
 cd "${AN_DIR:-$(dirname "$(readlink -f "$0")")/..}"
-PS=0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1
+PS=${HG_PS:-0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1}
 for ex in "$@"; do
   for r in new legacy; do
     o=$([ $r = new ] && J='{"dry":1,"hdbg":1}' || J='{"dry":1,"hdbg":1,"hingeref":"legacy"}'; python3 -I ex_an.py $PWD/anat.blend chk $ex $PS 6 "$J" < /dev/null 2>&1 | grep '^HINGE')

@@ -92,6 +92,11 @@ def collide(tag, tol=None):
         if bad.sum() >= 4:
             sd = 'L' if C['side'][ci[bad]].mean() > 0 else 'R'
             out.append('ARM %s inside %-10s: %5d verts, max %4.0f mm  [%s]' % (sd, pn, bad.sum(), dep[bad].max(), top(ci[bad])))
+    # ---- body below the floor (a mat is only 12 mm thick, so a limb pushed deeper is not inside any object and went unreported)
+    lowv = (co[:, 2] < -0.004) & (~C['core'])
+    if lowv.sum() >= 4:
+        hz_ = co[(C['hand'] > 0.3), 2].min() * 1000; fz_ = co[(C['foot'] > 0.3), 2].min() * 1000; oz_ = co[(C['hand'] <= 0.3) & (C['foot'] <= 0.3) & (~C['core']), 2].min() * 1000
+        out.append('FLOOR body below the floor: %5d verts, min %4.0f mm (hands %.0f, feet %.0f, rest %.0f)  [%s]' % (lowv.sum(), co[lowv, 2].min() * 1000, hz_, fz_, oz_, top(np.where(lowv)[0])))
     # bars and handles must not pass through other equipment (rack posts, frames)
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o is not body and not o.hide_render and len(o.data.polygons) >= 2]
     geo = {}

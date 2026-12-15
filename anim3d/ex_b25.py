@@ -24,14 +24,17 @@ def standing_cable_lift():
     X0=-1.15; ty=Y0-0.10; st=Stack(ty,-0.005,1.9,x0=X0); PP=Vector((X0+0.25,ty,0.13)); pulley(tuple(PP)); box('lowarm',(X0+0.12,ty,0.06),(0.24,0.06,0.05),STEEL)
     hdl=cyl('dh',(0,0,0),(0,0,0.14),RB,PAD); c1=cable((0,0,0),(0,0,1)); L0=[None]
     def pose(p):
-        e=smooth(p); reset(); move('pelvis',(0,Y0+0.04*(1-e),ZH-OPT.get('cl_sq',0.10)*(1-e))); stand_legs(wx=0.22)
+        e=smooth(p); reset(); move('pelvis',(0,Y0+0.05*(1-e),ZH-OPT.get('cl_sq',0.20)*(1-e))); stand_legs(wx=0.22)
         tw=R(-OPT.get('cl_t0',30)+OPT.get('cl_rng',62)*e)
         for b in ('spine1','spine2','spine3','chest'): rot(b,tw/4,(PB[b].tail-PB[b].head).normalized())      # + turns the chest to the left
-        rot('spine2',R(OPT.get('cl_fl',16)*(1-e)),'X'); rot('neck',-tw*0.3,'Z')
-        H0=Vector((-0.24,Y0-0.38,0.86)); H1=Vector((0.24,Y0-0.30,1.60)); hc=H0.lerp(H1,e)+Vector((0,-0.08*math.sin(math.pi*e),0))      # both ends inside the reach of both arms
-        ax=(H1-H0).normalized().cross(Vector((0,-1,0))).normalized(); g={}
+        rot('spine2',R(OPT.get('cl_fl',24)*(1-e)),'X'); rot('neck',-tw*0.3,'Z')
+        sL=PB['upperL'].head.copy(); sR=PB['upperR'].head.copy(); sm=(sL+sR)/2
+        d0=Vector(OPT.get('cl_d0',(-0.38,-0.40,-0.83))).normalized(); d1=Vector(OPT.get('cl_d1',(0.40,-0.55,0.73))).normalized(); d=d0.lerp(d1,e).normalized()
+        def far(r): c=sm+d*r; return max((c-sL).length,(c-sR).length)
+        hc=sm+d*_bis(far,0.05,0.9,OPT.get('cl_reach',0.565))      # arms straight the whole way: handle at full reach of the farther shoulder (user: arms were bent, handle ended at the face)
+        ax=(d1-d0).normalized().cross(Vector((0,-1,0))).normalized(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            g[s]=arm(s,sgn,hc+ax*(-0.045 if s=='L' else 0.045),Vector((sgn*0.4,0.6,-0.9)),Vector(OPT.get('cl_pd'+s,(0,-0.5,1) if s=='R' else (-0.6,0.3,0.6))),sq=0.04,bar=ax,tw=(R(OPT.get('cl_twL',10)) if s=='L' else None))      # palm per hand; the left forearm is fixed (a free twist flipped 159 -> -6)
+            g[s]=arm(s,sgn,hc+ax*(0.045 if s=='L' else -0.045),Vector((sgn*0.4,0.6,-0.9)),Vector(OPT.get('cl_pd'+s,(0,-0.5,1) if s=='R' else (-0.6,0.3,0.6))),sq=0.04,bar=ax,tw=(R(OPT.get('cl_twL',10)) if s=='L' else R(OPT.get('cl_twR0',36)+(OPT.get('cl_twR1',140)-OPT.get('cl_twR0',36))*e)))      # hands side by side, left hand on the left (v2 had them crossed: user asked if the arms should cross); left forearm fixed (a free twist flipped 159 -> -6), right one pronates steadily 36 -> 140 (free it jumped 33 -> 116)
         return dict(g=g,hc=hc,ax=ax)
     def update(st_,p):
         hc=st_['hc']; ax=st_['ax']; setcyl(hdl,hc-ax*0.10,hc+ax*0.10); setcyl(c1,hc,PP); L=(PP-hc).length
@@ -107,7 +110,7 @@ def kneeling_high_pulley_row():
     # Kneeling_High_Pulley_Row: kneeling in front of a high pulley, rope held out at arm's length up toward it; pull the rope to the
     # upper chest with the elbows out, squeezing the shoulder blades, return
     activate(('latissimus dorsi','rhomboid','transverse part of&trapezius'),('scapular spinal part of deltoid','biceps brachii','brachialis','teres major'))
-    ty=Y0-1.05; H=2.25; st=Stack(ty,0.0,H); PP=Vector((0,ty+0.13,H-0.11)); beam('arm',(0,ty,H),(0,ty+0.18,H),0.07,STEEL); pulley(tuple(PP)); floor_mat(Y0+0.05)
+    ty=Y0-OPT.get('kr_ty',1.45); H=2.25; st=Stack(ty,0.0,H); PP=Vector((0,ty+0.13,H-0.11)); beam('arm',(0,ty,H),(0,ty+0.18,H),0.07,STEEL); pulley(tuple(PP)); floor_mat(Y0+0.05)      # kneeling ~1.4 m back: the cable rises ~35 deg, arms out in front (user: at 1.05 m it looked like a pulldown)
     rp=_rope(); c1=cable((0,0,0),(0,0,1)); L0=[None]
     def pose(p):
         e=smooth(p); _kneel_tall(); spine(-3*e); g={}
@@ -123,14 +126,14 @@ def kneeling_high_pulley_row():
         setcyl(c1,kn,PP); L=(PP-kn).length
         if L0[0] is None: L0[0]=L
         st.set(max(0.0,(L0[0]-L)*0.0+(L-L0[0])))
-    return dict(F=0.0,pose=pose,update=update,cam=((2.65,Y0-1.80,1.40),(0.0,Y0-0.35,0.95),40))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('kr_cam',((2.85,Y0-2.10,1.45),(0.0,Y0-0.62,1.05),40))))
 
 @ex
 def kneeling_single_arm_row():
     # Kneeling_Single-Arm_High_Pulley_Row: kneeling in front of a high pulley, single handle in the left hand at arm's length, palm
     # forward; pull it down to the side of the torso turning the palm toward you, squeeze the shoulder blade, return
     activate(('latissimus dorsi&left','teres major&left'),('rhomboid major left','transverse part of trapezius left','biceps brachii&left','brachialis&left','scapular spinal part of deltoid&left'))
-    X0=0.16; ty=Y0-1.05; H=2.25; st=Stack(ty,0.0,H,x0=X0); PP=Vector((X0,ty+0.13,H-0.11)); beam('arm',(X0,ty,H),(X0,ty+0.18,H),0.07,STEEL); pulley(tuple(PP)); floor_mat(Y0+0.05)
+    X0=0.16; ty=Y0-OPT.get('kr_ty',1.45); H=2.25; st=Stack(ty,0.0,H,x0=X0); PP=Vector((X0,ty+0.13,H-0.11)); beam('arm',(X0,ty,H),(X0,ty+0.18,H),0.07,STEEL); pulley(tuple(PP)); floor_mat(Y0+0.05)
     hdl=cyl('dh',(0,0,0),(0.12,0,0),RB,PAD); c1=cable((0,0,0),(0,0,1))
     def pose(p):
         e=smooth(p); _kneel_tall(); g={}; _clav('L',1,OPT.get('ks_ret',14)*e,0)
@@ -139,7 +142,7 @@ def kneeling_single_arm_row():
         g['L']=arm('L',1,w,Vector((0.6,1.0,-0.4)),pd,sq=0.04,tw=R(OPT.get('ks_tw0',150)-OPT.get('ks_twr',54)*e))      # palm forward (pronated) turning to face the body
         _waist_hand('R',-1)
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=_dhandle_upd(st,PP,hdl,c1,s='L'),cam=((2.65,Y0-1.80,1.40),(0.0,Y0-0.35,0.95),40))
+    return dict(F=0.0,pose=pose,update=_dhandle_upd(st,PP,hdl,c1,s='L'),cam=tuple(OPT.get('kr_cam',((2.85,Y0-2.10,1.45),(0.0,Y0-0.62,1.05),40))))
 
 @ex
 def bent_low_pulley_lateral():
@@ -171,7 +174,7 @@ def db_tri_ext_pronated():
         e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); g={}; lu,lf=_arm_len()
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); u=Vector((sgn*OPT.get('dp_ux',0.10),OPT.get('dp_uy',0.08),1)).normalized(); E_=sh+u*lu
-            ph=math.atan2(u.y,u.z)+R(OPT.get('dp_t0',8)+OPT.get('dp_rng',104)*e); f=Vector((0,math.sin(ph),math.cos(ph)))
+            ph=math.atan2(u.y,u.z)+R(OPT.get('dp_t0',18)+OPT.get('dp_rng',94)*e); f=Vector((0,math.sin(ph),math.cos(ph)))      # top keeps an 18 deg elbow: near-straight (8 deg) the pinned elbow wandered 7-22 mm between frames (user: arms jerk at the end point)
             g[s]=_pin_arm(s,sgn,E_,f,lf,Vector((0,-math.cos(ph),math.sin(ph))),sq=0.04,bend=(0,1,0))      # palms toward the feet, turning with the forearm
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.65,YH+0.05,1.40),(0.0,YH+0.30,0.75),44))
@@ -185,7 +188,7 @@ def _one_arm_lying_ext(sup):
     def pose(p):
         e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); g={}; lu,lf=_arm_len()
         sh=PB['upperL'].head.copy(); u=Vector((OPT.get('oa_ux',0.10),OPT.get('oa_uy',0.08),1)).normalized(); E_=sh+u*lu
-        ph=math.atan2(u.y,u.z)+R(OPT.get('oa_t0',8)+OPT.get('oa_rng',104)*e); f=Vector((0,math.sin(ph),math.cos(ph))); pf=Vector((0,-math.cos(ph),math.sin(ph)))
+        ph=math.atan2(u.y,u.z)+R(OPT.get('oa_t0',18)+OPT.get('oa_rng',94)*e); f=Vector((0,math.sin(ph),math.cos(ph))); pf=Vector((0,-math.cos(ph),math.sin(ph)))
         g['L']=_pin_arm('L',1,E_,f,lf,-pf if sup else pf,sq=0.04,bend=(0,1,0))
         mid=sh.lerp(PB['fore1L'].head,OPT.get('oa_hk',0.80)); arm('R',-1,mid+Vector((-0.06,-0.02,0.0)),Vector(OPT.get('oa_pole',(-0.8,-0.4,0.6))),Vector((1,0,0)),curl=FLAT,grab=False)      # right palm against the left upper arm
         return dict(g=g)

@@ -27,9 +27,23 @@ def wide_stance_bb_squat():
 def front_squat_to_bench():
     # Front_Barbell_Squat_To_A_Bench: front squat (bar on the front delts, elbows high) sitting back until the glutes touch a flat
     # bench behind, then stand up
-    OPT.setdefault('fs_dz',0.285); OPT.setdefault('fs_dy',0.14)
+    OPT.setdefault('fs_dz',0.285); OPT.setdefault('fs_dy',0.14); OPT.setdefault('fs_z',1.39); OPT.setdefault('fc_z',0.075)
     flat_bench(Y0+0.74,0.42,L=1.20)
-    return EXS['front_squat']()
+    d=EXS['front_squat'](); base=d['pose']
+    def pose(p):      # crossed-arm grip (the instructions say so; v1 reused the clean grip of front_squat - user asked if the grip was right)
+        st_=base(p); rot('neck',R(-OPT.get('fc_neck',10)),'X'); Tc=tf('chest'); T3=Tc.to_3x3(); c=st_['c']; ax=st_['ax']      # chin up over the crossed forearms
+        up=(T3@Vector((0,0,1))).normalized(); fw=(T3@Vector((0,-1,0))).normalized()
+        for sgn,s in ((1,'L'),(-1,'R')):
+            lift=OPT.get('fc_lz',0.03) if s=='L' else 0.0      # left forearm crosses over the right one
+            W=c+ax*(-sgn*OPT.get('fc_x',0.07))+up*(OPT.get('fc_z',0.045)+lift)+fw*OPT.get('fc_y',0.035)      # wrist in front of the throat, hand on top of the bar over the other shoulder
+            hd=(ax*(-sgn)-fw*OPT.get('fc_hb',0.35)).normalized()
+            arm(s,sgn,W,T3@Vector((sgn*OPT.get('fc_px',0.25),-1.0,OPT.get('fc_pz',-0.35))),-up,grab=False,roll=OPT.get('fc_roll',0))
+            aim('hand'+s,hd-up*0.15); upd()
+            ka_=(PB['index0'+s].head-PB['little0'+s].head).normalized()
+            for f_ in FING:      # fingers hooked down over the far side of the bar
+                for k_,a_ in ((1,0.55),(2,0.55)): rot('%s%d%s'%(f_,k_,s),-sgn*a_,ka_)
+        return st_
+    d['pose']=pose; d['cam']=tuple(OPT.get('fc_cam',d['cam'])); return d
 
 @ex
 def zercher_squat():
@@ -142,9 +156,9 @@ def bottoms_up():
         supine(PZ+OPT.get('bu_lift',0.07)*k3,YH+0.06*k3,-OPT.get('bu_roll',18)*k3); upd()      # pelvis rolls back and lifts at the end
         rot('spine1',R(OPT.get('bu_roll',18)*k3*0.6),'X'); rot('spine2',R(OPT.get('bu_roll',18)*k3*0.4),'X')      # upper back stays on the floor
         rot('neck',R(6),'X')
-        hf=R(110*k1-20*k2); kf=R(120*k1-120*k2); _supine_legs(hf,kf)
+        hf=R(110*k1-20*k2); kf=R(OPT.get('bu_kmin',8)+(120-OPT.get('bu_kmin',8))*(k1-k2)); _supine_legs(hf,kf)      # knees never fully straight: under 3 deg the hinge rule picks the other side and the thighs snapped +-30 deg (user: the muscles change between start and end)
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,0.035),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,-0.03))
+            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,OPT.get('bu_hz',0.05)),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,0.0))      # palms on the mat (were 13 mm under the floor)
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,YH-1.30,1.15),(0.0,YH+0.05,0.40),40))
 

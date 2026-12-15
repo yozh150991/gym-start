@@ -9,7 +9,7 @@ def _military_bench(YH,ST,BZ):
 
 def _behind_neck_press(seated):
     """barbell from the upper trapezius behind the head to locked arms overhead; wide overhand grip"""
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('supmax',60)      # natural twist here is -15..-20 deg: inside arm()'s iterations it crossed the -30 limit, flipped +360 and left the fist 11 cm off the bar at the bottom (user: grip and bar change at the lowest point)
     activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior','supraspinatus'))
     bb=barbell(0.20,1.0,1); YH=Y0; ST=0.45; PZ=ST+0.13
     if seated: _military_bench(YH,ST,OPT.get('mb_bz',1.02))
@@ -19,12 +19,12 @@ def _behind_neck_press(seated):
             reset(); rot('pelvis',R(-4),'X'); move('pelvis',(0,YH,PZ))
             for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.24,YH-0.46,0.068),(sgn*0.3,-1,0.4),(sgn*0.08,-0.93,-0.36))
         else: reset(); stand_legs(wx=0.16)
-        rot('neck',R(OPT.get('bn_neck',14)*(1-e)),'X'); sm=_shmid(); g={}      # head forward while the bar is behind it
-        lo=Vector((0,sm.y+OPT.get('bn_y',0.10),sm.z+OPT.get('bn_z',0.17))); hi=Vector((0,sm.y+0.03,sm.z+0.58)); c=lo.lerp(hi,e)
+        kh=smooth(min(1.0,max(0.0,(e-0.35)/0.5))); rot('neck',R(OPT.get('bn_neck',14)*(1-kh)),'X'); sm=_shmid(); g={}      # head stays forward until the bar is above it (it came back into the rising bar: bar through the back of the head at p 0.2-0.3)
+        lo=Vector((0,sm.y+OPT.get('bn_y',0.10),sm.z+OPT.get('bn_z',0.17))); hi=Vector((0,sm.y+0.03,sm.z+OPT.get('bn_top',0.545))); c=lo.lerp(hi,e); c.y=lo.y+(hi.y-lo.y)*e*e      # bar rises straight behind the head first, then drifts over it
         for sgn,s in ((1,'L'),(-1,'R')):
-            g[s]=arm(s,sgn,c+Vector((sgn*OPT.get('bn_w',0.33),0,0)),Vector((sgn*1.0,0.3,-0.7)),(0,-1,0.2),bar=(1,0,0))
+            g[s]=arm(s,sgn,c+Vector((sgn*OPT.get('bn_w',0.36),0,0)),Vector((sgn*1.0,0.3,-0.7)),(0,-1,0.2),bar=(1,0,0))
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.35,Y0+1.85,1.65),(0.0,Y0,1.20),42))
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('bn_cam',((2.35,Y0+1.85,1.65),(0.0,Y0,1.20),42))))
 
 @ex
 def seated_bb_behind_neck_press():
@@ -83,15 +83,18 @@ def incline_db_fly_twist():
     t=Vector((0,math.cos(A),math.sin(A))); nu=Vector((0,-math.sin(A),math.cos(A))); X=Vector((1,0,0))
     def pose(p):
         e=smooth(p); reset(); rot('pelvis',R(-90+30),'X'); move('pelvis',(0,YH,PZ)); rot('neck',R(-6),'X'); feet_floor(YH,0.40)
-        ph=R(6+68*e); g={}      # p=0: arms overhead, palms toward the face
+        g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); L=0.56
-            w=sh+X*sgn*math.sin(ph)*L+nu*math.cos(ph)*L+t*0.03
-            up=X*(-sgn*math.cos(ph))+nu*math.sin(ph); face=(t*0.9-X*sgn*0.35).normalized()      # palms toward the head (little fingers together) at the top
-            pd=face.lerp(up,e).normalized()
-            g[s]=arm(s,sgn,w,X*sgn*0.35+t*0.35-nu,pd)
+            sh=PB['upper'+s].head.copy(); L=OPT.get('fly_L',0.53)      # slight bend at the elbows
+            ph0=math.asin(max(-0.5,min(0.5,(OPT.get('fly_x0',0.145)-abs(sh.x))/L))); ph=ph0+(R(74)-ph0)*e      # p=0: dumbbells end to end over the chest, little fingers together (user: hands were wide apart at the top)
+            Zv=Vector((0,0,1)); Yh=Vector((0,1,0)); vu=nu.lerp(Zv,OPT.get('fly_vert',1.0)).normalized(); fh=t.lerp(Yh,OPT.get('fly_vert',1.0)).normalized()      # arc in the vertical plane: arms point straight up over the upper chest (perpendicular to the 30 deg pad they leaned over the face; user: arms looked crossed at the top)
+            w=sh+X*sgn*math.sin(ph)*L+vu*math.cos(ph)*L-fh*OPT.get('fly_dy',0.03)
+            up=X*(-sgn*math.cos(ph))+vu*math.sin(ph); face=fh      # palms toward the face (thumbs out, little fingers in)
+            pd=face.lerp(up,e).normalized(); bx=(X*sgn*(1-e)+fh*e).normalized()      # handle across the knuckles: along X at the top (dumbbells end to end), along the body at the bottom (palms up); X*sgn: with +X for both the right hand's mid-arc line was ~90 deg off its knuckles and the wrist deviation flipped (user: right arm jerks)
+            g[s]=arm(s,sgn,w,X*sgn*0.35+fh*0.35-vu,pd,bar=bx,tw=R(OPT.get('fly_tw0',-20)+(OPT.get('fly_tw1',-3)-OPT.get('fly_tw0',-20))*e))      # explicit twist: the bar-derived palm flipped the right forearm (-42 -> 172)
+            if OPT.get('flydbg'): print('FLY',s,'p %.3f'%p,'KA',tuple(round(v,2) for v in KA[s]),'bx',tuple(round(v,2) for v in bx),'hand',tuple(round(v,2) for v in (PB['hand'+s].tail-PB['hand'+s].head).normalized()))
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.55,YH-1.55,1.85),(0.0,YH+0.18,0.78),44))
+    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=tuple(OPT.get('fly_cam',((1.15,YH-2.75,1.65),(0.0,YH+0.10,0.98),58))))
 
 @ex
 def single_arm_cable_crossover():
