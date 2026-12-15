@@ -423,6 +423,8 @@
 > `side-lat-front-raise` (цикл), `standing-one-arm-cable-curl`, `front-cable-raise`, `low-pulley-delt-raise`. Аліаси: `Alternate_Incline_Dumbbell_Curl` → `incline-db-curl`, `Front_Barbell_Squat` → `front-squat`, `Barbell_Squat_To_A_Bench` → `box-squat`, `Straight-Arm_Dumbbell_Pullover` → `db-pullover`. Разом 219 анімацій.
 > **v56, партія 23 (anim-v33):** `standing-inner-curl`, `cable-one-arm-pushdown`, `external-rotation-cable`, `cable-internal-rotation`, `high-cable-curl`, `tate-press`,
 > `alt-heel-touchers` (цикл), `decline-crunch`, `standing-palms-in-press`, `seated-bent-tri-ext`. Аліаси: `Power_Partials` → `lateral-raise`, `Close-Grip_EZ-Bar_Press` → `close-grip-bench`, `Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension` → `seated-bent-tri-ext`, `Overhead_Cable_Curl` → `high-cable-curl`. Разом 229 анімацій.
+> **v56, партія 24 (anim-v34):** `front-delt-raise-overhead`, `bb-front-raise-overhead`, `rear-delt-head-on-bench`, `curl-over-incline-bench`, `flat-bench-cable-fly`, `incline-cable-fly`,
+> `lying-cable-curl`, `seated-cable-shoulder-press`, `leg-lift`, `alt-deltoid-raise` (цикл). Аліаси: `Lying_Rear_Delt_Raise`, `Dumbbell_Lying_One-Arm_Rear_Lateral_Raise` → `lying-rear-lateral`. Разом 239 анімацій.
 
 ---
 
