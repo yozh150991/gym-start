@@ -42,8 +42,8 @@ def cable_one_arm_pushdown():
     def pose(p):
         e=smooth(p); reset(); spine(OPT.get('op_sp',8)); rot('neck',R(-6),'X'); stand_legs(); g={}; lu,lf=_arm_len()
         D=Vector((0,0,-1)); Fw=Vector((0,-1,0)); sh=PB['upperR'].head.copy(); E_=sh+Vector((-0.03,-0.02,-lu))
-        th=R(OPT.get('op_t0',118)-OPT.get('op_rng',110)*e); f=(D*math.cos(th)+Fw*math.sin(th)).normalized(); pd=(Fw*math.cos(th)-D*math.sin(th)).normalized()      # palm on the flexion side: up at the top, forward at the bottom
-        g['R']=_pin_arm('R',-1,E_,f,lf,pd,sq=0.04,bend=Fw,bar=(1,0,0))
+        th=R(OPT.get('op_t0',118)-OPT.get('op_rng',100)*e); f=(D*math.cos(th)+Fw*math.sin(th)).normalized(); pd=(Fw*math.cos(th)-D*math.sin(th)).normalized()      # palm on the flexion side: up at the top, forward at the bottom
+        g['R']=_pin_arm('R',-1,E_,f,lf,pd,sq=0.04,bend=Fw,bar=(1,0,0))      # ends at 18 deg: at 8 deg the near-straight arm missed by 13 mm and snapped (tools/jerkscan.py)
         _waist_hand('L',1)
         return dict(g=g)
     return dict(F=F,pose=pose,update=_dhandle_upd(st,pp,hdl,c1,s='R'),cam=((-2.85,Y0-1.65,1.55),(0.0,Y0-0.30,1.05),42))

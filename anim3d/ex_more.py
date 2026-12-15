@@ -267,7 +267,7 @@ def smith_incline():
                 for y in (-0.06,0.06): box('rail',(sx*0.66,st0['c'].y+y,1.10),(0.045,0.045,2.20),STEEL)
                 box('rbase',(sx*0.66,st0['c'].y,0.03),(0.12,0.70,0.06),STEEL)
             box('top',(0,st0['c'].y,2.20),(1.45,0.18,0.07),STEEL)
-        c=st0['c']+Vector((0,0,0.50*e)); g={}
+        c=st0['c']+Vector((0,0,OPT.get('si_up',0.37)*e)); g={}      # 0.50 was past full reach: fists up to 7 cm off the bar at the top, snapping (tools/jerkscan.py)
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.36,0,0)),Vector((sgn*0.9,-0.1,-0.75)).lerp(Vector((sgn*0.9,0.0,-0.4)),e),(0,-0.5,-0.5),sq=0.05,bar=(1,0,0))
         return dict(g=g)
     def update(st_,p):

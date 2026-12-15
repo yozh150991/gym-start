@@ -180,3 +180,9 @@ v2 після скарги на ривок), incline_bench_pull, lying_cambered_
 seated_cg_conc_bb_curl (передпліччя по конусу — кисті на сталій відстані), smith_reverse_calf_raise (п'ятка — вісь обертання),
 standing_bradford_press (цикл, кубічна Безьє спереду → над головою → за голову). Аліаси: Speed_Squats → back-squat,
 Box_Squat_with_Chains → box-squat.
+
+## 15.12 — прогін `tools/jerkscan.py` по всій бібліотеці (289), результат у `jerkscan_2026-12-15.txt`
+15 підозр. Справжні зриви IK (кулак не дотягується, потім «стрибає»; видно як `grip err` > 1 см): drag_curl (старт 0.74 → 0.78),
+cable_one_arm_pushdown (кінець 8° → 18°), smith_incline (хід 0.50 → 0.37), перероблено (черга `fx2.txt`, anim-v41).
+Решта — зміни швидкості на межах фаз (cuban_press, zottman_preacher_curl), цикли зі зміною ніг (mountain_climbers,
+farmers_walk), чергування рук (alt_kb_press) або шум рендера; `grip err` і поворот там стабільні.

@@ -49,7 +49,7 @@ def drag_curl():
     def fy(z): return float(np.interp(z,ZS,YS))
     def pose(p):
         e=smooth(p); reset(); spine(2); stand_legs(); g={}
-        z=OPT.get('dg_z0',0.74)+(OPT.get('dg_z1',1.20)-OPT.get('dg_z0',0.74))*e; c=Vector((0,fy(z)-OPT.get('dg_gap',0.03),z))      # bar centre just in front of the body surface at that height
+        z=OPT.get('dg_z0',0.78)+(OPT.get('dg_z1',1.20)-OPT.get('dg_z0',0.78))*e; c=Vector((0,fy(z)-OPT.get('dg_gap',0.03),z))      # bar centre just in front of the body surface at that height; start 0.78 (at 0.74 the arms were at full reach and the right fist missed the bar by 13 mm at p 0.1: tools/jerkscan.py)
         for sgn,s in ((1,'L'),(-1,'R')):
             g[s]=arm(s,sgn,c+Vector((sgn*0.21,0,0)),(sgn*0.25,1.0,-0.2),Vector((0,-1,0)).lerp(Vector((0,-0.3,1)),e),sq=0.04,bar=(1,0,0))
         return dict(g=g)

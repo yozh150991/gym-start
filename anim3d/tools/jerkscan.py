@@ -8,6 +8,7 @@ for ex in sys.argv[1:]:
     def L(p):
         a = cv2.imread(p, cv2.IMREAD_UNCHANGED); al = a[:, :, 3:4] / 255.0
         return (a[:, :, :3] * al + 200 * (1 - al)).astype(np.int16)
+    if len(fs) < 4: print(ex, 'no-frames'); continue
     f = [L(p) for p in fs]; H, W = f[0].shape[:2]; G = 4; hits = []
     for gy in range(G):
         for gx in range(G):
