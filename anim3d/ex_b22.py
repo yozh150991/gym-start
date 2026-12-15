@@ -1,9 +1,9 @@
 # ex_b22.py — batch 22 (exec'd by ex_an.py after ex_b21.py; shares its globals)
 # World: body faces -Y in rest; Y0/ZH = hip-root y/z. Rules: RULES.md. Comments only at the END of a line (RULES: comment swallow).
 
-def _side_tower(sx,ty,ZP,F=-0.005):
+def _side_tower(sx,ty,ZP,F=-0.005,X=1.08):
     """weight tower beside the athlete (sx=+1: on the left, -1: on the right) with a pulley carriage at height ZP on its inner upright"""
-    x0=sx*1.08; st=Stack(ty,F,2.10,x0=x0); xi=x0-sx*0.22; pp=Vector((xi,ty-0.10,ZP))
+    x0=sx*X; st=Stack(ty,F,2.10,x0=x0); xi=x0-sx*0.22; pp=Vector((xi,ty-0.10,ZP))
     box('carr',(xi,ty-0.05,ZP),(0.08,0.10,0.14),STEEL); pulley(tuple(pp))
     cable((xi,ty-0.10,ZP+0.05),(xi,ty-0.10,F+2.10-0.06)); cable((xi,ty-0.10,F+2.10-0.06),(x0,ty,F+2.10-0.06))
     return st,pp
