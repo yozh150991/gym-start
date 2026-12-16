@@ -449,6 +449,10 @@
 > `cable-rope-rear-delt-row`; аліаси: жими/тяги/присідання з ланцюгами й гумами, гирьові жими, варіанти згинань зап'ясть.
 > Перерендер `reverse-barbell-curl`, `reverse-cable-curl`, `standing-db-reverse-curl` (світились гомілки: ключ `extensor digitorum`
 > збігався з `extensor digitorum longus`) і `drag-curl` (задній дельт не світився: неіснуюча назва).
+> **v56, партія 32 (anim-v45):** `reverse-machine-flyes`, `machine-preacher-curl`, `incline-cable-chest-press`, `seated-one-arm-cable-row`,
+> `low-pulley-row-to-neck`, `standing-overhead-bb-tri-ext`, `incline-bb-tri-ext` (коротка спинка — гриф проходить за головою над нею),
+> `cable-incline-tri-ext`, `pulldown-behind-neck`, `cable-palms-up-wrist-curl`; аліаси: Cable_Wrist_Curl, Dumbbell_Raise → db-upright-row,
+> Double_Kettlebell_Push_Press → push-press.
 
 ---
 
