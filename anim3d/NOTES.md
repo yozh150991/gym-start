@@ -216,3 +216,12 @@ standing_overhead_bb_tri_ext і incline_bb_tri_ext (`_overhead_ext`, `_short_inc
 cable_incline_tri_ext (розгинання вниз до стегон, блок високо за головою — трос над обличчям), pulldown_behind_neck (блок трохи
 позаду голови, голова вперед), cable_palms_up_wrist_curl (`_wrist_curl(True, cab=True)`; параметр не можна називати `cable` —
 він затуляє функцію `cable()`). Аліаси: Cable_Wrist_Curl, Dumbbell_Raise → db-upright-row, Double_Kettlebell_Push_Press → push-press.
+
+## 16.12 — партія 33, `ex_b32.py` / `b32.txt` (anim-v46, 328 відео)
+calf_machine_shrug (подушки на верху плечей: `upper.head` + 5 см, ззовні від шиї; вищі — в щелепі), leverage_shrug (платформа
+тренажера позаду стоп), pull_through (руки звисають з плечей під кутом −21°…+9°; ближчий блок — трос між ногами нижче промежини),
+wide_grip_rear_pullup (`_pull_body`: тіло перед перекладиною; вільний поворот передпліч ішов у супінацію −32 → `hinge` 1 + `tw` 14),
+v_bar_pullup, lying_cg_bb_tri_ext_behind_head (лава L 1.0 зміщена: гриф падає за її край, ноги поза її ніжкою),
+straight_bar_bench_mid_rows (менші млинці 0.17), standing_low_pulley_one_arm_tri_ext (права рука тримає ліве плече),
+cable_reverse_crunch (манжета як D-кільце спереду щиколотки; руки за головою → шия 38°), smith_machine_hip_raise.
+Аліас Low_Cable_Triceps_Extension → cable-lying-tri-ext.
