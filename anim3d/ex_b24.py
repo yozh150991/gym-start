@@ -172,7 +172,7 @@ def kneeling_cable_crunch_twist():
         tw=R(OPT.get('kt_tw',22))*(kL-kR)
         for b in ('spine2','spine3','chest'): rot(b,tw/3,(PB[b].tail-PB[b].head).normalized())      # kL: right shoulder turns down toward the left knee
         rot('neck',R(10+14*k),'X')
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.12,Y0+0.36,0.075),(0,-1,-1.2),(0,0.85,-0.50)); aim('toe'+s,(0,0.9,-0.3))
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.12,Y0+0.36,OPT.get('kn_az',0.085)),(0,-1,-1.2),tuple(OPT.get('kn_fd',(0,0.97,-0.25)))); aim('toe'+s,tuple(OPT.get('kn_td',(0,1,0.0))))      # feet flatter behind: pointing down, the toes went 3.7-4.9 cm into the floor (FLOOR check)
         g={}; Th=tf('head').to_3x3(); hup=(Th@Vector((0,0,1))).normalized(); hfw=(Th@Vector((0,-1,0))).normalized(); hcen=PB['head'].head+hup*0.09
         Tc=tf('chest').to_3x3(); hx=(Th@Vector((1,0,0))).normalized()
         for sgn,s in ((1,'L'),(-1,'R')):

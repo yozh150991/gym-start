@@ -200,12 +200,12 @@ def single_leg_glute_bridge():
     def hipz(ph): return D_*math.sin(ph)+0.142*math.cos(ph)
     def pose(p):
         ph=PM*smooth(p); h=hipz(ph); yh=YS-D_*math.cos(ph)+0.122*math.sin(ph)
-        reset(); rot('pelvis',R(-90)-ph,'X'); move('pelvis',(0,yh,h)); aim('neck',Vector((0,1,0.0)).lerp(Vector((0,1,0.30)),p)); aim('head',(0,1,0.0))
+        reset(); rot('pelvis',R(-90)-ph,'X'); move('pelvis',(0,yh,h)); aim('neck',Vector((0,1,OPT.get('gb_n0',0.25))).lerp(Vector((0,1,OPT.get('gb_n1',0.60))),p)); aim('head',(0,1,OPT.get('gb_h',0.25)))      # head lifted a little: aimed flat it sank 2-3.6 cm into the floor (FLOOR check)
         yk=YS-D_*math.cos(PM)+0.122*math.sin(PM)-0.41*math.cos(PM)
         leg('L',1,(0.13,yk,0.07),(0.15,-0.4,1.0))
         Tp=tf('pelvis').to_3x3(); up_=(Tp@Vector((0,0,1))).normalized(); fw_=(Tp@Vector((0,-1,0))).normalized()      # pelvis frame: 'up' toward the head, 'fw' toward the ceiling
         aim('thighR',(fw_*0.80+up_*0.60+Vector((-0.08,0,0))).normalized()); aim('shinR',(fw_*0.15-up_*1.0).normalized()); aim('footR',(fw_*0.9-up_*0.2).normalized())      # knee pulled toward the chest
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,0.035),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,-0.03))
+            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,OPT.get('fh_z',0.05)),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,0.0))      # palms on the mat (were up to 18 mm under the floor)
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,Y0-1.35,1.25),(0.0,Y0+0.15,0.30),44))

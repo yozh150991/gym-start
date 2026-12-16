@@ -20,7 +20,7 @@ def decline_push_up():
         if 'HY' not in C_: _bisect(body,R(70),R(125),hi); C_['HY']=_shmid().y-0.02
         _bisect(body,R(70),R(125),lo+(hi-lo)*(1-e))
         for sgn,s in ((1,'L'),(-1,'R')):
-            _flat_palm(s,sgn,Vector((sgn*HX,C_['HY'],0.06)),Vector((sgn*0.12,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-0.012,(sgn*1.0,0.45,0.35),(0,1,0),bar=(1,0,0))
+            _flat_palm(s,sgn,Vector((sgn*HX,C_['HY'],0.06)),Vector((sgn*0.12,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-0.012-OPT.get('pu_lift',0.022),(sgn*1.0,0.45,0.35),(0,1,0),bar=(1,0,0))      # palms on the mat (were 18 mm under the floor)
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,Y0-1.95,1.20),(0.0,Y0+0.25,0.32),44))
 
@@ -114,7 +114,7 @@ def leg_pull_in():
             A=hip+Vector((sgn*0.02,0,0))+dt*lt+ds*ls*0.99
             leg(s,sgn,A,(sgn*0.15,0.3,1.0),(ds+Vector((0,-0.1,0.25))).normalized())
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,0.035),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,-0.03))
+            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,OPT.get('fh_z',0.05)),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,0.0))      # palms on the mat (were up to 18 mm under the floor)
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,YH-1.45,1.25),(0.0,YH-0.10,0.30),42))
 

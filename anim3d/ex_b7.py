@@ -43,7 +43,7 @@ def cable_crunch():
     activate(('rectus abdominis',),('external oblique','internal oblique'))
     rp=_rope(); c1=cable((0,0,0),(0,0,1)); L0=[None]
     def legs():
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.12,Y0+0.36,0.075),(0,-1,-1.2),(0,0.85,-0.50)); aim('toe'+s,(0,0.9,-0.3))
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.12,Y0+0.36,OPT.get('kn_az',0.085)),(0,-1,-1.2),tuple(OPT.get('kn_fd',(0,0.97,-0.25)))); aim('toe'+s,tuple(OPT.get('kn_td',(0,1,0.0))))      # feet flatter behind: pointing down, the toes went 3.7-4.9 cm into the floor (FLOOR check)
     def pose(p):
         e=smooth(p); reset(); move('pelvis',(0,Y0+0.0,OPT.get('ck_z',0.47))); rot('pelvis',R(OPT.get('ck_hip',14)),'X')
         spine(OPT.get('ck_t0',6)+OPT.get('ck_rng',58)*e,(0.0,0.34,0.34,0.32)); rot('neck',R(10+14*e),'X'); legs(); g={}

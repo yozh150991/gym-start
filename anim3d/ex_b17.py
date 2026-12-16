@@ -143,14 +143,14 @@ def cross_body_crunch():
         supine(PZ,YH); tw=R(OPT.get('cb_tw',26))*(kL-kR)
         for b in ('spine2','spine3','chest'): rot(b,tw/3,(PB[b].tail-PB[b].head).normalized())      # right shoulder rises toward the left knee (and back)
         for b,kk in (('spine2',10),('spine3',12),('chest',10)): rot(b,R(kk*k),'X')
-        rot('neck',R(6+14*k),'X')
+        rot('neck',R(OPT.get('cb_n0',26)+6*k),'X')      # head resting on the hands (from 6 deg the hands were 5 cm into the floor)
         for sgn,s,kk in ((1,'L',kL),(-1,'R',kR)):
             hip=PB['thigh'+s].head.copy(); a0=Vector((sgn*0.14,hip.y-0.42,0.07)); a1=Vector((sgn*0.10,hip.y-OPT.get('cb_ay',0.20),OPT.get('cb_az',0.34)))
             leg(s,sgn,a0.lerp(a1,kk),(sgn*0.2,-0.4,1.0),Vector((sgn*0.05,-0.93,-0.36)).lerp(Vector((0,-0.55,-0.2)),kk))
         Th=tf('head')
         for sgn,s in ((1,'L'),(-1,'R')):      # hands loosely behind the head, elbows out (as in sit_up)
-            w=Th@Vector((sgn*0.055,OPT.get('su_hy',0.085),OPT.get('su_hz',1.55)))
-            arm(s,sgn,w,(Th.to_3x3()@Vector((sgn*1.0,-0.35,0.1))),Th.to_3x3()@Vector((-sgn*0.3,-1.0,0.0)),grab=False)
+            w=Th@Vector((sgn*0.055,OPT.get('su_hy',0.075),OPT.get('su_hz',1.55)))
+            arm(s,sgn,w,(Th.to_3x3()@Vector((sgn*1.0,-0.35,0.1))),Th.to_3x3()@Vector((-sgn*0.3,-1.0,0.0)),grab=False,tw=R(OPT.get('su_tw',172)))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,YH-1.45,1.30),(0.0,YH+0.10,0.32),42))
 

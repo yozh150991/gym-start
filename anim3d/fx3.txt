@@ -1,0 +1,24 @@
+push_up|Віджимання|ps41.txt|pull
+push_up_close|Віджимання з вузькою постановкою рук|ps41.txt|pull
+push_up_wide|Віджимання широким хватом|ps41.txt|pull
+decline_push_up|Віджимання з піднятими ногами|ps41.txt|pull
+incline_push_up|Віджимання від підвищення|ps41.txt|pull
+incline_pushup_close|Віджимання від підвищення вузьким хватом|ps41.txt|pull
+incline_pushup_wide|Віджимання від підвищення широким хватом|ps41.txt|pull
+mountain_climbers|Скелелаз|ps41.txt|pull
+kneeling_high_pulley_row|Тяга верхнього блока на колінах|ps41.txt|pull
+kneeling_single_arm_row|Тяга верхнього блока однією рукою на колінах|ps41.txt|pull
+kneeling_cable_crunch_twist|Скручування на колінах на блоці з поворотами|ps64c.txt|cycle1
+cable_crunch|Скручування на блоці на колінах|ps41.txt|pull
+sit_up|Підйом корпусу з положення лежачи|ps41.txt|pull
+cross_body_crunch|Діагональні скручування|ps48c.txt|cycle2
+oblique_crunches|Скручування на косі мязи живота з ногами на лаві|ps41.txt|pull
+reverse_crunch|Зворотні скручування|ps41.txt|pull
+leg_pull_in|Підтягування колін до грудей лежачи|ps41.txt|pull
+lying_leg_raise|Підйоми ніг лежачи|ps41.txt|pull
+glute_bridge|Сідничний місток|ps41.txt|pull
+single_leg_glute_bridge|Сідничний місток на одній нозі|ps41.txt|pull
+barbell_glute_bridge|Сідничний місток зі штангою|ps41.txt|pull
+oblique_floor_crunch|Бокові скручування на підлозі|ps41.txt|pull
+side_plank|Бічна планка|ps41.txt|pull
+superman|Супермен|ps41.txt|pull

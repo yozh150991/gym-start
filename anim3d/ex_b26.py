@@ -115,20 +115,21 @@ def zottman_preacher_curl():
 def oblique_crunches():
     # Oblique_Crunches: lying with the calves up on a bench, right hand beside the head, left arm on the floor; curl the right shoulder
     # up and across toward the left knee, lower back
+    OPT.setdefault('pronfix',1)      # the floor hand twisted to -155 (supination past the limit)
     YH=Y0; PZ=0.142; floor_mat(YH+0.20); built={}
     activate(('external oblique right','internal oblique left'),('rectus abdominis','external oblique left'))
     def pose(p):
         e=smooth(p); supine(PZ,YH); tw=R(OPT.get('oc_tw',24))*e
         for b in ('spine2','spine3','chest'): rot(b,tw/3,(PB[b].tail-PB[b].head).normalized())      # right shoulder turns up toward the left knee
         for b,kk in (('spine2',9),('spine3',11),('chest',9)): rot(b,R(kk*e),'X')
-        rot('neck',R(8+12*e),'X')
+        rot('neck',R(OPT.get('oc_n0',26)+4*e),'X')      # head resting on the hand (from 8 deg the hand was 5 cm into the floor)
         for sgn,s in ((1,'L'),(-1,'R')):
             hip=PB['thigh'+s].head.copy(); A=Vector((sgn*0.12,hip.y-0.40,OPT.get('oc_bz',0.40)+0.075))
             if 'bench' not in built: built['bench']=1; box('obench',(0,hip.y-0.46,OPT.get('oc_bz',0.40)/2),(0.62,0.32,OPT.get('oc_bz',0.40)),PAD)
             leg(s,sgn,A,(sgn*0.1,0.0,1.0),(sgn*0.05,-0.40,0.92))      # calves resting on the bench, knees bent ~90 deg
         Th=tf('head'); Rh=Th.to_3x3()
-        arm('R',-1,Th@Vector(tuple(OPT.get('oc_hand',(-0.075,0.085,1.55)))),Rh@Vector((-1.0,-0.35,0.1)),Rh@Vector((0.3,-1.0,0.0)),grab=False)      # hand behind the head (as in sit_up), elbow out
-        shL=PB['upperL'].head.copy(); arm('L',1,Vector((0.30,shL.y-0.30,0.045)),(1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand('L',(0.05,-1,-0.03))
+        arm('R',-1,Th@Vector(tuple(OPT.get('oc_hand',(-0.075,0.075,1.55)))),Rh@Vector((-1.0,-0.35,0.1)),Rh@Vector((0.3,-1.0,0.0)),grab=False)      # hand behind the head (as in sit_up), elbow out
+        shL=PB['upperL'].head.copy(); arm('L',1,Vector((0.30,shL.y-0.30,OPT.get('oc_lz',0.06))),(1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand('L',(0.05,-1,0.0))      # palm on the mat, not 14 mm under it
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.25,YH-1.55,1.30),(0.0,YH+0.05,0.35),42))
 

@@ -146,11 +146,11 @@ def glute_bridge():
     def hipz(ph): return D_*math.sin(ph)+0.142*math.cos(ph)
     def pose(p):
         ph=PM*smooth(p); h=hipz(ph); yh=YS-D_*math.cos(ph)+0.122*math.sin(ph)
-        reset(); rot('pelvis',R(-90)-ph,'X'); move('pelvis',(0,yh,h)); aim('neck',Vector((0,1,0.0)).lerp(Vector((0,1,0.30)),p)); aim('head',(0,1,0.0))
+        reset(); rot('pelvis',R(-90)-ph,'X'); move('pelvis',(0,yh,h)); aim('neck',Vector((0,1,OPT.get('gb_n0',0.25))).lerp(Vector((0,1,OPT.get('gb_n1',0.60))),p)); aim('head',(0,1,OPT.get('gb_h',0.25)))      # head lifted a little: aimed flat it sank 2-3.6 cm into the floor (FLOOR check)
         yk=YS-D_*math.cos(PM)+0.122*math.sin(PM)-0.41*math.cos(PM)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.13,yk,0.07),(sgn*0.15,-0.4,1.0))
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,0.035),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,-0.03))
+            sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.25,sh.y-0.50,OPT.get('fh_z',0.05)),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,0.0))      # palms on the mat (were up to 18 mm under the floor)
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.45,Y0-1.35,1.25),(0.0,Y0+0.15,0.30),44))
 
@@ -177,7 +177,7 @@ def side_plank():
     OPT.setdefault('pronfix',1)      # forearm on the pronation side only (tools/twcheck.sh)
     floor_mat(Y0,0.70,2.0) if False else box('mat',(-0.25,Y0-0.05,0.006),(2.0,0.70,0.012),MATM,None,0.003)
     activate(('external oblique','rectus abdominis'),('gluteus medius','gluteus maximus','quadratus lumborum','acromial part of&deltoid','serratus anterior'))
-    SHZ=0.325; ANK=0.05
+    SHZ=OPT.get('sp_shz',0.34); ANK=OPT.get('sp_ank',0.065)
     def body_at(a,pz,px=0.0):
         reset(); rot('pelvis',R(-90)+a,'Y'); move('pelvis',(px,Y0,pz))
     def solve(a):     # pelvis height that puts the right shoulder at SHZ for torso angle a
@@ -191,8 +191,8 @@ def side_plank():
     def pose(p):
         e=smooth(p); a=A1*e+R(30)*(1-e); pz=solve(a); body_at(a,pz)
         dx=shx-PB['upperR'].head.x; move('pelvis',(dx,Y0,pz))
-        for sgn,s,ak in ((1,'L',ankL),(-1,'R',ankR)): leg(s,sgn,ak,(0,-1,0.2),(-0.25,-0.75,-0.6) if s=='R' else (-0.25,-0.75,-0.3))
-        sh=PB['upperR'].head.copy(); arm('R',-1,Vector((sh.x-0.02,sh.y-0.25,0.045)),(0,0.3,-1),(0,1,0),curl=FLAT,grab=False); flat_hand('R',(0,-1,-0.04))
+        for sgn,s,ak in ((1,'L',ankL),(-1,'R',ankR)): leg(s,sgn,ak,(0,-1,0.2),tuple(OPT.get('sp_fR',(-0.1,-0.99,0.0))) if s=='R' else tuple(OPT.get('sp_fL',(-0.1,-0.99,0.0))))      # feet forward on their outer edges: aimed down the lower foot was 8 cm in the floor
+        sh=PB['upperR'].head.copy(); arm('R',-1,Vector((sh.x-0.02,sh.y-0.25,OPT.get('sp_wz',0.06))),(0,0.3,-1),(0,1,0),curl=FLAT,grab=False); flat_hand('R',(0,-1,-0.04))
         shL=PB['upperL'].head.copy(); up_=shL+Vector((0.0,-0.02,0.57)); arm('L',1,up_,(0,1,0.2),(0,-1,0),curl=FLAT,grab=False); flat_hand('L',(0,-0.05,1))
         rot('neck',R(-4),'Y')
         return {}
@@ -247,7 +247,7 @@ def superman():
         for b,k in (('spine1',5),('spine2',6),('spine3',6),('chest',4)): rot(b,R(-k*e),'X')
         rot('neck',R(-8-8*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')):
-            hip=PB['thigh'+s].head.copy(); leg(s,sgn,(sgn*0.11,hip.y+0.76,0.075+0.13*e),(0,0,-1),(0,0.35,-0.94))
+            hip=PB['thigh'+s].head.copy(); leg(s,sgn,(sgn*0.11,hip.y+0.76,OPT.get('sm_az',0.085)+0.13*e),(0,0,-1),tuple(OPT.get('sm_fd',(0,0.94,-0.30))))      # feet lie back along the floor: pointing down they went 10 cm into it (FLOOR check)
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*0.24,sh.y-0.56,0.045+0.17*e),(sgn*0.5,0,1),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.05+0.15*e))
         return {}
@@ -656,14 +656,14 @@ def push_up():
     def body(beta):
         reset(); rot('pelvis',beta,'X'); move('pelvis',(0,Y0,ZH)); rot('neck',R(-14),'X'); rot('head',R(-6),'X')
         for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,PB['thigh'+s].tail-PB['thigh'+s].head); aim('foot'+s,(0,-0.30,-0.95)); aim('toe'+s,(0,-1,0.15))
-        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,0.012-toe.z)))
+        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,OPT.get('toe_z',0.046)-toe.z)))      # toe-tip bone 4.6 cm up: at 1.2 cm the toes sank 3.4 cm into the floor (FLOOR check)
         return _shmid().z
     def pose(p):
         e=smooth(p)
         if HY[0] is None: _bisect(body,R(45),R(89),OPT.get('puhi',0.555)); HY[0]=_shmid().y-0.01
         _bisect(body,R(45),R(89),OPT.get('pulo',0.215)+(OPT.get('puhi',0.555)-OPT.get('pulo',0.215))*e)
         for sgn,s in ((1,'L'),(-1,'R')):
-            arm(s,sgn,Vector((sgn*0.25,HY[0],0.052)),(sgn*0.55,1.0,0.35),OPT.get('pu_pdir',(0,1,0)),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))      # palm faces the feet before the wrist extends: pdir must not lie along the vertical forearm, or the twist flips sign between frames
+            arm(s,sgn,Vector((sgn*0.25,HY[0],OPT.get('pu_wz',0.062))),(sgn*0.55,1.0,0.35),OPT.get('pu_pdir',(0,1,0)),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))      # palm faces the feet before the wrist extends: pdir must not lie along the vertical forearm, or the twist flips sign between frames
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-1.85,1.05),(0.0,Y0+0.10,0.30),48))
 
@@ -819,7 +819,7 @@ def lying_leg_raise():
             d2=Vector((0,-math.cos(a-R(4)),math.sin(a-R(4)))); aim('shin'+s,d2)
             ant=Vector((0,math.sin(a),math.cos(a))); aim('foot'+s,ant+d2*0.9)
         for sgn,s in ((1,'L'),(-1,'R')):
-            hip=PB['thigh'+s].head.copy(); arm(s,sgn,Vector((sgn*0.25,hip.y+0.06,0.045)),(sgn*0.3,0.2,1.0),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))
+            hip=PB['thigh'+s].head.copy(); arm(s,sgn,Vector((sgn*0.25,hip.y+0.06,OPT.get('fh_z',0.055))),(sgn*0.3,0.2,1.0),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(0,-1,0.0))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,YH-1.65,1.15),(0.0,YH-0.12,0.38),40))
 
@@ -1013,7 +1013,7 @@ def mountain_climbers():
     def body(beta):
         reset(); rot('pelvis',beta,'X'); move('pelvis',(0,Y0,ZH)); rot('neck',R(-14),'X'); rot('head',R(-6),'X')
         for sgn,s in ((1,'L'),(-1,'R')): aim('foot'+s,(0,-0.30,-0.95)); aim('toe'+s,(0,-1,0.15))
-        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,0.012-toe.z)))
+        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,OPT.get('toe_z',0.046)-toe.z)))      # toe-tip bone 4.6 cm up: at 1.2 cm the toes sank 3.4 cm into the floor (FLOOR check)
         return _shmid().z
     def pose(p):
         e=smooth(p)
@@ -1035,6 +1035,6 @@ def mountain_climbers():
                 rot('thigh'+s,-R(OPT.get('mc_hip',130))*k,X); rot('shin'+s,R(OPT.get('mc_knee',140))*(1-(1-k)**2),X)      # the heel lifts first (knee leads the hip), so the foot never drags through the mat
                 rot('foot'+s,R(OPT.get('mc_ank',-35))*k,X); rot('toe'+s,R(OPT.get('mc_toe',20))*k,X)
         for sgn,s in ((1,'L'),(-1,'R')):
-            arm(s,sgn,Vector((sgn*0.25,HY[0],0.052)),(sgn*0.55,1.0,0.35),OPT.get('pu_pdir',(0,1,0)),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))      # palm faces the feet before the wrist extends: pdir must not lie along the vertical forearm, or the twist flips sign between frames
+            arm(s,sgn,Vector((sgn*0.25,HY[0],OPT.get('pu_wz',0.062))),(sgn*0.55,1.0,0.35),OPT.get('pu_pdir',(0,1,0)),curl=FLAT,grab=False); flat_hand(s,(0,-1,-0.04))      # palm faces the feet before the wrist extends: pdir must not lie along the vertical forearm, or the twist flips sign between frames
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-1.85,1.05),(0.0,Y0+0.10,0.30),48),glowf=lambda q:0.9)      # the legs work in turn: glow stays on

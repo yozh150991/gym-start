@@ -193,3 +193,8 @@ reverse_flyes_ext_rotation, lying_cg_bar_curl_high_pulley (плечі 20 → 32�
 (тіло рівне від носків, спирається на гриф: body_tricep_press, incline_pushup_reverse_grip; низькі стійки й камера збоку —
 високі стійки закривали тіло), bb_hack_squat (кисті на повній довжині руки до точки за сідницями, долоні назад),
 spell_caster (цикл; лікті назовні — інакше передпліччя в тулубі), cable_iron_cross. Аліас Flexor_Incline_Dumbbell_Curls → incline-db-curl.
+
+## 16.12 — перевірка підлоги, черга `fx3.txt` (24 відео, anim-v43)
+push_up ×4 (включно з decline), incline ×3, mountain_climbers, kneeling ×4 (_kneel_tall і копії в cable_crunch / twist),
+sit_up, cross_body_crunch, oblique_crunches (+ `pronfix`: нижня кисть була −155°), reverse_crunch, leg_pull_in,
+lying_leg_raise, glute bridges ×3, oblique_floor_crunch, side_plank, superman. Значення — у RULES.md.

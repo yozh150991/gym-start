@@ -143,7 +143,7 @@ def incline_push_up():
     def body(beta,TY):
         reset(); rot('pelvis',beta,'X'); move('pelvis',(0,Y0,ZH)); rot('neck',R(-10),'X')
         for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,PB['thigh'+s].tail-PB['thigh'+s].head); aim('foot'+s,(0,-0.30,-0.95)); aim('toe'+s,(0,-1,0.15))
-        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,0.012-toe.z)))
+        upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,OPT.get('toe_z',0.046)-toe.z)))      # toe-tip bone 4.6 cm up: at 1.2 cm the toes sank 3.4 cm into the floor (FLOOR check)
         return PB['upperL'].head.copy()
     W0=lambda: Vector((0.27,HB-0.075,C_.get('wz',BT+0.03)))
     def solve(e_,TY):
@@ -243,7 +243,7 @@ def barbell_glute_bridge():
     def hipz(ph): return D_*math.sin(ph)+0.142*math.cos(ph)
     def pose(p):
         ph=PM*smooth(p); h=hipz(ph); yh=YS-D_*math.cos(ph)+0.122*math.sin(ph)
-        reset(); rot('pelvis',R(-90)-ph,'X'); move('pelvis',(0,yh,h)); aim('neck',Vector((0,1,0.0)).lerp(Vector((0,1,0.30)),p)); aim('head',(0,1,0.0))
+        reset(); rot('pelvis',R(-90)-ph,'X'); move('pelvis',(0,yh,h)); aim('neck',Vector((0,1,OPT.get('gb_n0',0.25))).lerp(Vector((0,1,OPT.get('gb_n1',0.60))),p)); aim('head',(0,1,OPT.get('gb_h',0.25)))      # head lifted a little: aimed flat it sank 2-3.6 cm into the floor (FLOOR check)
         yk=YS-D_*math.cos(PM)+0.122*math.sin(PM)-0.41*math.cos(PM)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.17,yk,0.07),(sgn*0.2,-0.4,1.0))
         TP=tf('pelvis'); c=TP@Vector((0,-OPT.get('bg_cy',0.274),OPT.get('bg_cz',0.815))); ax=Vector((1,0,0)); g={}

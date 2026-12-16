@@ -159,8 +159,8 @@ def oblique_floor_crunch():
     activate(('external oblique&left','internal oblique&left'),('quadratus lumborum&left','rectus abdominis&left'))      # only the top (left) side works
     st0={}
     def body(e):
-        reset(); rot('pelvis',R(-90),'X'); rot('pelvis',R(-90),'Y'); move('pelvis',(0,YH,OPT.get('of_pz',0.195)))
-        sb=R(OPT.get('of_b0',10)+OPT.get('of_a',24)*e)      # the chest rests a little higher than the hips on the bottom shoulder, then lifts sideways
+        reset(); rot('pelvis',R(-90),'X'); rot('pelvis',R(-90),'Y'); move('pelvis',(0,YH,OPT.get('of_pz',0.21)))
+        sb=R(OPT.get('of_b0',14)+OPT.get('of_a',24)*e)      # (pelvis 0.21, start 14: the bottom shoulder was 2.9 cm in the floor) the chest rests a little higher than the hips on the bottom shoulder, then lifts sideways
         for b,k in (('spine2',0.30),('spine3',0.35),('chest',0.35)): rot(b,sb*k,'X')
         rot('neck',sb*0.3+R(OPT.get('of_nk',14))*(1-e),'X')
         for sgn,s,dz in ((1,'L',0.11),(-1,'R',0.0)):
