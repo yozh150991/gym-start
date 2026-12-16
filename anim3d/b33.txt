@@ -1,0 +1,10 @@
+machine_bicep_curl|Згинання на біцепс у тренажері|ps41.txt|pull
+machine_triceps_extension|Розгинання на трицепс у тренажері|ps41.txt|pull
+dip_machine|Віджимання на брусах у тренажері|ps41.txt|pull
+natural_glute_ham_raise|Натуральне підняття для сідниць і задньої поверхні стегна|ps41.txt|pull
+cable_seated_crunch|Скручування сидячи на блоці|ps41.txt|pull
+weighted_sissy_squat|Сісі-присідання з обтяженням|ps41.txt|pull
+two_arm_kb_military_press|Жим гирь стоячи двома руками|ps41.txt|pull
+one_arm_kb_push_press|Швунг жимовий однією рукою з гирею|ps41.txt|pull
+kb_seated_press|Жим гирі сидячи на підлозі|ps41.txt|pull
+alternating_kb_floor_press|Почерговий жим гирь лежачи на підлозі|ps64c.txt|cycle2

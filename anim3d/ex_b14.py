@@ -96,7 +96,7 @@ def _kb_rack(sgn,s,sh,T3):
 def alt_kb_press():
     # Alternating_Kettlebell_Press: two bells in the rack; press one overhead while the other stays in the rack, lower, then the other
     # (cyclic, 'cycle2')
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1)
     activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior','external oblique'))
     kbs={s:kettlebell(0.075) for s in 'LR'}
     def pose(p):
@@ -104,8 +104,8 @@ def alt_kb_press():
         Tc=tf('chest'); T3=Tc.to_3x3(); g={}
         for sgn,s,ph in ((1,'L',0.0),(-1,'R',0.5)):
             q=t-ph; pr=(1-math.cos(2*math.pi*q/0.5))/2 if 0<=q<0.5 else 0.0      # up and down within its half of the cycle
-            sh=PB['upper'+s].head.copy(); rack=_kb_rack(sgn,s,sh,T3); top=sh+Vector((sgn*0.05,0.02,0.60))
-            w=rack.lerp(top,pr); pd=(T3@Vector((-sgn,0,0))).lerp(Vector((-sgn,-0.35,0)),pr)
+            sh=PB['upper'+s].head.copy(); rack=_kb_rack(sgn,s,sh,T3); top=sh+Vector((sgn*0.05,0.02,OPT.get('ak_top',0.565)))
+            w=rack.lerp(top,pr); pd=(T3@Vector((-sgn,0,0))).lerp(Vector((-sgn*OPT.get('kb_pin',0.2),-1,0)),pr)
             pole=(T3@Vector((sgn*0.25,-0.3,-1.0))).lerp(Vector((sgn*1.0,0.2,0.0)),pr)
             g[s]=arm(s,sgn,w,pole,pd,sq=0.03)
         return dict(g=g)

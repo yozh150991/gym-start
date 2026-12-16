@@ -185,7 +185,7 @@ def standing_rope_crunch():
 def kb_thruster():
     # Kettlebell_Thruster: two bells in the rack, squat, drive up and press overhead, lower back to the rack. Cyclic: squat 0..0.35,
     # rise and press 0.35..0.65, lower to the rack 0.65..1 ('cycle2', never played backward)
-    OPT.setdefault('hingemax',45); OPT.setdefault('pronfix',1)
+    OPT.setdefault('hingemax',45); OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1)
     activate(('clavicular part of&deltoid','acromial part of&deltoid','rectus femoris','vastus'),('triceps brachii','gluteus maximus','descending part of&trapezius','serratus anterior'))
     kbs={s:kettlebell(0.075) for s in 'LR'}
     SQ=[(0.0,0.0),(0.35,1.0),(0.58,0.0),(1.0,0.0)]; PR=[(0.0,0.0),(0.40,0.0),(0.62,1.0),(0.72,1.0),(0.97,0.0),(1.0,0.0)]
@@ -195,8 +195,8 @@ def kb_thruster():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.21,Y0-0.04,0.068),(sgn*0.5,-1,0.1),(sgn*0.30,-0.88,-0.36))
         Tc=tf('chest'); T3=Tc.to_3x3(); g={}; up=Vector((0,0,1))
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); rack=sh+T3@Vector((-sgn*0.05,-OPT.get('kt_rf',0.20),-0.04)); top=sh+Vector((sgn*0.05,0.02,0.60))
-            w=rack.lerp(top,pr); pd=(T3@Vector((-sgn,0,0))).lerp(Vector((-sgn,-0.35,0)),pr)      # palms stay in (neutral press); turning them forward overhead needed a 145 deg forearm spin
+            sh=PB['upper'+s].head.copy(); rack=sh+T3@Vector((-sgn*0.05,-OPT.get('kt_rf',0.20),-0.04)); top=sh+Vector((sgn*0.05,0.02,OPT.get('kt_top',0.565)))
+            w=rack.lerp(top,pr); pd=(T3@Vector((-sgn,0,0))).lerp(Vector((-sgn*OPT.get('kb_pin',0.2),-1,0)),pr)      # palms stay in (neutral press); turning them forward overhead needed a 145 deg forearm spin
             pole=(T3@Vector((sgn*0.25,-0.3,-1.0))).lerp(Vector((sgn*1.0,0.2,0.0)),pr)
             g[s]=arm(s,sgn,w,pole,pd,sq=0.03)
         return dict(g=g)

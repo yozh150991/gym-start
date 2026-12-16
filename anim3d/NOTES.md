@@ -231,3 +231,11 @@ wide_grip_rear_pullup (вільний поворот + `supmax` 60), standing_ov
 lying_cg_bb_tri_ext_behind_head (`hinge` 1, `lb_tw` 180), straight_bar_bench_mid_rows (`bm_low` 0.545),
 standing_low_pulley_one_arm_tri_ext (`hinge` 1, `lp_tw` 150, права рука на поясі), smith_machine_hip_raise (ноги IK під грифом).
 `ex_an.py`: `{"kadbg":1}` друкує кут лінії кісточок до грифа (`KABAR`).
+
+## 16.12 — партія 34, `ex_b33.py` / `b33.txt` (anim-v49, 338 відео) + черга `fx6.txt`
+`_arm_pad_machine(ext)` — machine_bicep_curl / machine_triceps_extension (подушка під плечима 26° вниз, важіль навколо ліктів),
+dip_machine, natural_glute_ham_raise (тіло однією лінією обертається навколо колін, валик над щиколотками z 0.205),
+cable_seated_crunch, weighted_sissy_squat (стійка спереду зліва, хват «молотом»; диск за обід правою рукою — долоня на центрі
+диска пропускала передпліччя крізь нього), two_arm_kb_military_press, one_arm_kb_push_press, kb_seated_press, alternating_kb_floor_press.
+Жими гир над головою: долоня вгорі вперед (`kb_pin` 0.2), `hinge` 1 і м'який локаут 0.565 — вільний поворот перекидав
+передпліччя (91 → −30 → 172). Тим самим перероблено alt_kb_press і kb_thruster (`fx6.txt`).
