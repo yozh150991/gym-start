@@ -456,6 +456,10 @@
 > **v56, партія 33 (anim-v46):** `calf-machine-shrug`, `leverage-shrug`, `pull-through`, `wide-grip-rear-pullup` (фіксований поворот
 > передпліч — вільний ішов у супінацію), `v-bar-pullup`, `lying-cg-bb-tri-ext-behind-head`, `straight-bar-bench-mid-rows`,
 > `standing-low-pulley-one-arm-tri-ext`, `cable-reverse-crunch`, `smith-machine-hip-raise`; аліас Low_Cable_Triceps_Extension → cable-lying-tri-ext.
+> **v56, виправлення після перегляду партії 33 (anim-v47):** `wide-grip-rear-pullup` і `standing-overhead-bb-tri-ext` (гриф проходив крізь
+> долоні: кисті були розвернуті впоперек грифа), `lying-cg-bb-tri-ext-behind-head` (передпліччя прокручувалось), `straight-bar-bench-mid-rows`
+> (ривок унизу від випрямленої руки), `standing-low-pulley-one-arm-tri-ext` (вільна рука перетинала обличчя, ліва перекидалась у суглобі),
+> `smith-machine-hip-raise` (стопи з'їжджали з-під грифа). Нова перевірка `kadbg`: кут лінії кісточок до грифа.
 
 ---
 
