@@ -210,9 +210,9 @@ def smith_machine_hip_raise():
         PB['pelvis'].matrix=Matrix.Translation(piv)@Matrix.Rotation(c,4,'X')@Matrix.Translation(-piv)@PB['pelvis'].matrix; upd()
         rot('spine2',-c,'X'); rot('neck',R(6),'X')
         upd(); hm=(PB['thighL'].head+PB['thighR'].head)/2; Lg=PB['thighL'].bone.length+PB['shinL'].bone.length
-        if 'ay' not in st0: st0['ay']=hm.y+OPT.get('sh_ay',0.03)      # ankles stay on one vertical line under the bar (the Smith bar cannot move in y)
+        if 'ay' not in st0: st0['ay']=hm.y+OPT.get('sh_ay',-0.02)      # ankles stay on one vertical line under the bar (the Smith bar cannot move in y)
         dy=st0['ay']-hm.y; az=hm.z+math.sqrt(max(0.01,(Lg*OPT.get('sh_k',0.975))**2-dy*dy))
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.11,st0['ay'],az),(0,-1,0.0),(sgn*0.0,-1,0.05)); aim('toe'+s,(0,-1,0.04))      # legs up, knees soft, soles flat to the ceiling
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.11,st0['ay'],az),(0,1,0.0),(sgn*0.0,1,0.05)); aim('toe'+s,(0,1,0.04))      # legs up with the hips flexed 90: kneecaps and toes point toward the head, soles flat to the ceiling (user: the feet were turned the wrong way, soles down)
         upd(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*OPT.get('sh_hx',0.17),sh.y-OPT.get('sh_hy',0.30),BT-0.02),(sgn*1.0,0.2,0.3),(-sgn,0,0.3),grab=False)      # hands wrapped round the bench sides
