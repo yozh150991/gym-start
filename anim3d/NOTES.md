@@ -198,3 +198,12 @@ spell_caster (цикл; лікті назовні — інакше передп�
 push_up ×4 (включно з decline), incline ×3, mountain_climbers, kneeling ×4 (_kneel_tall і копії в cable_crunch / twist),
 sit_up, cross_body_crunch, oblique_crunches (+ `pronfix`: нижня кисть була −155°), reverse_crunch, leg_pull_in,
 lying_leg_raise, glute bridges ×3, oblique_floor_crunch, side_plank, superman. Значення — у RULES.md.
+
+## 16.12 — партія 31, `ex_b30.py` / `b30.txt` (anim-v44, 308 відео)
+spider_curl (`_prone_incline` 45°, EZ), reverse_bb_preacher_curl (обгортка preacher_curl, зворотний хват),
+seated_palms_up/down_wrist_curl (`_wrist_curl`: передпліччя по стегнах, рух лише кистю), push_press (підсід 7,5 см),
+floor_press, seated_good_morning (низький бокс лише під сідниці), alternating_cable_shoulder_press (цикл),
+cable_chest_press (сидячи на лаві зі спинкою — так в описі; перша версія стоячи була неправильна),
+cable_rope_rear_delt_row (підставка для ніг 0,68 м). 20 аліасів (ланцюги/гуми, гирьові жими, згинання зап'ясть).
+Черга `fx4.txt`: reverse_barbell/cable/db curl і drag_curl — неправильна підсвітка м'язів (див. RULES.md, `tools/muscle_keys.py`).
+Перед кожною новою вправою звіряй опис у `i18n/exercises.uk.json` (сидячи/стоячи, обладнання).

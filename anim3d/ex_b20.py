@@ -28,7 +28,7 @@ def standing_db_reverse_curl():
     # Standing_Dumbbell_Reverse_Curl: standing, dumbbells at arm's length with the palms down (overhand); curl up with the upper arms
     # still, lower back
     OPT.setdefault('pronfix',1)
-    activate(('brachioradialis','brachialis'),('biceps brachii','extensor carpi radialis','extensor digitorum'))
+    activate(('brachioradialis','brachialis'),('biceps brachii','extensor carpi radialis','extensor digitorum right','extensor digitorum left'))
     dbs={s:dumbbell(0.05,0.06,0.07) for s in 'LR'}
     def pose(p):
         e=smooth(p); reset(); spine(3); stand_legs(); g={}; lu,lf=_arm_len()
@@ -44,7 +44,7 @@ def drag_curl():
     # Drag_Curl: barbell, palms forward, elbows back; drag the bar up along the front of the body to the chest with the elbows going
     # back (the bar stays in contact with the torso), lower it the same way
     OPT.setdefault('pronfix',1)
-    activate(('long head of biceps brachii','short head of biceps brachii','brachialis'),('brachioradialis','posterior part of&deltoid'))
+    activate(('long head of biceps brachii','short head of biceps brachii','brachialis'),('brachioradialis','scapular spinal part of deltoid'))
     bb=barbell(0.15,0.72,1); ZS=[0.70,0.78,0.90,1.00,1.10,1.20,1.28]; YS=[-0.187,-0.175,-0.189,-0.203,-0.217,-0.231,-0.225]
     def fy(z): return float(np.interp(z,ZS,YS))
     def pose(p):

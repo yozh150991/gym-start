@@ -108,7 +108,7 @@ def vbar_pushdown():
 def reverse_barbell_curl():
     # Reverse_Barbell_Curl: overhand (palms-down) grip at shoulder width, elbows pinned; brachioradialis and brachialis work hardest
     OPT.setdefault('pronfix',1)
-    activate(('brachioradialis','brachialis'),('biceps brachii','extensor carpi radialis','extensor digitorum'))
+    activate(('brachioradialis','brachialis'),('biceps brachii','extensor carpi radialis','extensor digitorum right','extensor digitorum left'))
     bb=barbell(0.15,0.72,1)
     def pose(p):
         e=smooth(p); reset(); spine(4); stand_legs(); g={}

@@ -29,7 +29,7 @@ def reverse_cable_curl():
     # Reverse_Cable_Curl: low pulley in front, straight bar, overhand shoulder-width grip, elbows pinned to the sides; curl to the
     # shoulders with only the forearms moving
     OPT.setdefault('pronfix',1)
-    activate(('brachioradialis','brachialis'),('biceps brachii','extensor carpi radialis','extensor digitorum'))
+    activate(('brachioradialis','brachialis'),('biceps brachii','extensor carpi radialis','extensor digitorum right','extensor digitorum left'))
     st,pp=_low_stack(Y0-1.05,1); bar=cyl('cbar',(-0.26,0,0),(0.26,0,0),RB,KNURL); c1=cable((0,0,0),(0,0,1))
     def pose(p):
         e=smooth(p); reset(); spine(4); stand_legs(); g={}; lu,lf=_arm_len()
