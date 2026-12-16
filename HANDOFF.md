@@ -453,6 +453,9 @@
 > `low-pulley-row-to-neck`, `standing-overhead-bb-tri-ext`, `incline-bb-tri-ext` (коротка спинка — гриф проходить за головою над нею),
 > `cable-incline-tri-ext`, `pulldown-behind-neck`, `cable-palms-up-wrist-curl`; аліаси: Cable_Wrist_Curl, Dumbbell_Raise → db-upright-row,
 > Double_Kettlebell_Push_Press → push-press.
+> **v56, партія 33 (anim-v46):** `calf-machine-shrug`, `leverage-shrug`, `pull-through`, `wide-grip-rear-pullup` (фіксований поворот
+> передпліч — вільний ішов у супінацію), `v-bar-pullup`, `lying-cg-bb-tri-ext-behind-head`, `straight-bar-bench-mid-rows`,
+> `standing-low-pulley-one-arm-tri-ext`, `cable-reverse-crunch`, `smith-machine-hip-raise`; аліас Low_Cable_Triceps_Extension → cable-lying-tri-ext.
 
 ---
 
