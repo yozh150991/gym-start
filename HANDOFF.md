@@ -464,6 +464,8 @@
 > **v56, партія 34 (anim-v49):** `machine-bicep-curl`, `machine-triceps-extension`, `dip-machine`, `natural-glute-ham-raise`,
 > `cable-seated-crunch`, `weighted-sissy-squat`, `two-arm-kb-military-press`, `one-arm-kb-push-press`, `kb-seated-press`,
 > `alternating-kb-floor-press` (цикл). Перерендер `alt-kb-press` і `kb-thruster`: передпліччя перекидалось біля верхньої точки жиму.
+> **v56, перевірка хвату (anim-v50):** `kadbg` по 135 вправах зі штангою/грифом: `standing-bradford-press` і `bradford-rocky-press`
+> (гриф ~41° навскіс через долоні; поворот передпліччя тепер за траєкторією), `reverse-grip-pulldown` (32° → 24° унизу).
 
 ---
 
