@@ -38,12 +38,19 @@ def reverse_bb_preacher_curl():
         st_['g']=g; return st_
     d['pose']=pose; return d
 
-def _wrist_curl(up):
-    """sitting on a bench end, forearms along the thighs, wrists just past the knees; only the hands move (up: palms up)"""
+def _wrist_curl(up,cab=False):
+    """sitting on a bench end, forearms along the thighs, wrists just past the knees; only the hands move (up: palms up; cable: a
+    straight bar on a low pulley in front instead of a barbell)"""
     OPT.setdefault('pronfix',1)
     if up: activate(('flexor carpi','palmaris longus','flexor digitorum superficialis'),('flexor digitorum profundus','flexor pollicis longus'))
     else: activate(('extensor carpi radialis','extensor carpi ulnaris','extensor digitorum right','extensor digitorum left'),('brachioradialis','extensor indicis'))
-    BT=0.42; YH=Y0; bench_x(0,YH+0.12,BT,1.00,0.30); bb=barbell(0.12,0.62,1)
+    BT=0.42; YH=Y0; bench_x(0,YH+0.12,BT,1.00,0.30)
+    if cab:
+        st,pp=_low_stack(YH-OPT.get('wc_ty',1.15),1); cbar=cyl('cbar',(-0.28,0,0),(0.28,0,0),RB,KNURL); c1=cable((0,0,0),(0,0,1)); cu=_cable_upd(st,pp,c1,lambda st_:(st_['g']['L']+st_['g']['R'])/2)
+        def update(st_,p):
+            g=st_['g']; c=(g['L']+g['R'])/2; ax=(g['L']-g['R']).normalized(); setcyl(cbar,c-ax*0.28,c+ax*0.28); cu(st_,p)
+    else:
+        bb=barbell(0.12,0.62,1); update=upd_bar(bb)
     def body():
         reset(); move('pelvis',(0,YH+0.06,BT+0.12)); spine(OPT.get('wc_lean',38)); rot('neck',R(-18),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.22,YH-OPT.get('wc_fy',0.30),0.068),(sgn*0.25,-0.4,1),(sgn*0.12,-0.93,-0.36))
@@ -59,7 +66,7 @@ def _wrist_curl(up):
             ka=(PB['index0'+s].head-PB['little0'+s].head).normalized(); ax=ka*sgn      # wrist hinge axis
             rot('hand'+s,(a if up else -a)*(-1),ax); upd(); g[s]=grip(s)
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('wc_cam',((1.45,YH-1.95,1.10),(0.0,YH-0.40,0.62),48))))
+    return dict(F=0.0 if not cab else -0.005,pose=pose,update=update,cam=tuple(OPT.get('wc_cam',((1.45,YH-1.95,1.10),(0.0,YH-0.40,0.62),48) if not cab else ((2.25,YH-2.05,1.15),(0.0,YH-0.55,0.55),40))))
 
 @ex
 def seated_palms_up_wrist_curl():

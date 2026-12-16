@@ -207,3 +207,12 @@ cable_chest_press (сидячи на лаві зі спинкою — так в 
 cable_rope_rear_delt_row (підставка для ніг 0,68 м). 20 аліасів (ланцюги/гуми, гирьові жими, згинання зап'ясть).
 Черга `fx4.txt`: reverse_barbell/cable/db curl і drag_curl — неправильна підсвітка м'язів (див. RULES.md, `tools/muscle_keys.py`).
 Перед кожною новою вправою звіряй опис у `i18n/exercises.uk.json` (сидячи/стоячи, обладнання).
+
+## 16.12 — партія 32, `ex_b31.py` / `b31.txt` (anim-v45, 318 відео)
+reverse_machine_flyes (сидячи обличчям до пек-деку, грудьми на подушці; осі важелів над плечима), machine_preacher_curl
+(важіль обертається навколо лінії ліктів), incline_cable_chest_press (похила 35°, нижні блоки з боків), seated_one_arm_cable_row
+(`_row_station`/`_row_sit`; вільна рука на талії вище кореня стегна: `wh_z` 0.24), low_pulley_row_to_neck,
+standing_overhead_bb_tri_ext і incline_bb_tri_ext (`_overhead_ext`, `_short_incline` — спинка до верху лопаток, мінімальний згин 20–22°),
+cable_incline_tri_ext (розгинання вниз до стегон, блок високо за головою — трос над обличчям), pulldown_behind_neck (блок трохи
+позаду голови, голова вперед), cable_palms_up_wrist_curl (`_wrist_curl(True, cab=True)`; параметр не можна називати `cable` —
+він затуляє функцію `cable()`). Аліаси: Cable_Wrist_Curl, Dumbbell_Raise → db-upright-row, Double_Kettlebell_Push_Press → push-press.
