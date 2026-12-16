@@ -1,0 +1,10 @@
+prone_incline_curl|Згинання рук з гантелями лежачи обличчям вниз на похилій лаві|ps41.txt|pull
+middle_back_shrug|Зведення лопаток лежачи на похилій лаві|ps41.txt|pull
+lying_supine_db_curl|Згинання рук з гантелями лежачи на спині|ps41.txt|pull
+incline_inner_curl|Згинання гантелей на похилій лаві з внутрішнім акцентом на біцепс|ps41.txt|pull
+front_incline_db_raise|Підйом гантелей перед собою на похилій лаві|ps41.txt|pull
+db_incline_shoulder_raise|Підйом плечей з гантелями на похилій лаві|ps41.txt|pull
+side_lat_front_raise|Підйом гантелей в сторони та перед собою|ps64c.txt|cycle1
+standing_one_arm_cable_curl|Згинання однієї руки на блоці стоячи|ps41.txt|pull
+front_cable_raise|Підйом руки перед собою на нижньому блоці|ps41.txt|pull
+low_pulley_delt_raise|Підйом руки в бік у стійці на нижньому блоці|ps41.txt|pull

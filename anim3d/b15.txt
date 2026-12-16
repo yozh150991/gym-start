@@ -1,0 +1,10 @@
+smith_bent_row|Тяга штанги в нахилі в машині Сміта|ps41.txt|pull
+db_squat_bench|Присідання з гантелями до лави|ps41.txt|pull
+seated_rear_delt_raise|Підйом гантелей на задні дельти в нахилі сидячи|ps41.txt|pull
+one_arm_lateral|Підйом гантелі убік однією рукою|ps41.txt|pull
+incline_pushup_close|Віджимання від підвищення вузьким хватом|ps41.txt|pull
+incline_pushup_wide|Віджимання від підвищення широким хватом|ps41.txt|pull
+narrow_squat|Присідання з вузькою постановкою ніг|ps41.txt|pull
+single_leg_ext|Розгинання ноги в тренажері на одній нозі|ps41.txt|pull
+seated_leg_tuck|Підтягування колін сидячи на лаві|ps41.txt|pull
+db_bent_row_neutral|Тяга двох гантелей в нахилі нейтральним хватом|ps41.txt|pull

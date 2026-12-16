@@ -1,0 +1,10 @@
+standing_conc_curl|Концентроване згинання стоячи|ps41.txt|pull
+reverse_cable_curl|Зворотне згинання рук на нижньому блоці|ps41.txt|pull
+cable_preacher_curl|Згинання рук на лаві Скотта на блоці|ps41.txt|pull
+cable_shrugs|Шраги на блоці|ps41.txt|pull
+standing_cable_chest_press|Жим на груди на блоках стоячи|ps41.txt|pull
+decline_ez_tri_ext|Розгинання рук з EZ-штангою на трицепс на похилій лаві головою вниз|ps41.txt|pull
+flutter_kicks|Махи ногами лежачи на животі на лаві|ps64c.txt|cycle2
+oblique_floor_crunch|Бокові скручування на підлозі|ps41.txt|pull
+db_one_leg_calf|Підйом на носок однією ногою з гантеллю сидячи|ps41.txt|pull
+seated_inner_curl|Згинання з гантелями сидячи на внутрішню частину біцепса|ps41.txt|pull

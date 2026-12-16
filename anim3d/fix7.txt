@@ -1,0 +1,10 @@
+deadlift|Станова тяга
+bent_row|Тяга штанги в нахилі
+triceps_pushdown|Розгинання на трицепс
+romanian_deadlift|Румунська тяга
+db_row|Тяга гантелі однією рукою
+glute_bridge|Сідничний місток
+lying_leg_raise|Підйоми ніг лежачи
+plank|Планка
+side_plank|Бічна планка
+back_squat|Присідання зі штангою

@@ -1,0 +1,10 @@
+standing_inner_curl|Згинання рук з гантелями стоячи на внутрішню частину біцепса|ps41.txt|pull
+cable_one_arm_pushdown|Розгинання однієї руки на трицепс на блоці|ps41.txt|pull
+external_rotation_cable|Зовнішня ротація плеча на блоці|ps41.txt|pull
+cable_internal_rotation|Внутрішня ротація плеча на блоці|ps41.txt|pull
+high_cable_curl|Згинання рук на верхніх блоках|ps41.txt|pull
+tate_press|Жим Тейта|ps41.txt|pull
+alt_heel_touchers|Почергові дотики до пят|ps64c.txt|cycle1
+decline_crunch|Скручування на лаві з негативним нахилом|ps41.txt|pull
+standing_palms_in_press|Жим гантелей стоячи нейтральним хватом|ps41.txt|pull
+seated_bent_tri_ext|Розгинання рук з гантелями в нахилі сидячи|ps41.txt|pull

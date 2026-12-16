@@ -1,0 +1,10 @@
+reverse_machine_flyes|Зворотне розведення на тренажері|ps41.txt|pull
+machine_preacher_curl|Згинання на лаві Скотта в тренажері|ps41.txt|pull
+incline_cable_chest_press|Жим на блоках на похилій лаві|ps41.txt|pull
+seated_one_arm_cable_row|Тяга одною рукою до пояса на блоці сидячи|ps41.txt|pull
+low_pulley_row_to_neck|Тяга нижнього блока до шиї|ps41.txt|pull
+standing_overhead_bb_tri_ext|Розгинання рук зі штангою над головою стоячи|ps41.txt|pull
+incline_bb_tri_ext|Розгинання рук зі штангою на похилій лаві|ps41.txt|pull
+cable_incline_tri_ext|Розгинання рук на трицепс на блоці лежачи на похилій лаві|ps41.txt|pull
+pulldown_behind_neck|Тяга верхнього блока за голову широким хватом|ps41.txt|pull
+cable_palms_up_wrist_curl|Згинання запястків обома руками долонями вгору на нижньому блоці сидячи|ps41.txt|pull

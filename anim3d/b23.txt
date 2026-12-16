@@ -1,0 +1,10 @@
+front_delt_raise_overhead|Підйом гантелей перед собою над головою на прямих руках|ps41.txt|pull
+bb_front_raise_overhead|Підйом штанги перед собою над головою стоячи|ps41.txt|pull
+rear_delt_head_on_bench|Підйом гантелей на задні дельти в нахилі з головою на лаві|ps41.txt|pull
+curl_over_incline_bench|Згинання однієї руки з гантеллю через похилу лаву стоячи|ps41.txt|pull
+flat_bench_cable_fly|Розведення на блоках лежачи на горизонтальній лаві|ps41.txt|pull
+incline_cable_fly|Розведення на блоках на похилій лаві|ps41.txt|pull
+lying_cable_curl|Згинання рук на біцепс на блоці лежачи|ps41.txt|pull
+seated_cable_shoulder_press|Жим на плечі сидячи на блоці|ps41.txt|pull
+leg_lift|Підйом ноги назад стоячи|ps41.txt|pull
+alt_deltoid_raise|Почергове підняття гантелей на дельти|ps64c.txt|cycle1

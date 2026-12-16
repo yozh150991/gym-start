@@ -1,0 +1,247 @@
+# Exercise animations — working notes (kept for continuity)
+
+## Pipeline (all paths absolute, python always with -I)
+- Model data: `python3 -I prep.py /home/claude/work/ext2/bp3d/assets/BodyParts3D_data /home/claude/work/an` → model.npz/json (~4.5 min)
+- Blend:      `python3 -I build_an.py /home/claude/work/an` → anat.blend (~1.5 min)
+- Seated row: `python3 -I scene_an.py anat.blend OUTDIR p1,p2,... SAMPLES main [OPT json]` (≈60 s/frame, 640x420)
+- Other exercises: `python3 -I ex_an.py anat.blend OUTDIR EXNAME p1,p2,... SAMPLES [OPT json]`
+- Rest-pose checks: `rest_an.py`, `audit_an.py blend OUT samples az_list z_list R [flag] [tx ty]`
+- Frames → video: composite each frame over bg.png, sequence = 41 fwd + 6 hold + 72-step eased return + 4 rest,
+  `ffmpeg -framerate 25 … libx264 -crf 22` (MP4) and 12.5 fps palette GIF. See assemble.py.
+- ps41.txt = 41 eased p values.
+
+## Model state (Dec 8)
+- Muscles: voxel remesh per part (clean), under-layer core, new shorts shell, body under shorts deleted,
+  muscle ends fade (alpha via `cuff` attr) over hand/foot skin, toe clefts, breathing Displace modifier `breath`.
+- Known leftovers: no finger creases (hand skin mesh too coarse), shin bone still a smooth strip,
+  small dark step at front of ankle, one 2 mm pit on right hamstring, faint line along spine.
+
+## User (Ihor): Ukrainian, mobile, short answers. Never commit to repo; deliver files in chat.
+## Exercise list (plan): row (done) + lat pulldown, leg press, chest press machine, plank, face pull,
+   back extension, leg curl, shoulder press machine, biceps curl, triceps pushdown.
+## Licence note: BodyParts3D CC BY-SA 2.1 JP — attribution needed in the app.
+
+## ex_an.py (Dec 8, 02:05)
+Exercises implemented & test-rendered OK: lat_pulldown, chest_press, shoulder_press, leg_press, face_pull,
+biceps_curl, triceps_pushdown, back_extension, leg_curl, plank. Draft contact sheet sent to user.
+Production: 41 frames (ps41.txt) at 24 samples → frames in prod/<name>/, then
+`python3 -I assemble.py prod/<name> <name> ps41.txt "out/<Ukrainian title>"` (plank: 13 frames, mode hold).
+Row final frames: q/all/main_000..040 → assemble.py q/all main ps41.txt "out/Тяга нижнього блоку сидячи".
+- 03:00 DONE+sent: row (final), lat_pulldown. Next in order: leg_press, chest_press, plank(13 frames, hold), face_pull, back_extension, leg_curl, shoulder_press, biceps_curl, triceps_pushdown. Use: python3 -I prod.py <name> 9 (repeat until 41), then assemble.py.
+- DONE+sent: leg_press.
+- DONE+sent: chest_press. plank uses ps25.txt + assemble mode hold2.
+- DONE+sent: plank.
+- DONE+sent: face_pull.
+- DONE+sent: back_extension (caveat: erectors hidden, figure small).
+- DONE+sent: leg_curl.
+- DONE+sent: shoulder_press. Remaining: biceps_curl, triceps_pushdown.
+- biceps_curl + triceps_pushdown re-posed with pinned elbows (06:50); biceps frames re-rendering from scratch.
+- DONE+sent: biceps_curl (v2 pinned elbows). Remaining: triceps_pushdown only.
+
+## Face redo (Dec 8, 08:45) — user unhappy with face, asked for full redo "like references"
+- Reference: /mnt/user-data/uploads/fc4dfdc6-image.jpg (grey masculine face, buzz cut, strong jaw, low straight brows).
+- New head = variant M7 in /home/claude/work/r3d/variants.json (human_M7.blend, joints_M7.json); build.py got BROW param + nose-tip fix.
+- prep.py: shorter hair strands, head skin fades under jaw line (JAWK,JAWM, hcuff), baked shadow under jaw (seam), neck tuck only by neck weight.
+- build_an.py: darker skin, less SSS, greyer sclera. Fast previews: face_prev.py (clay, MakeHuman blend), face_final.py (final model).
+- anat.blend NOW has the new face. All videos in out/ (row + 9 exercises) still show the OLD face → need re-render after user approves.
+- triceps_pushdown production was stopped at 8/41 (old face) — discard prod/triceps_pushdown and re-render.
+- Comparison sheet sent: out/Нове обличчя - порівняння.png. WAITING for user approval before re-rendering everything (~7.5 h).
+- 09:35 User shared artifact "3D-референс голови" (slug ba191598-32d4-498a-9860-5aa05b0ab55f, his own, MakeHuman-based head with skin/eyes/brows/lashes/hair meshes + textures).
+  Files copied (data only) to /home/claude/work/ext3/headref/. Decoder+renderer: headref_view.py (pos f32 mm Y-up, uv u16 norm with v flipped, idx u16). Awaiting his decision on using it as the athlete's head.
+- 10:00 User chose: use HIS reference head (artifact) with NATURAL skin colour, and adapt body to it. DONE in anat.blend:
+  prep.py head block now loads /home/claude/work/ext3/headref (HS=1.22, HZ0=1408, HY0=-73.2), parts 'head skin/eyes/brows/lashes/hair' with attrs tex,uvx,uvy;
+  build_an.py: UV layer 'uv', image textures (packed), alpha cut-outs, no AO on textured head, hands/feet skin tone meta['skin_rgb']=[0.68,0.36,0.24].
+  Backups of the previous own-face state: prep_bak_M7.py, build_an_bak_M7.py, anat_M7.blend.
+  Approval sheet sent: out/Голова з твоєї моделі - на спортсмені.png. WAITING for approval, then re-render ALL 11 (row + 10 exercises) — prod/ frames are stale (old face): delete prod/* and q/all before re-rendering.
+- 10:40 User asked to compare our muscles with Z-Anatomy. Cloned https://github.com/Z-Anatomy/models-of-human-anatomy (read-only) to /home/claude/z-anatomy/…, unzipped template to /home/claude/work/ext4/za (Startup.blend 307 MB, CC BY-SA 4.0, derived from BodyParts3D).
+  Rendering the whole blend gets the process killed; working path: za_export.py (muscle meshes → za/za_muscles.npz, 481 objs, 0.98M verts, world coords m, height 1.70) + za_render.py (neutral render, rest_an cameras).
+  Finding: Z-Anatomy meshes keep sculpted fibre relief and sharp edges, natural slim build, but have gaps without bones/fascia; ours are bulked, closed, smoother/"inflated" with painted stripes. Sent 2 comparison images. Offered to rebuild our muscles from Z-Anatomy meshes — awaiting answer.
+
+## Z-Anatomy muscles (migration done, 2026-12-08)
+- prep.py now takes ALL muscles from za/za_muscles.npz (uniform scale 0.9685, offset (0,-97.8,-11.2) mm), no voxel remesh; grow along smoothed normals (INFL-0.5). Bones/joints/hands/feet/fillers/core/shorts unchanged. Backup of the old state: prep_bak_bp3dmuscles.py, anat_bp3dmuscles.blend.
+- Trapezius names swapped in the loader (Z-Anatomy "ascending" = upper fibres) so tokens keep the anatomical meaning.
+- tri_samples() used for core and shorts voxelisation (larger triangles).
+- New "layer order" pass before seams: deep parts pushed 5-7 mm under trapezius/deltoid/pectoralis major/latissimus (fixed grey patches through the lat when the arm reaches forward). Do NOT raise lat/trap INFL (rolls on the back).
+- build_an.py: seam darkening 0.35 -> 0.18 (sculpted borders are jagged).
+- All ex_an/scene_an activation tokens verified against the new names.
+- Stills sent: out/"Нові мязи Z-Anatomy - до і після.png", "... - у вправах.png". Videos NOT yet re-rendered (prod/* and q/all are stale: old face+muscles).
+
+## 2026-12-08 (later): fixes after user's "так + поправити", collision check, FINAL RENDER IN PROGRESS
+- User approved the new look and asked: fix leftovers as far as possible + make sure hands / machine parts never pass through the body.
+- prep.py: zmesh(i,grow,nm) smooths frayed ends (neck muscles NECKSM, quads below z 525) and un-folds growth; layer-order push is smoothed + un-folded
+  (flipped faces 14586 -> 5360 = source-mesh level); chest fascia strip recess 12 -> 7; neck skin edge higher at the back (tb_ blend, +55 mm). Backup before: prep_bak_za1.py.
+- collide.py (exec'd by ex_an.py / scene_an.py with OPT {"check":1}, no render): machine parts vs body verts, thin parts vs core volumes (ray parity),
+  forearms/hands vs core_ax/core_leg*/head/pelvis hull. Run: python3 -I ex_an.py anat.blend chk EX 0,0.25,0.5,0.75,1 24 '{"check":1}'.
+  All 11 exercises report clean after: biceps_curl (spine 4, elbow (0.022,-0.025), th 24..138), triceps_pushdown (spine 16, elbow x 0.03, th 108..12),
+  back_extension (pad D*0.15 FN*0.212, hands y -0.295), seated row elbow pole x 0.40. Backup of old poses: ex_an_bak_za.py.
+- ex_an.py OPT extras: camd [[dx,dy,dz],lensfactor], hide [name parts].
+- prod.py now also renders 'seated_row' (scene_an main view) into prod/seated_row/seated_row_NNN.png.
+- RENDER ORDER (41 frames each, plank 25 with ps25.txt): seated_row, lat_pulldown, leg_press, chest_press, plank, face_pull, back_extension, leg_curl,
+  shoulder_press, biceps_curl, triceps_pushdown. After each: assemble.py prod/EX EX ps41.txt "out/<укр назва>" [plank: ps25.txt hold2] and send MP4+GIF.
+  Old prod/ and q/all were deleted (stale).
+- 2026-12-08 evening: ALL 11 videos re-rendered with new head + Z-Anatomy muscles + collision-clean poses and sent (out/*.mp4, *.gif). Frames in prod/EX.
+  Known leftovers: calves/knee look ribbon-like at deep knee flexion (leg curl end, leg press start); back extension hands stick out in front of chest; erectors barely visible in back extension.
+  Next: integration into the app (deliver files, never commit) + attribution BodyParts3D (CC BY-SA 2.1 JP) and Z-Anatomy (CC BY-SA 4.0).
+
+## 2026-12-08 evening: back extension redo + APP INTEGRATION (mod v56)
+- User: "так + [гіперекстензія: кисті стирчать, розгиначі не світяться]" -> interpreted as: integrate videos into the app now + fix those two; knee flexion NOT redone.
+- ex_an.py: activate(prim,sec,through=...,tdist,tlev) = see-through glow (superficial verts within tdist over the listed deep muscles, z<1.33, lying behind them);
+  back_extension uses it for erectors; arms crossed on chest (right forearm on chest, left over it, wrist flex OPT wf=40, y offset grows when bent). Collision check clean.
+  Re-render of back_extension in prod/back_extension (resumable: python3 -I prod.py back_extension 8) -> assemble -> out/Гіперекстензія.mp4/.gif -> copy to app/site/anim/back-extension.mp4.
+- App working copy: /home/claude/work/app/site (git archive of repo HEAD e3cafaf after pull; NEVER commit, deliver files in chat).
+  Changed: index.html (mod v56 appended before final </script>, source in /home/claude/work/app/mod56.js; one _T55 entry), service-worker.js (CACHE v56, ANIM cache),
+  HANDOFF.md (v56 notes), new anim/*.mp4 (11 files, ASCII names). Tests: /home/claude/work/app/t1.py, t2.py (headless google-chrome via playwright) pass.
+- IMPORTANT finding: app's built-in plan is bench, latpull, incline, row, hyper, plank (A) / + birddog (B). No animations exist for bench, incline, birddog.
+  face-pull, shoulder-press, biceps-curl, triceps-pushdown, leg-press, leg-curl, chest-press show only for library exercises / alternates.
+- Deliverable: zip with index.html, service-worker.js, HANDOFF.md, anim/ (send after back-extension video is final).
+
+## 2026-12-08 night: BATCH 1 of new exercises (user: "продовж ... по 10 вправ до досягнення тижневого ліміту в 80%")
+- I cannot see the weekly limit; told user to write "стоп". Batches of 10; send each video when done; then add to app PR #4 (branch claude/v56-3d-animations in /home/claude/gym-start).
+- New exercises live in ex_more.py (exec'd by ex_an.py): bench_press, incline_press, db_bench_press, db_incline_press, bird_dog, glute_bridge, dead_bug, side_plank, db_row, bent_row.
+  Helpers: barbell(), dumbbell(), place(), flat_bench(x=), incline_bench(), press_pose(), rack(), floor_mat(), flat_hand(), supine().
+- prev.sh EX "p,p" [samples] [opt] -> b1/EX_prev.png ; batch.sh EX "Укр назва" ; queue1.sh renders the rest of batch 1 after bench (logs prod/bench.log, prod/queue1.log).
+- Model fixes tonight: prep drops small under-layer islands (core_ax pieces under the adductors made a rubber strap at bent hips) -> ALL 11 earlier videos may show that strap in seated/bent-hip poses (leg press, chest press, shoulder press, row, lat pulldown?) -> consider re-render.
+  prep saves model.npz['upid'] (muscle under each shorts vertex); build_an tints shorts dark red where act; ex_an.activate copies act to shorts via upid (glute work now visible).
+- collide.py also has stretch(), detached() (noisy, not used), inbox().
+- 2026-12-09: BATCH 2 done (superman, smith_incline, close_pulldown, assisted_pullup, leg_extension, lateral_raise, back_squat, romanian_deadlift, db_lunge, calf_raise) in ex_more.py; rendered with rend.sh (foreground 9-frame slices — background jobs die at 2h / env restarts).
+  Batch 1 + 2 pushed to PR #7 (branch claude/v56-3d-animations, 31 animations in anim/). PR #4 already merged by user.
+  Next batch candidates: hip thrust, deadlift, pec deck/cable fly, seated cable row variants, shrug, hammer curl, skull crusher, cable crunch, hanging knee raise, goblet squat.
+- BATCH 3 (in ex_more.py, all collision-clean): hip_thrust, deadlift, pec_deck, db_shrug, hammer_curl, skull_crusher, floor_crunch (cable crunch dropped: rope always crosses the head), hanging_knee_raise, goblet_squat, chest_supported_row.
+- BATCH 3 done and pushed to PR #7 (41 animations total). User feedback fixed: hanging_knee_raise (hands didn't reach bar -> body solved up to the bar, bar r 0.0125),
+  back_squat (bar through fingers -> arm(..., bar=axis, curl=(0.85,1.05,0.75)) open ring grip), skull_crusher (elbow pinned; palm direction -f x X to avoid 180° wrist flip -> bar flipped vertical).
+  arm() has new params bar= (knuckle line along bar). Jump scan: numpy diff of prod/*_seq/flat frames — all clean now.
+  Known: other barbell exercises use the old tight fist (fingers may cut through the bar slightly) — offered to re-render.
+- 2026-12-09 afternoon: GRIP FIX for all gripping exercises (user: "Спершу виправити хват"). arm(): default curl for grab = CURL_RING (0.5,0.55,0.45), sq ignored, grip() returns channel centre (GOFF [-0.010,-0.006] in hand frame); bar= aligns knuckle line;
+  all bars/handles radius 0.009-0.0095; scene_an.py same. collide.py strict 4 mm for hands on thin objects (<45 mm). Diagnostics: OPT hole (fist_hole), ka.
+  Re-render queue: regrip.txt, run ./qslice.sh repeatedly (one ~9-frame slice per call; regrip_done/ marks finished; prod2/ marks started). Then copy to gym-start anim/ (names in index tables) and push to PR #7.
+- Thumb fix (user screenshot: thumb tip through the bar): in RING mode thumb tip target sits >=26 mm from the bar axis, thumb joint pole away from the bar. Squat rack moved behind lifter (bar went through posts).
+  collide.py: PROP check (bars/handles vs other equipment). OPT camhand=[dx,dy,dz] renders a close-up aimed at the left fist.
+
+## Grip v3 (2026-12-09 evening) — user approved b1/gr14.png
+- Anatomical power grip: FT joint flexion from a straight finger (rest curvature subtracted), defaults index[47,72,38] middle[51,76,42] ring[53,78,42] little[55,75,41] (CT data 10/60 mm cylinders, scaled 0.85 to this mesh).
+- All bars/handles radius RB=0.015 (was 0.009/0.0095). Bar axis fitted inside the curl (_fit_bar: fingers + palm), cached FITC.
+- Thumb goes round the open side of the bar (opposite arc to fingers), tip near index/middle base, slack slides tip along ka; RT=RB+0.015.
+- Wrist radial/ulnar deviation (devmax 40) so knuckle line follows bar= axis.
+- scene_an.py (seated row) has the same grip. ex_an OPT save:<path> writes a posed .blend (sent user share/grip_bench.blend, old grip).
+- Re-render queue restarted: qslice.sh now uses regrip3_done/ and prod3/.
+- 2026-12-10: KNEE WEIGHTS FIX. Skin+muscle thigh/shin blend was centred 6-12 cm below the knee joint (calf dragged with the thigh -> looping bands in deep flexion). tools/fixknee.py re-centres it (smoothstep -0.04..+0.04 m around shin head, pure thigh/shin vertices only). anat.blend now = fixed (backup anat_bak_knee.blend). If anat.blend is ever rebuilt from build_an.py, run tools/fixknee.py after. Elbow/ankle checked with tools/jointw.py: fine.
+- leg_curl: knees/shins apart (lcx 0.05, lcs 0.06), flexion max 98 deg. leg_extension: foot = sd x X + 0.35 sd (toes forward), pad 0.09 up the shin.
+- 2026-12-10: leg_curl + leg_press fixed handles were vertical with the knuckle line across them (hand through the post). Now horizontal along y (bar=(0,1,0)), posts at the far end.
+- 2026-12-10: arm(via=, roll=) added. bird_dog raised arm: swing via chest-forward + roll -90*e (humeral external rotation), palm down -> no twisted shoulder/forearm. Same trick may help other overhead arms if they look twisted.
+- 2026-12-11: skull_crusher: forearm was twisted ~160 deg the WRONG way (extra supination past the supinated rest pose) -> rope-like forearms. pronfix (only skull_crusher, OPT default 0) flips to pronation side, clamps at pronmax 172; EZ bar (angled grips ezd -28 deg, ez* cylinders replace straight bar) cuts needed pronation to 161-172. arm(hinge=) exists but off (hinge was already aligned, ~7 deg). tools/twscan.sh compares twist.
+- 2026-12-11: pipeline + model + RULES.md pushed to repo: PR #8, branch claude/anim3d-pipeline, folder anim3d/ (worktree /home/claude/gs-pipeline). KEEP IT IN SYNC: after changing scripts/model, copy to /home/claude/gs-pipeline/anim3d and push. Paths are now relative (AN_DIR or script dir); headref -> symlink to ext3/headref.
+- 2026-12-11: batch 4 (in app as 'партія 5'): push_up, pull_up, dips, overhead_press, db_shoulder_press, db_fly, reverse_fly, barbell_curl, inverted_row, lying_leg_raise (b4.txt, b4slice.sh). _bisect/_shmid helpers in ex_more. PR #7 now 51 animations, ANIM v3.
+- 2026-12-11: FIX6. (1) Shoulder lump with arm overhead = dual-quaternion skinning bulge (up to 11 cm). anat.blend got vertex group 'dqs' (tools/shlbs_group.py, backup anat_bak_shlbs.blend); ex_an.shoulder_lbs() adds 2nd armature modifier armDQS (DQS, multi-modifier, group dqs) over LBS 'arm'; render-only (show_viewport off unless check/bulge/save). Default ON (OPT shlbs). OPT bulge measures DQS-vs-blend skin offset. (2) Forearm twist: push_up/mountain_climbers/bird_dog support pdir (0,1,0)+pronfix; chin_up via chest-forward + pole (0.35,-1,-0.4); close_pulldown via + roll -30*(1-p), cpclav 25; bird_dog raised arm roll +90*e (was -90: twist 273 clamped); dead_bug overhead arm via. tools/twcheck.sh = mandatory gate (OPT dry = pose only). Re-rendered 13 (fix6.txt, f6slice.sh, f6_done/): push_up chin_up close_pulldown bird_dog dead_bug lat_pulldown pull_up assisted_pullup hanging_knee_raise overhead_press db_shoulder_press shoulder_press superman. PR #7 commit ebee132, ANIM v4. Videos NOT re-rendered but with moderate (3-4 cm) bulge: skull_crusher, db_fly (+ others not measured).
+- prod.py timeout gotcha: if a slice is killed, frames sit in prod/EX_tmp as EX_000.. = missing frames in order; move them before the next slice (next prod.py wipes _tmp).
+- 2026-12-11: batch 5 done (app 'партія 6', PR #7 ea47ba7, ANIM v5, 61 videos). Changes: twcheck audit of all 60 exercises -> pronfix on triceps_pushdown, plank, glute_bridge, side_plank, db_row, bent_row, romanian_deadlift, hip_thrust, deadlift, lying_leg_raise, seated_calf_raise, close_grip_bench, front_raise, sumo_deadlift; pdir (0,1,0) for db_row L / side_plank R; back_squat+good_morning roll sqroll -35. hip_thrust NOT re-rendered (only 3-7 deg over). fix7.txt/f7slice.sh queue = 10 videos to re-render. russian_twist: palm_gap + cup_ball (ex_an.py). collide.py: hard props (ball/dumb/db/kettle) hand tolerance 4 mm. step_up camera side-on; seated_calf_raise post beside seat (cpy) + side camera. OPT hb: body hidden in viewport while posing (render identical, dry checks 30x faster).
+- 2026-12-11 evening: fix7 queue done (10 videos) + mountain_climbers v3 -> PR #7 bd5a67d, ANIM v6. Mountain climbers: v1 swapped both legs through the air (24 cm lift); v2 alternated legs but used an ankle target + IK -> knee flipped onto the mat then up into the torso (hingeoff 54 deg) as the foot passed under the hip; v3 = joint angles (hip 130, knee 140 leading as 1-(1-k)^2, abduction 12k+18sin(pi k), pike 9k+9sin(pi k) deg about the shoulder line). OPT jdbg 1/2 prints joint heights / knee+ankle angles + hingeoff. Shorts look like a disc at the hip in deep flexion (pre-existing shorts skinning; not fixed).
+- 2026-12-11 night: batch 6 (app 'партія 7', PR #7 4c226af, ANIM v7, 71 videos) in NEW FILE ex_b6.py (exec'd by ex_an.py after ex_more.py): seated_leg_curl, cable_crossover, split_squat_db, thigh_abductor/thigh_adductor (_hip_machine), preacher_curl (EZ, sgn*EZD for curls), concentration_curl (lean solved so |shoulder-elbow|=upper arm; low bench 0.40 because this model's legs are short: thigh 0.406, shin 0.355; clavicle depression 20), straight_arm_pulldown (roll +20 keeps pronation <172), reverse_crunch (lower body rolls about spine2 head, spine2 counter-rotated), smith_squat (pelvis y bisected so the bar stays on one vertical line). Queue b6.txt/b6slice.sh.
+- 2026-12-12 night: user review fixes -> fix8 queue (split squat front foot + bench, preacher pad normal, smith depth/feet, upright-row elbows, knee hinge in back/goblet/sumo/leg press/good morning) -> PR #7 3b9d44b ANIM v8. leg() hinge alignment now DEFAULT (OPT leghinge 1). New diagnostics: OPT edbg (elbow elev/flex), jdbg 1/2. Batch 7 in ex_b7.py (all ex_b[0-9]*.py auto-exec'd); arnold_press uses explicit tw (radians!) for a monotonic forearm; db_upright_row light dumbbells; cable_crunch rope routed past the head to a knot toward the pulley; rope_overhead_ext rope drapes over a point behind the head; hack_squat rails parallel to the back pad (descent = down the pad toward the platform).
+- 2026-12-12 ~04:30: fix9 (goblet grip via cup_shape/palm_dist + thumbs; thigh roll cap hingemax 30) -> PR #7 c6ca068 ANIM v9. Batch 7: arnold, upright row, cable crunch, glute kickback, incline curl rendered; calf_press_lp at 18/41 (slice interrupted by a restart; frames in prod/calf_press_lp), then rope_overhead_ext, db_kickback, db_pullover, hack_squat.
+- 2026-12-12 morning: batch 7 done (app 'партія 8', PR #7, ANIM v10, 81 videos).
+- 2026-12-12 day: fix10 (user review): sumo — knee_over_toes() helper (ex_an.py) picks the IK pole per frame so the knee sits over the toes (fixed pole: knees past the feet at the bottom, -20 deg inside on the way up); hingemax 60 for sumo; top pelvis 0.775 (0.80 lifted feet 2 cm); camera front three-quarter (side camera made the near thigh a blob = the 'disappearing muscles'). Goblet: gb_cy 0.29, close_fingers(), front camera. rope_overhead_ext rebuilt as high-pulley version (straight cable; low pulley needed a mid-air bend). db_pullover: po_a0 85 / rng 80, OPT shr [0.06,0.13] (custom linear zone; rebuilds the dqs group at load). hack_squat: hk_s0 0.07. New diagnostics: OPT thick, rolldbg, jdbg 2 TORSO line. Queue fix10.txt / f10slice.sh / f10loop.sh (runs until all done).
+- 2026-12-12 ~11:30: user: sumo muscles still vanish and JUMP. Root cause: leg() hinge sign test (n.lx>=0) chose the mirror knee whenever the needed roll passed 90 deg; sumo needs 82-108 -> roll flipped +-87 mid-lift (quads snapped ~120 deg) and before that the thigh was rolled toward the mirrored knee (quads facing back/in) -- also what the earlier '76 deg collapse' really was. Now: fixed hinge orientation (vt x vs = local +x at rest), blend to 'kneecap at toes' below 8 deg knee flexion; knee_over_toes blends its pole to toe-dir-square-to-hip-ankle-line below 45-65 deg (search has no solution there). Sumo hingemax 180, roll -108 -> -34 continuous. OPT hdbg prints need/applied roll per frame; OPT hingeref legacy = old rule. Other exercises keep cap 30; they only differ where the old rule picked the mirror (|need|>90) or with a near-straight knee.
+- correction: the 'kneecap at toes below 8 deg' blend broke lying exercises (superman/bird_dog/side_plank rolls jumped) -> removed; below 3 deg knee flexion the legacy sign choice is kept. tools/hgcheck.sh (new vs legacy, FLIP/MIRROR flags) over all 80 exercises: only sumo was affected.
+
+- 2026-12-12 ~13:30: fix10 done: sumo (v3), hack_squat, goblet_squat, rope_overhead_ext (stack sign fixed: L-L0), db_pullover -> PR #7 2b7e0a9, ANIM v11. Loop killed at the 2 h background limit mid-slice: moved prod/db_pullover_tmp frames 000-004 to 009-013 by hand, resumed.
+- 2026-12-12 afternoon: batch 8 in ex_b8.py: rope_pushdown, rope_hammer_curl, low_cable_crossover, one_arm_pulldown, db_rear_lunge, front_squat (clean grip via wrist + cup_shape), kb_swing (kettlebell() prop, _place_axes), tbar_row (landmine), farmers_walk (gait cycle, pswalk.txt, assemble cycle3), box_jump (keyframes p 0..2, psbox.txt, assemble seq33). Queue b8.txt / b8slice.sh / b8loop.sh. assemble.py: modes cycleN, seqK.
+- 2026-12-12 ~16:00: batch 8 done (app 'партія 9', PR #7, ANIM v12, 91 videos). front_squat re-rendered after user review (bar was in the palm, fingers over the top, elbows out). box_jump assembled seq33x2. Background loop hit the 2 h limit; finished with foreground slices.
+- 2026-12-12 evening: batch 9 in ex_b9.py (app 'партія 10', PR #7, ANIM v13, 101 videos): rope_sa_pulldown, cable_rear_delt_fly, incline_hammer_curl, preacher_hammer_curl, reverse_grip_pulldown, alt_hammer_curl (ps48c.txt, cycle2), barbell_lunge, standing_rope_crunch, kb_thruster (keyframed cycle, cycle2), kb_row_2arm. Queue b9.txt / b9slice.sh, rendered in foreground slices (timeout 580 ./b9slice.sh 17).
+- 2026-12-13: batch 10 in ex_b10.py (app 'партія 11', PR #7 0ba296b, ANIM v14, 111 videos): db_curl, bodyweight_squat, db_bent_row, db_rdl, barbell_shrug, vbar_pushdown, reverse_barbell_curl, bench_dips, pallof_press, single_leg_glute_bridge. Queue b10.txt / b10slice.sh (foreground slices, timeout 580 ./b10slice.sh 21). User review: db_curl jerk at the bottom (lateral offset on an out-of-reach target -> forearm direction from the elbow; new tools/flexcheck.sh), bench_dips (palm flat on the bench via palm_dist + fingers over the edge, heels with toes forward-up), pallof_press (stack pre-lifted pp_pre 0.12). Self-found: db_rdl camera cut the head; bench_dips sat on the bench (pelvis BE-0.25) and twist JUMP (pdir (0,1,0)); collision fixes for bells/bars in thighs, forearms in ribs, pallof hands in chest (pp_f 0.28).
+- 2026-12-13 afternoon: user review round 2 -> bench_dips v3 (body height from arm chord: elbow 8->95 deg; wrist height over the pad measured once with bent elbows; legs straight on the heels, knee 10->29 deg, hips drift 4.5 cm back under the pad edge; PR #7 2f99ead, anim-v15) and pallof_press v3 (pp_reach 0.34 = elbow ~11 deg at the end; camera front three-quarter from the tower side; PR #7 265c8ab, anim-v16). ex_an.py: OPT y0dbg prints Y0/ZH (Y0 = -0.0923, ZH = 0.8208) for absolute OPT cam values.
+- 2026-12-13 evening: batch 11 in ex_b11.py (app 'партія 12', PR #7 d048eb6, ANIM v17, 121 videos): standing_db_tri_ext, ez_curl, incline_push_up, air_bike (ps64c cycle2), db_step_up, barbell_upright_row, barbell_glute_bridge, ab_roller, kb_sl_deadlift, db_side_bend (ps64c cycle2); app alias Seated_Dumbbell_Press -> db-shoulder-press. Helpers in ex_b11: _bis (bisection that returns x; _bisect returns None), _chord, _arm_len, _flat_palm(bar=). Queue b11.txt; b11run.sh keeps rendering 12-frame slices across exercises for ~400 s (timeout 590 ./b11run.sh 400). tools/twcheck.sh now runs each p separately (last arm() call). Shorts still balloon in deep hip flexion (air_bike, as in reverse_crunch/dead_bug).
+- 2026-12-13 night: batch 12 in ex_b12.py (app 'партія 13', PR #7 e45dd3e, ANIM v18, 131 videos): db_squat, sit_up, push_up_wide, push_up_close (shared _push_up_var), db_floor_press, seated_db_curl, seated_lateral_raise (_seated helper), alt_db_curl (ps64c cycle2), reverse_pushdown, reverse_bent_row; alias Incline_Push-Up_Medium -> incline-push-up. Review fixes re-rendered: ez_curl, db_step_up, barbell_upright_row, barbell_glute_bridge (v3: pad + skin contact), push_up_wide/close. ex_b11 helpers: _skin_co, _rest_z, _bar_gap, _flat_palm(roll=). Queue b12.txt / b12run.sh.
+- 2026-12-14 ~00:10: batch 13 in ex_b13.py (app 'партія 14', PR #7, ANIM v20, 141 videos): decline_push_up, db_neutral_bench / db_incline_neutral (_neutral_press), close_ez_curl, db_incline_row (prone incline pad built once), leg_pull_in, box_squat, rack_pull (deadlift kinematics from e0 0.5, plates on blocks), smith_bench, db_one_arm_press (roll -40*e). Aliases Decline_Push-Up, Incline_Dumbbell_Bench_With_Palms_Facing_In, Front_Two-Dumbbell_Raise. Queue b13.txt / b13run.sh.
+- 2026-12-14 ~03:30: batch 14 in ex_b14.py (app 'партія 15', PR #7, ANIM v21, 151 videos): smith_close_bench, smith_calf_raise (_smith_frame helper), close_bb_curl, kb_sumo_high_pull, alt_kb_press (ps64c cycle2), kb_row_1arm (free hand on the thigh), rear_delt_bb_row, kb_front_squat (_kb_rack), bb_shrug_behind, jump_squat (ps64c cycle2, keyframes SQ/AIR/TOE); alias Rope_Crunch -> cable-crunch. User asked to keep going batch after batch while possible. tools/integ_app.py SPEC.json copies videos into the app, adds _A56_LIB/_A56_ALT, bumps ANIM and adds the HANDOFF note.
+- 2026-12-14 ~07:00: batch 15 in ex_b15.py (app 'партія 16', PR #7 4c33e5b, ANIM v22, 161 videos): smith_bent_row, db_squat_bench, seated_rear_delt_raise, one_arm_lateral (round handle on the upright), incline_pushup_close / incline_pushup_wide (_incline_pu_var), narrow_squat, single_leg_ext, seated_leg_tuck, db_bent_row_neutral. Aliases Seated_Flat_Bench_Leg_Pull-In, Flat_Bench_Leg_Pull-In, Barbell_Walking_Lunge, Calf_Press. ex_an.py: check mode now poses with the body hidden and unhides it only for the collision pass (push-up checks went from >15 min to seconds); dry skips collisions. Queue b15.txt / b15run.sh.
+- 2026-12-14 ~09:30: batch 16 in ex_b16.py (app 'партія 17', PR #7 00a7994, ANIM v23, 171 videos): standing_db_press, decline_db_press / decline_bb_press (_decline_bench, _decline_legs, _decline_press: knee and ankle rollers set every frame), bb_calf_raise (floor, rack behind), wide_bb_curl, cross_hammer_curl (ps48c cycle2), smith_ohp, smith_upright_row, plie_db_squat (palms on the sides of the top head, cup_shape), seated_triceps_press (short back pad). App: fixed 7 Ukrainian names with mixed Latin letters in i18n/exercises.uk.json. Queue b16.txt / b16run.sh.
+- 2026-12-14 ~12:30: batch 17 in ex_b17.py (app 'партія 18', PR #7 c893502, ANIM v24, 181 videos): one_arm_db_bench, decline_db_fly / decline_smith_press (_decline_scene shares the decline bench, legs and rollers), smith_sldl (pelvis y solved with _bis so the bar stays on the rail line), palm_in_db_press (round handle for the free hand), tuck_crunch, cross_body_crunch (ps48c cycle2, twist about the spine bones), standing_conc_curl, two_arm_db_preacher, one_arm_db_tri_ext. Aliases Decline_Smith_Press, Stiff_Leg_Barbell_Good_Morning, 3_4_Sit-Up. Seated wrist curl dropped: with this model the forearms cannot lie on the thighs (upper arm too short for the shoulder-to-elbow gap). Queue b17.txt / b17run.sh.
+- 2026-12-14 ~13:30: batch 18 in ex_b18.py (app 'партія 19', PR #7 fe2186e, ANIM v26, 191 videos): smith_shrug_behind, smith_split_squat, decline_db_tri_ext (fixed twice after review: in-line start, wrist-pinned elbow, 140 deg), one_arm_flat_fly (_free_arm_side), db_scaption, alt_db_press (ps48c cycle2), bb_side_bend / seated_bb_twist (ps64c cycle2, _bar_back_arms), hands_overhead_crunch, bb_seated_calf. Aliases Elbow_to_Knee, Bent-Knee_Hip_Raise, Rocking_Standing_Calf_Raise. Review the same day: overhead dumbbell hold fixed in seated_triceps_press and standing_db_tri_ext (anim-v25). Queue b18.txt / b18run.sh.
+- 2026-12-14 ~16:30: batch 19 in ex_b19.py (app 'партія 20', PR #7 3874896, ANIM v29, 200 videos): reverse_cable_curl, cable_preacher_curl, cable_shrugs (_low_stack, _cable_upd), standing_cable_chest_press, decline_ez_tri_ext, flutter_kicks (prone on a bench, ps64c cycle2), oblique_floor_crunch (side-lying: pelvis X -90 then Y -90), db_one_leg_calf, seated_inner_curl; standing_conc_curl re-rendered (pole bias). _pin_arm(bend=, tw=) is the shared still-upper-arm helper. Aliases Triceps_Overhead_Extension_with_Rope, Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension. Same day review fixes: decline_db_tri_ext (3 rounds), hands_overhead_crunch (roll 180), both overhead dumbbell extensions (hold). Queue b19.txt / b19run.sh.
+- 2026-12-14 ~19:00: batch 20 in ex_b20.py (app 'партія 21', PR #7 26b0401, ANIM v31, 209 videos): zottman_curl (_seg twist schedule, ps64c cycle1), standing_db_reverse_curl (tw 160), drag_curl (bar follows the body front), upright_cable_row, lying_db_tri_ext, one_arm_db_upright, single_db_front_raise, one_arm_db_preacher (free arm rests on the pad), lying_rear_lateral. pull_through dropped: the rope must pass through the groin. Aliases Barbell_Full_Squat, Wide-Grip bench / decline press, Stiff-Legged_Barbell_Deadlift, Narrow_Stance leg press / hack squat, Dumbbell_One-Arm_Triceps_Extension, Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension, Standing_Dumbbell_Calf_Raise, Elevated_Cable_Rows. Queue b20.txt / b20run.sh.
+- 2026-12-14 ~23:30: batch 21 in ex_b21.py (app 'партія 22', PR #7 3166f63, ANIM v32, 219 videos): prone_incline_curl and middle_back_shrug (_prone_incline: the lying_rear_lateral bench), lying_supine_db_curl (upper arms 48 deg down beside the bench, ls_ex 0.50 so the bells clear the ribs), incline_inner_curl (fixed tw -22: a free twist flipped to 172), front_incline_db_raise, db_incline_shoulder_raise (_clav protraction 22), side_lat_front_raise (ps64c cycle1), standing_one_arm_cable_curl, front_cable_raise (cable between the legs), low_pulley_delt_raise (right hand on the stack upright). _dhandle_upd = single D-handle + cable. tools/ck.sh filters the collision check down to real problems. Aliases Alternate_Incline_Dumbbell_Curl, Front_Barbell_Squat, Barbell_Squat_To_A_Bench, Straight-Arm_Dumbbell_Pullover. Queue b21.txt / b21run.sh (budget 250: one 12-frame slice is ~5 min on bench scenes).
+- 2026-12-15 ~02:30: batch 22 in ex_b22.py (app 'партія 23', PR #7 305ea94, ANIM v33, 229 videos): standing_inner_curl, cable_one_arm_pushdown (right arm, palm up, _waist_hand), external_rotation_cable / cable_internal_rotation (_side_tower: tower beside the athlete with a carriage pulley; _rotation with tw 96; stack k 0.5), high_cable_curl (roll +70), tate_press (al 40, rng 68, short bells), alt_heel_touchers (ps64c cycle1, top-down camera), decline_crunch (_decline_scene, hands at the temples), standing_palms_in_press, seated_bent_tri_ext (hip 70). Aliases Power_Partials, Close-Grip_EZ-Bar_Press, Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension, Overhead_Cable_Curl.
+- 2026-12-15 ~07:30: batch 23 in ex_b23.py (app 'партія 24', PR #7 a9b8ac6, ANIM v34, 239 videos): front_delt_raise_overhead and bb_front_raise_overhead (via = forward from the chest), rear_delt_head_on_bench (pad built from the forehead point, rh_gap 0.075), curl_over_incline_bench (pad from the elbow, post under the pad middle, free hand cb_hd 0.30), flat_bench_cable_fly and incline_cable_fly (_low_towers, _two_handles k 0.6), lying_cable_curl (lc_t0 22: bar off the groin), seated_cable_shoulder_press, leg_lift (side camera from behind), alt_deltoid_raise (ps64c cycle1, phase shifted so the palm turns over 15 %). Aliases Lying_Rear_Delt_Raise, Dumbbell_Lying_One-Arm_Rear_Lateral_Raise.
+- 2026-12-15 ~13:30: batch 24 in ex_b24.py (app 'партія 25', PR #7 168c39d, ANIM v35, 249 videos): seated_bb_behind_neck_press (_military_bench short backrest) and bb_press_behind_neck (_behind_neck_press), reverse_grip_bench, jm_press, incline_db_fly_twist, single_arm_cable_crossover (hands together th -15), cable_hip_adduction (_side_tower X=0.88 so the hand reaches the upright; cuff + cable), cable_shoulder_press, kneeling_cable_crunch_twist (ps64c cycle1, knot 0.55 so the rope clears the turned head), cable_wood_chop (per-hand palms). _side_tower got an X argument (ex_b22.py).
+- 2026-12-15 ~19:00: batch 25 in ex_b25.py (app 'партія 26', PR #7 e5a2263, ANIM v36, 259 videos): standing_cable_lift (low pulley, per-hand palms, left tw 10), pallof_press_rotation (press, then a 34 deg turn of the chest with the hands following the chest frame), one_leg_cable_kickback (_cuff_upd), cable_lying_tri_ext (low pulley 1.42 behind the bench so the cable clears the head), kneeling_high_pulley_row (_kneel_tall, rope, tw 96, _clav retraction), kneeling_single_arm_row (tw 150 -> 96), bent_low_pulley_lateral (pulley to the left, cable crosses under the chest), db_tri_ext_pronated, one_arm_supinated/pronated_tri_ext (_one_arm_lying_ext).
+- 2026-12-16 ~01:30: batch 26 in ex_b26.py (app 'партія 27', PR #7 4346002, ANIM v37, 269 videos): bb/smith_incline_shoulder_raise (_incline_bb_raise, _clav protraction), bent_arm_bb_pullover (via, palms toward the feet), lying_high_bench_bb_curl (prone on a 0.80 bench), straight_raises_incline (_prone_incline + barbell), zottman_preacher_curl (ps64c cycle1, turns over 14 % of the cycle), oblique_crunches (calves on a box), jackknife_situp (arm arc, tw 90), butt_ups (two-circle hip, tw 170), bb_step_ups (db_step_up legs + back_squat bar). Alias Barbell_Ab_Rollout_-_On_Knees -> ab-roller.
+- 2026-12-16 ~08:00: batch 27 in ex_b27.py (app 'партія 28', PR #7 3784d61, ANIM v38, 279 videos): wide_stance_bb_squat, front_squat_to_bench (wraps EXS['front_squat'] with a bench and fs_dz 0.285), zercher_squat, bb_side_split_squat, elevated_back_lunge (_back_bar helper), cuban_press (tw 40), see_saw_press (ps64c cycle1, Arnold path + side bend), bottoms_up (_supine_legs from hip/knee angles), frog_situp, decline_oblique_crunch (torso raised 52 deg about the hips on the decline scene).
+
+## 15.12 — виправлення після перегляду (12 відео, черга `fx1.txt`, застосунок anim-v39)
+seated/standing behind-neck press, incline fly twist (v5: вертикальна дуга, камера з боку ніг), standing cable lift (v3:
+прямі руки, кисті не навхрест), kneeling high-pulley rows (стійка на 1,45 м), lying DB extensions ×3 (мінімум 18°),
+butt-ups (лікті на місці, `_flat_palm`, `hinge` 1), front squat to bench (хват навхрест), bottoms-up (коліна ≥8°).
+Нові перевірки: `FLOOR` у `collide.py`; `HG_PS=` у `tools/hgcheck.sh`. Правила — у кінці RULES.md.
+
+## Партія 28 (застосунок «партія 29», anim-v40, 289 анімацій)
+neck_press (+ аліас Barbell_Guillotine_Bench_Press), one_leg_bb_squat, smith_one_arm_upright_row (ліва рука робоча — на боці камери),
+close_grip_pushup_db (гантель стоїть вертикально, долоні +4 мм), lying_cg_tri_press_to_chin (плечі 38 → 26° до ніг, лікоть ≥18°,
+v2 після скарги на ривок), incline_bench_pull, lying_cambered_bb_row (гриф з вигином 22 см, ніжки лави на самих кінцях),
+seated_cg_conc_bb_curl (передпліччя по конусу — кисті на сталій відстані), smith_reverse_calf_raise (п'ятка — вісь обертання),
+standing_bradford_press (цикл, кубічна Безьє спереду → над головою → за голову). Аліаси: Speed_Squats → back-squat,
+Box_Squat_with_Chains → box-squat.
+
+## 15.12 — прогін `tools/jerkscan.py` по всій бібліотеці (289), результат у `jerkscan_2026-12-15.txt`
+15 підозр. Справжні зриви IK (кулак не дотягується, потім «стрибає»; видно як `grip err` > 1 см): drag_curl (старт 0.74 → 0.78),
+cable_one_arm_pushdown (кінець 8° → 18°), smith_incline (хід 0.50 → 0.37), перероблено (черга `fx2.txt`, anim-v41).
+Решта — зміни швидкості на межах фаз (cuban_press, zottman_preacher_curl), цикли зі зміною ніг (mountain_climbers,
+farmers_walk), чергування рук (alt_kb_press) або шум рендера; `grip err` і поворот там стабільні.
+
+## Партія 29 (застосунок «партія 30», anim-v42, 298 анімацій)
+bradford_rocky_press (сидячи, як жим Бредфорда стоячи), lying_one_arm_lateral_raise (права рука на ніжці лави),
+reverse_flyes_ext_rotation, lying_cg_bar_curl_high_pulley (плечі 20 → 32° до ніг, як у жимі до підборіддя), `_bar_lean`
+(тіло рівне від носків, спирається на гриф: body_tricep_press, incline_pushup_reverse_grip; низькі стійки й камера збоку —
+високі стійки закривали тіло), bb_hack_squat (кисті на повній довжині руки до точки за сідницями, долоні назад),
+spell_caster (цикл; лікті назовні — інакше передпліччя в тулубі), cable_iron_cross. Аліас Flexor_Incline_Dumbbell_Curls → incline-db-curl.
+
+## 16.12 — перевірка підлоги, черга `fx3.txt` (24 відео, anim-v43)
+push_up ×4 (включно з decline), incline ×3, mountain_climbers, kneeling ×4 (_kneel_tall і копії в cable_crunch / twist),
+sit_up, cross_body_crunch, oblique_crunches (+ `pronfix`: нижня кисть була −155°), reverse_crunch, leg_pull_in,
+lying_leg_raise, glute bridges ×3, oblique_floor_crunch, side_plank, superman. Значення — у RULES.md.
+
+## 16.12 — партія 31, `ex_b30.py` / `b30.txt` (anim-v44, 308 відео)
+spider_curl (`_prone_incline` 45°, EZ), reverse_bb_preacher_curl (обгортка preacher_curl, зворотний хват),
+seated_palms_up/down_wrist_curl (`_wrist_curl`: передпліччя по стегнах, рух лише кистю), push_press (підсід 7,5 см),
+floor_press, seated_good_morning (низький бокс лише під сідниці), alternating_cable_shoulder_press (цикл),
+cable_chest_press (сидячи на лаві зі спинкою — так в описі; перша версія стоячи була неправильна),
+cable_rope_rear_delt_row (підставка для ніг 0,68 м). 20 аліасів (ланцюги/гуми, гирьові жими, згинання зап'ясть).
+Черга `fx4.txt`: reverse_barbell/cable/db curl і drag_curl — неправильна підсвітка м'язів (див. RULES.md, `tools/muscle_keys.py`).
+Перед кожною новою вправою звіряй опис у `i18n/exercises.uk.json` (сидячи/стоячи, обладнання).
+
+## 16.12 — партія 32, `ex_b31.py` / `b31.txt` (anim-v45, 318 відео)
+reverse_machine_flyes (сидячи обличчям до пек-деку, грудьми на подушці; осі важелів над плечима), machine_preacher_curl
+(важіль обертається навколо лінії ліктів), incline_cable_chest_press (похила 35°, нижні блоки з боків), seated_one_arm_cable_row
+(`_row_station`/`_row_sit`; вільна рука на талії вище кореня стегна: `wh_z` 0.24), low_pulley_row_to_neck,
+standing_overhead_bb_tri_ext і incline_bb_tri_ext (`_overhead_ext`, `_short_incline` — спинка до верху лопаток, мінімальний згин 20–22°),
+cable_incline_tri_ext (розгинання вниз до стегон, блок високо за головою — трос над обличчям), pulldown_behind_neck (блок трохи
+позаду голови, голова вперед), cable_palms_up_wrist_curl (`_wrist_curl(True, cab=True)`; параметр не можна називати `cable` —
+він затуляє функцію `cable()`). Аліаси: Cable_Wrist_Curl, Dumbbell_Raise → db-upright-row, Double_Kettlebell_Push_Press → push-press.
+
+## 16.12 — партія 33, `ex_b32.py` / `b32.txt` (anim-v46, 328 відео)
+calf_machine_shrug (подушки на верху плечей: `upper.head` + 5 см, ззовні від шиї; вищі — в щелепі), leverage_shrug (платформа
+тренажера позаду стоп), pull_through (руки звисають з плечей під кутом −21°…+9°; ближчий блок — трос між ногами нижче промежини),
+wide_grip_rear_pullup (`_pull_body`: тіло перед перекладиною; вільний поворот передпліч ішов у супінацію −32 → `hinge` 1 + `tw` 14),
+v_bar_pullup, lying_cg_bb_tri_ext_behind_head (лава L 1.0 зміщена: гриф падає за її край, ноги поза її ніжкою),
+straight_bar_bench_mid_rows (менші млинці 0.17), standing_low_pulley_one_arm_tri_ext (права рука тримає ліве плече),
+cable_reverse_crunch (манжета як D-кільце спереду щиколотки; руки за головою → шия 38°), smith_machine_hip_raise.
+Аліас Low_Cable_Triceps_Extension → cable-lying-tri-ext.
+
+## 16.12 — перегляд партії 33, черга `fx5.txt` (6 відео, anim-v47)
+wide_grip_rear_pullup (вільний поворот + `supmax` 60), standing_overhead_bb_tri_ext (`hinge` 1, `sx_tw` 184),
+lying_cg_bb_tri_ext_behind_head (`hinge` 1, `lb_tw` 180), straight_bar_bench_mid_rows (`bm_low` 0.545),
+standing_low_pulley_one_arm_tri_ext (`hinge` 1, `lp_tw` 150, права рука на поясі), smith_machine_hip_raise (ноги IK під грифом).
+`ex_an.py`: `{"kadbg":1}` друкує кут лінії кісточок до грифа (`KABAR`).
+
+## 16.12 — партія 34, `ex_b33.py` / `b33.txt` (anim-v49, 338 відео) + черга `fx6.txt`
+`_arm_pad_machine(ext)` — machine_bicep_curl / machine_triceps_extension (подушка під плечима 26° вниз, важіль навколо ліктів),
+dip_machine, natural_glute_ham_raise (тіло однією лінією обертається навколо колін, валик над щиколотками z 0.205),
+cable_seated_crunch, weighted_sissy_squat (стійка спереду зліва, хват «молотом»; диск за обід правою рукою — долоня на центрі
+диска пропускала передпліччя крізь нього), two_arm_kb_military_press, one_arm_kb_push_press, kb_seated_press, alternating_kb_floor_press.
+Жими гир над головою: долоня вгорі вперед (`kb_pin` 0.2), `hinge` 1 і м'який локаут 0.565 — вільний поворот перекидав
+передпліччя (91 → −30 → 172). Тим самим перероблено alt_kb_press і kb_thruster (`fx6.txt`).
+
+## 16.12 — перевірка хвату (`kascan.sh`, результат `kascan.txt`), черга `fx8.txt` (anim-v50)
+135 вправ зі штангою/грифом, `kadbg` у p 0 / 0.5 / 1 (кут лінії кісточок до грифа, L/R). Понад 25°: жими Бредфорда (41°,
+фіксований `bf_tw` 110) → розклад повороту `_bf_tw(q)` у `ex_b28.py` (ключі зі сканування tw 60…180), тепер ≤ 8°;
+reverse_grip_pulldown (32° унизу) → `devmax` 50, 24°. 15–22° (шраги, хак-присід, деякі тяги) лишив — гриф трохи навскіс,
+це природно для широкого/вузького хвату. Ручки, гантелі й гирі малюються вздовж KA, тож їхні кути не важать.

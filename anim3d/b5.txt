@@ -1,0 +1,10 @@
+chin_up|Підтягування зворотним хватом
+close_grip_bench|Жим лежачи вузьким хватом
+front_raise|Підйоми гантелей перед собою
+step_up|Зашагування на тумбу
+seated_calf_raise|Підйоми на носки сидячи
+incline_db_fly|Розведення гантелей на нахиленій лаві
+good_morning|Нахили зі штангою (good morning)
+sumo_deadlift|Станова тяга сумо
+russian_twist|Російські скручування
+mountain_climbers|Скелелаз

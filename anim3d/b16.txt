@@ -1,0 +1,10 @@
+standing_db_press|Жим гантелей стоячи|ps41.txt|pull
+decline_db_press|Жим гантелей лежачи на лаві з негативним нахилом|ps41.txt|pull
+decline_bb_press|Жим штанги лежачи на лаві з негативним нахилом|ps41.txt|pull
+bb_calf_raise|Підйом на носки зі штангою стоячи|ps41.txt|pull
+wide_bb_curl|Згинання рук зі штангою стоячи широким хватом|ps41.txt|pull
+cross_hammer_curl|Молоткове згинання гантелей через груди|ps48c.txt|cycle2
+smith_ohp|Жим над головою в тренажері Сміта|ps41.txt|pull
+smith_upright_row|Тяга до підборіддя в тренажері Сміта|ps41.txt|pull
+plie_db_squat|Присідання плі з гантеллю|ps41.txt|pull
+seated_triceps_press|Жим гантелі з-за голови сидячи|ps41.txt|pull

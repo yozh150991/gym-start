@@ -1,0 +1,6 @@
+lying_cg_bb_tri_ext_behind_head|Французький жим штанги вузьким хватом лежачи за голову|ps41.txt|pull
+straight_bar_bench_mid_rows|Тяга штанги до середини корпусу з лави|ps41.txt|pull
+standing_low_pulley_one_arm_tri_ext|Розгинання руки на трицепс у стійці на нижньому блоці|ps41.txt|pull
+smith_machine_hip_raise|Підйом стегон у тренажері Сміта|ps41.txt|pull
+wide_grip_rear_pullup|Підтягування широким хватом за голову|ps41.txt|pull
+standing_overhead_bb_tri_ext|Розгинання рук зі штангою над головою стоячи|ps41.txt|pull
