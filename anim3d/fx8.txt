@@ -1,0 +1,3 @@
+standing_bradford_press|Жим Бредфорда стоячи|ps64c.txt|cycle1
+bradford_rocky_press|Жим Бредфорда сидячи|ps64c.txt|cycle1
+reverse_grip_pulldown|Тяга верхнього блока зворотним хватом|ps41.txt|pull

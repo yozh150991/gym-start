@@ -5,7 +5,7 @@
 def bradford_rocky_press():
     # Bradford_Rocky_Presses: sitting on a military press bench, wide overhand grip; press the bar from the front of the shoulders over
     # the head and lower it behind the head, press it back over and lower it to the front; alternate (cycle: p=0 front, p=0.5 behind)
-    OPT.setdefault('pronfix',1); OPT.setdefault('supmax',60); OPT.setdefault('hinge',1); OPT.setdefault('bf_tw',110)      # as standing_bradford_press: fixed forearm, the humerus rolls
+    OPT.setdefault('pronfix',1); OPT.setdefault('supmax',60); OPT.setdefault('hinge',1)      # as standing_bradford_press: fixed forearm, the humerus rolls
     activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior','supraspinatus'))
     bb=barbell(0.20,1.0,1); YH=Y0; ST=0.45; PZ=ST+0.13; _military_bench(YH,ST,OPT.get('mb_bz',1.02))
     def pose(p):
@@ -16,7 +16,7 @@ def bradford_rocky_press():
         c=P0*(1-t)**3+P1*3*t*(1-t)**2+P2*3*t*t*(1-t)+P3*t**3
         k=smooth(min(1.0,max(0.0,(t-0.30)/0.40))); rot('neck',R(-8+22*k),'X')
         for sgn,s in ((1,'L'),(-1,'R')):
-            g[s]=arm(s,sgn,c+Vector((sgn*OPT.get('bf_w',0.33),0,0)),Vector((sgn*0.45,-1.0,-0.7)).lerp(Vector((sgn*1.0,0.3,-0.7)),t),(0,-1,0.25),bar=(1,0,0),tw=R(OPT['bf_tw']))      # grip wider than the shoulders
+            g[s]=arm(s,sgn,c+Vector((sgn*OPT.get('bf_w',0.33),0,0)),Vector((sgn*0.45,-1.0,-0.7)).lerp(Vector((sgn*1.0,0.3,-0.7)),t),(0,-1,0.25),bar=(1,0,0),tw=_bf_tw(q))      # grip wider than the shoulders
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('bf_cam',((2.45,Y0-2.05,1.40),(0.0,Y0,0.98),42))))
 

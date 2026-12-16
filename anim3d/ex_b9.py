@@ -103,6 +103,7 @@ def reverse_grip_pulldown():
     st=Stack(ty,F,H); py=Y0-0.06; pz=F+H-0.11
     beam('arm',(0,ty,F+H),(0,py+0.10,F+H),0.07,STEEL); pulley((0,py,pz)); cable((0,py+0.055,pz+0.055),(0,ty,pz+0.055))
     bar=cyl('bar',(-0.62,0,0),(0.62,0,0),RB,STEEL); c1=cable((0,0,0),(0,0,1)); z_top=[None]
+    OPT.setdefault('devmax',50)      # narrow underhand grip: the bar lay 32 deg across the palms at the bottom (kadbg); more wrist deviation -> 24
     Z0=ZH+1.02; Z1=ZH+OPT.get('ug_z1',0.42); HX=OPT.get('ug_hx',0.16)
     def pose(p):
         e=smooth(p); reset(); spine(-(6+OPT.get('ug_lean',14)*e)); rot('chest',R(-5*e),'X'); rot('neck',R(4+3*e),'X'); rot('head',R(-10*(1-e)+4),'X')

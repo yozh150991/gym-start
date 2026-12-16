@@ -231,12 +231,19 @@ def smith_reverse_calf_raise():
         for sx in (1,-1): sl[sx].location=(sx*0.66,st_['c'].y,st_['c'].z)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('rc_cam',((2.55,Y0-2.05,1.20),(0.0,Y0-0.04,0.78),38))))
 
+BF_TWK=((0.0,145),(0.375,142),(0.5,120),(0.625,100),(0.75,82),(0.875,65),(1.0,60))      # forearm twist along the Bradford path (q: 0 front, 1 behind), each key the angle that keeps the knuckles along the bar (kadbg scan)
+def _bf_tw(q):
+    if OPT.get('bf_tw') is not None: return R(OPT['bf_tw'])
+    for (q0,a0),(q1,a1) in zip(BF_TWK,BF_TWK[1:]):
+        if q<=q1: return R(a0+(a1-a0)*(q-q0)/max(1e-6,q1-q0))
+    return R(BF_TWK[-1][1])
+
 @ex
 def standing_bradford_press():
     # Standing_Bradford_Press: barbell racked on the front of the shoulders, shoulder-width overhand grip; press it just over the head
     # (elbows not locked) and lower it behind the head to about a right angle at the elbows, press it back over and lower it to the
     # front; alternate (cycle: p=0 front, p=0.5 behind)
-    OPT.setdefault('pronfix',1); OPT.setdefault('supmax',60); OPT.setdefault('hinge',1); OPT.setdefault('bf_tw',110)      # forearm fixed at 110 with the humerus rolling (free: 138 front -> -27 behind, a visible spin); behind the head the twist sits near -30: the IK flipped +360 and left the fists 11 cm off the bar (same as the behind-neck press)
+    OPT.setdefault('pronfix',1); OPT.setdefault('supmax',60); OPT.setdefault('hinge',1)      # forearm twist scheduled along the path (_bf_tw; a fixed 110 left the bar 41 deg across the palms) with the humerus rolling (free: 138 front -> -27 behind, a visible spin); behind the head the twist sits near -30: the IK flipped +360 and left the fists 11 cm off the bar (same as the behind-neck press)
     activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior','supraspinatus'))
     bb=barbell(0.20,1.0,1)
     def pose(p):
@@ -245,6 +252,6 @@ def standing_bradford_press():
         c=P0*(1-t)**3+P1*3*t*(1-t)**2+P2*3*t*t*(1-t)+P3*t**3      # up in front of the face, over the head, down behind it
         k=smooth(min(1.0,max(0.0,(t-0.30)/0.40))); rot('neck',R(-8+22*k),'X')      # head back while the bar passes the face, forward while it is behind
         for sgn,s in ((1,'L'),(-1,'R')):
-            g[s]=arm(s,sgn,c+Vector((sgn*OPT.get('bf_w',0.29),0,0)),Vector((sgn*0.45,-1.0,-0.7)).lerp(Vector((sgn*1.0,0.3,-0.7)),t),(0,-1,0.25),bar=(1,0,0),tw=(R(OPT['bf_tw']) if 'bf_tw' in OPT else None))
+            g[s]=arm(s,sgn,c+Vector((sgn*OPT.get('bf_w',0.29),0,0)),Vector((sgn*0.45,-1.0,-0.7)).lerp(Vector((sgn*1.0,0.3,-0.7)),t),(0,-1,0.25),bar=(1,0,0),tw=_bf_tw(q))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('bf_cam',((2.45,Y0-2.05,1.50),(0.0,Y0,1.02),42))))
