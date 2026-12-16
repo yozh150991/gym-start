@@ -240,7 +240,10 @@ def arm(s,sgn,gp,pole,pdir,curl=None,sq=0.0,grab=True,tw=None,bar=None,via=None,
         upd(); err=gp-grip(s)
         if err.length<0.001: break
         wr=wr+err
-    KA[s]=ka; ERR[s]=err.length; upd(); return grip(s) if grab else PB['hand'+s].head.copy()
+    KA[s]=ka; ERR[s]=err.length; upd()
+    if OPT.get('kadbg') and bar is not None and grab:      # knuckle line vs the bar: the grip error only checks position; a hand turned across the bar has the bar through the palm
+        k_=(PB['index0'+s].head-PB['little0'+s].head).normalized(); b_=Vector(bar).normalized(); print('KABAR',s,'%.0f'%math.degrees(math.acos(min(1.0,abs(k_.dot(b_))))))
+    return grip(s) if grab else PB['hand'+s].head.copy()
 FOOT_FLAT=(0,-0.93,-0.36)
 HG={}
 def leg(s,sgn,ank,pole=(0,0,1),foot=FOOT_FLAT,hinge=False):

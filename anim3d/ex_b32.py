@@ -86,7 +86,7 @@ def _pull_body(BZ,py0,dpy,top,lean,neck,hang=0.585):
 def wide_grip_rear_pullup():
     # Wide-Grip_Rear_Pull-Up: hanging from a bar with a wide overhand grip, torso and head inclined forward so the bar lines up with the
     # back of the head; pull up until the bar is by the nape, shoulders and forearms moving down and back, lower down
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1)      # fixed forearm twist with the humerus rolling (free twist drifted to -32 = supination with the body in front of the bar)
+    OPT.setdefault('pronfix',1); OPT.setdefault('supmax',60)      # free twist (reads -32 at the top, but the knuckles stay along the bar); a fixed tw 14 + hinge turned the hands 65 deg across the bar (user: palms inside the bar)
     BZ=2.30; _pullbar(BZ)
     activate(*LAT_ACT)
     place_=_pull_body(BZ,Y0+0.01,-OPT.get('rp_dy',0.15),OPT.get('rp_top',0.16),OPT.get('rp_lean',8),OPT.get('rp_neck',24),OPT.get('rp_hang',0.52))      # the body passes in front of the bar
@@ -94,7 +94,8 @@ def wide_grip_rear_pullup():
         e=smooth(p); place_(e); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(-sgn*(16-14*e)),'Y')
-            g[s]=arm(s,sgn,(sgn*OPT.get('rp_gx',0.44),Y0-0.02,BZ),(sgn*1.0,0.5,-0.4),(0,-1,0),bar=(1,0,0),tw=R(OPT.get('rp_tw',14)))
+            g[s]=arm(s,sgn,(sgn*OPT.get('rp_gx',0.44),Y0-0.02,BZ),(sgn*1.0,0.5,-0.4),(0,-1,0),bar=(1,0,0),tw=R(OPT['rp_tw']) if OPT.get('rp_tw') is not None else None)
+            if OPT.get('hfdbg'): print('HF',s,'palm',tuple(round(x,2) for x in hand_frame(s)[2]),'ka',tuple(round(x,2) for x in hand_frame(s)[0]),'hand',tuple(round(x,2) for x in hand_frame(s)[1]))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('rp_cam',((2.45,Y0+2.65,1.65),(0.0,Y0,1.50),38))))
 
@@ -120,14 +121,14 @@ def lying_cg_bb_tri_ext_behind_head():
     # Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head: lying on a flat bench with the head near its end, barbell overhead
     # on straight arms parallel to the floor, overhand shoulder-width grip; bend the elbows to lower the bar toward the floor behind the
     # head until the forearms meet the biceps, extend back to straight arms
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); OPT.setdefault('lb_tw',180)      # user: the arms turned while lowering (free twist 145 -> 58): fixed forearm, the humerus rolls; 180 keeps the knuckles along the bar (140 left it 48 deg across = bar through the palms; kadbg)
     activate(('long head of triceps brachii','lateral head of triceps brachii','medial head of triceps brachii'),('anconeus','latissimus dorsi'))
     BT=0.44; PZ=BT+0.122; YH=Y0; flat_bench(YH+OPT.get('lb_by',0.18),BT,L=1.0); bb=barbell(0.12,0.62,1)      # bench ends under the shoulders' far side: the bar drops past it
     def pose(p):
         e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); g={}
         u=Vector((0,1.0,OPT.get('lb_uz',0.22))).normalized(); bk=Vector((0,0,-1)); bk=(bk-bk.dot(u)*u).normalized()      # upper arms beyond the head, a little above level
         th=R(OPT.get('lb_t0',22)+OPT.get('lb_rng',104)*e)
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=_overhead_ext(s,sgn,u,bk,th,OPT.get('lb_in',0.02))
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=_overhead_ext(s,sgn,u,bk,th,OPT.get('lb_in',0.02),tw=R(OPT['lb_tw']) if OPT.get('lb_tw') is not None else None)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('lb_cam',((2.45,YH-0.35,1.25),(0.0,YH+0.60,0.60),40))))
 
@@ -145,7 +146,7 @@ def straight_bar_bench_mid_rows():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,BT+0.068),(sgn*0.15,-1,0.1),(sgn*0.12,-0.93,-0.36))
         T2=tf('spine2'); belly=T2@Vector((0,-0.245,1.06)); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.25,sh.y-0.04,sh.z-OPT.get('bm_low',0.585))); high=Vector((sgn*0.25,belly.y,belly.z))
+            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.25,sh.y-0.04,sh.z-OPT.get('bm_low',0.545))); high=Vector((sgn*0.25,belly.y,belly.z))
             g[s]=arm(s,sgn,low.lerp(high,e),(sgn*0.45,1.0,0.3),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('bm_cam',((2.55,Y0-1.55,1.65),(0.0,Y0+0.05,0.95),42))))
@@ -154,17 +155,15 @@ def straight_bar_bench_mid_rows():
 def standing_low_pulley_one_arm_tri_ext():
     # Standing_Low-Pulley_One-Arm_Triceps_Extension: back to a low pulley, single handle in the left hand overhead, palm forward, upper
     # arm vertical by the head, the right hand steadying the left upper arm; lower the handle behind the head, extend back up
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); OPT.setdefault('lp_tw',150)      # user: the arm turned in the joint and jerked: the free twist sat on the 172 pronation clamp and the IK flipped (9.5 cm miss) -> fixed forearm
     activate(('long head of triceps brachii','lateral head of triceps brachii','medial head of triceps brachii'),('anconeus',))
     st,pp=_low_stack(Y0+OPT.get('lp_ty',0.78),-1); hdl=cyl('lph',(0,0,0),(0,0,0.12),RB,PAD); c1=cable((0,0,0),(0,0,1))
     def pose(p):
         e=smooth(p); reset(); stand_legs(wx=0.15); rot('neck',R(OPT.get('lp_neck',10)),'X'); g={}
         Tc=tf('chest').to_3x3(); up=(Tc@Vector((0,0,1))).normalized(); fw=(Tc@Vector((0,-1,0))).normalized()
         u=(up-fw*0.06).normalized(); bk=_behind(u,fw); th=R(OPT.get('lp_t0',25)+OPT.get('lp_rng',101)*e)
-        g['L']=_overhead_ext('L',1,u,bk,th,OPT.get('lp_in',0.08))
-        el=PB['fore1L'].head.copy(); sh=PB['upperL'].head.copy(); mid=sh.lerp(el,OPT.get('lp_at',0.55))
-        arm('R',-1,mid+Vector((-0.02,-OPT.get('lp_fy',0.06),0.0)),(-1.0,-0.2,-0.6),(1,0.2,0),curl=FLAT,grab=False)      # right hand on the front of the left upper arm
-        flat_hand('R',(0.3,0.0,1))
+        g['L']=_overhead_ext('L',1,u,bk,th,OPT.get('lp_in',0.08),tw=R(OPT['lp_tw']) if OPT.get('lp_tw') is not None else None)
+        _waist_hand('R',-1)      # user: the right hand on the left elbow crossed the face and jumped about -> hand on the waist
         return dict(g=g)
     return dict(F=-0.005,pose=pose,update=_dhandle_upd(st,pp,hdl,c1,'L',0.7),cam=tuple(OPT.get('lp_cam',((2.65,Y0-2.05,1.55),(0.0,Y0+0.15,1.30),42))))
 
@@ -210,16 +209,18 @@ def smith_machine_hip_raise():
         e=smooth(p); supine(PZ,YH); upd(); piv=PB['spine2'].head.copy(); c=-R(OPT.get('sh_ang',18))*e
         PB['pelvis'].matrix=Matrix.Translation(piv)@Matrix.Rotation(c,4,'X')@Matrix.Translation(-piv)@PB['pelvis'].matrix; upd()
         rot('spine2',-c,'X'); rot('neck',R(6),'X')
-        for sgn,s in ((1,'L'),(-1,'R')):
-            aim('thigh'+s,(sgn*0.02,-0.10,1)); aim('shin'+s,(sgn*0.0,0.10,1)); aim('foot'+s,(0,-1,0.06)); aim('toe'+s,(0,-1,0.04))      # legs up, knees soft, soles flat to the ceiling
+        upd(); hm=(PB['thighL'].head+PB['thighR'].head)/2; Lg=PB['thighL'].bone.length+PB['shinL'].bone.length
+        if 'ay' not in st0: st0['ay']=hm.y+OPT.get('sh_ay',0.03)      # ankles stay on one vertical line under the bar (the Smith bar cannot move in y)
+        dy=st0['ay']-hm.y; az=hm.z+math.sqrt(max(0.01,(Lg*OPT.get('sh_k',0.975))**2-dy*dy))
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.11,st0['ay'],az),(0,-1,0.0),(sgn*0.0,-1,0.05)); aim('toe'+s,(0,-1,0.04))      # legs up, knees soft, soles flat to the ceiling
         upd(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); arm(s,sgn,(sgn*OPT.get('sh_hx',0.17),sh.y-OPT.get('sh_hy',0.30),BT-0.02),(sgn*1.0,0.2,0.3),(-sgn,0,0.3),grab=False)      # hands wrapped round the bench sides
         fL=PB['footL']; fR=PB['footR']; mid=(fL.head+fL.tail+fR.head+fR.tail)/4
-        c_=Vector((0,mid.y,mid.z+OPT.get('sh_sole',0.075)))
+        c_=Vector((0,mid.y,mid.z+OPT.get('sh_sole',0.072)))      # bar across the middle of both soles
         if 'cy' not in st0: st0['cy']=c_.y; _smith_frame(c_.y)
         return dict(c=Vector((0,st0['cy'],c_.z)),ax=Vector((1,0,0)))
     def update(st_,p):
         place(bb,st_['c'],st_['ax'])
         for sx in (1,-1): sl[sx].location=(sx*0.66,st_['c'].y,st_['c'].z)
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sh_cam',((2.65,YH-1.55,1.45),(0.0,YH+0.05,0.90),42))))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sh_cam',((1.6,YH-2.3,1.6),(0.0,YH+0.10,0.95),40))))

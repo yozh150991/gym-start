@@ -133,11 +133,11 @@ def low_pulley_row_to_neck():
         st.set(max(0.0,(L-L0[0])*0.8))
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('rn_cam',((2.55,YH-1.35,1.35),(0.0,YH-0.45,0.85),40))))
 
-def _overhead_ext(s,sgn,u,bk,th,inx):
+def _overhead_ext(s,sgn,u,bk,th,inx,tw=None):
     """upper arm still along u; forearm folds from u toward bk by th; palms face forward at the top (overhand bar)"""
     lu,lf=_arm_len(); sh=PB['upper'+s].head.copy(); E_=sh+(u+Vector((-sgn*inx,0,0))).normalized()*lu
     f=(u*math.cos(th)+bk*math.sin(th)+Vector((-sgn*0.05,0,0))).normalized(); pd=u*math.sin(th)-bk*math.cos(th)
-    return _pin_arm(s,sgn,E_,f,lf,pd,sq=0.0,bend=bk,bar=(1,0,0),curl=CURL_RING)
+    return _pin_arm(s,sgn,E_,f,lf,pd,sq=0.0,bend=bk,bar=(1,0,0),curl=CURL_RING,tw=tw)
 
 def _behind(u,fw):
     bk=u.cross(Vector((1,0,0))).normalized()
@@ -149,13 +149,14 @@ def standing_overhead_bb_tri_ext():
     # Standing_Overhead_Barbell_Triceps_Extension: standing, barbell overhead on straight arms, overhand grip narrower than the shoulders,
     # upper arms by the head; lower the bar in a half circle behind the head until the forearms touch the biceps, extend back up
     OPT.setdefault('pronfix',1)
+    OPT.setdefault('hinge',1); OPT.setdefault('sx_tw',184)      # the free twist sat on the 172 clamp and the bar crossed the palms 25-74 deg (kadbg); fixed forearm with the humerus rolling keeps it ~10 deg
     activate(('long head of triceps brachii','lateral head of triceps brachii','medial head of triceps brachii'),('anconeus',))
     bb=barbell(0.12,0.62,1)
     def pose(p):
         e=smooth(p); reset(); stand_legs(); rot('neck',R(OPT.get('sx_neck',8)),'X'); g={}
         Tc=tf('chest').to_3x3(); up=(Tc@Vector((0,0,1))).normalized(); fw=(Tc@Vector((0,-1,0))).normalized()
         u=(up-fw*OPT.get('sx_ub',0.08)).normalized(); bk=_behind(u,fw); th=R(OPT.get('sx_t0',20)+OPT.get('sx_rng',106)*e)
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=_overhead_ext(s,sgn,u,bk,th,OPT.get('sx_in',0.10))
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=_overhead_ext(s,sgn,u,bk,th,OPT.get('sx_in',0.10),tw=R(OPT['sx_tw']) if OPT.get('sx_tw') is not None else None)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('sx_cam',((2.65,Y0-2.25,1.55),(0.0,Y0+0.05,1.32),44))))
 

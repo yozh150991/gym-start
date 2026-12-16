@@ -225,3 +225,9 @@ v_bar_pullup, lying_cg_bb_tri_ext_behind_head (лава L 1.0 зміщена: г
 straight_bar_bench_mid_rows (менші млинці 0.17), standing_low_pulley_one_arm_tri_ext (права рука тримає ліве плече),
 cable_reverse_crunch (манжета як D-кільце спереду щиколотки; руки за головою → шия 38°), smith_machine_hip_raise.
 Аліас Low_Cable_Triceps_Extension → cable-lying-tri-ext.
+
+## 16.12 — перегляд партії 33, черга `fx5.txt` (6 відео, anim-v47)
+wide_grip_rear_pullup (вільний поворот + `supmax` 60), standing_overhead_bb_tri_ext (`hinge` 1, `sx_tw` 184),
+lying_cg_bb_tri_ext_behind_head (`hinge` 1, `lb_tw` 180), straight_bar_bench_mid_rows (`bm_low` 0.545),
+standing_low_pulley_one_arm_tri_ext (`hinge` 1, `lp_tw` 150, права рука на поясі), smith_machine_hip_raise (ноги IK під грифом).
+`ex_an.py`: `{"kadbg":1}` друкує кут лінії кісточок до грифа (`KABAR`).
