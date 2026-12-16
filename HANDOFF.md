@@ -461,6 +461,9 @@
 > (ривок унизу від випрямленої руки), `standing-low-pulley-one-arm-tri-ext` (вільна рука перетинала обличчя, ліва перекидалась у суглобі),
 > `smith-machine-hip-raise` (стопи з'їжджали з-під грифа). Нова перевірка `kadbg`: кут лінії кісточок до грифа.
 > **v56, підйом стегон у Сміті (anim-v48):** стопи були розвернуті підошвами вниз — ноги підняті з тазостегновим 90°, тож колінні чашечки й носки дивляться до голови, підошви вгору під грифом.
+> **v56, партія 34 (anim-v49):** `machine-bicep-curl`, `machine-triceps-extension`, `dip-machine`, `natural-glute-ham-raise`,
+> `cable-seated-crunch`, `weighted-sissy-squat`, `two-arm-kb-military-press`, `one-arm-kb-push-press`, `kb-seated-press`,
+> `alternating-kb-floor-press` (цикл). Перерендер `alt-kb-press` і `kb-thruster`: передпліччя перекидалось біля верхньої точки жиму.
 
 ---
 
