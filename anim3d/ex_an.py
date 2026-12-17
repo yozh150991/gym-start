@@ -416,18 +416,28 @@ def seat_back(F,recl=0.0):
     for y in (-0.30,0.92): box('foot',(0,Y0+y,F+0.025),(0.70,0.07,0.05),STEEL); [box('cap',(sx*0.35,Y0+y,F+0.025),(0.045,0.08,0.056),RUB) for sx in (1,-1)]
 def sit(F):
     for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.13,Y0-0.40,F+0.065),(0,0,1))
+def _lever_piv(oa,ob,Pd,k):
+    """pivot for a rigid lever whose end runs from oa to ob: Pd with its coordinate k (1=y, 2=z) moved onto the bisector plane of the chord,
+    so both ends sit at one radius (a lever drawn to a fixed pivot from a straight-line handle path stretches)"""
+    m=(oa+ob)/2; u=(ob-oa).normalized(); P=Pd.copy(); r=sum((P[j]-m[j])*u[j] for j in range(3) if j!=k); P[k]=m[k]-r/u[k]; return P
+
+def _lever_at(P,oa,ob,e):
+    va=oa-P; vb=ob-P; ax=va.cross(vb)
+    return P+Matrix.Rotation(va.angle(vb)*e,3,ax.normalized())@va
+
 @ex
 def chest_press():
     F=ZH-0.445; seat_back(F); st=Stack(Y0+0.92,F,1.85)
     activate(('pectoralis major',),('clavicular part of&deltoid','triceps brachii','serratus anterior'))
-    piv={s:Vector((sgn*0.43,Y0+0.24,ZH+1.02)) for sgn,s in ((1,'L'),(-1,'R'))}
-    box('yoke',(0,Y0+0.24,ZH+1.02),(0.94,0.06,0.06),STEEL); box('ypost',(0,Y0+0.24,ZH+0.80),(0.06,0.06,0.40),STEEL)
+    ends={sgn:(Vector((sgn*(0.31+0.115),Y0-0.13,ZH+0.40)),Vector((sgn*(0.23+0.115),Y0-0.49,ZH+0.43))) for sgn in (1,-1)}      # link ends at p=0 and p=1
+    piv={s:_lever_piv(*ends[sgn],Vector((sgn*0.43,Y0+0.24,ZH+OPT.get('cp_pz',1.30))),1) for sgn,s in ((1,'L'),(-1,'R'))}      # rigid levers hanging from pivots overhead (review: the levers stretched)
+    PL=piv['L']; box('yoke',(0,PL.y,PL.z),(0.94,0.06,0.06),STEEL); beam('yarm',(0,PL.y,PL.z),(0,Y0+0.30,PL.z),0.06,STEEL); box('ypost',(0,Y0+0.30,(ZH+0.60+PL.z)/2),(0.06,0.06,PL.z-ZH-0.60),STEEL)
     hd={s:cyl('h'+s,(0,0,0),(0.15,0,0),RB,PAD) for s in 'LR'}; lv={s:beam('lv'+s,(0,0,0),(0,0,1),0.045,STEEL) for s in 'LR'}; lk={s:cyl('k'+s,(0,0,0),(0.1,0,0),0.014,STEEL) for s in 'LR'}
     def pose(p):
         reset(); spine(-4); rot('chest',R(-3),'X'); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            rot('clav'+s,R(sgn*(8-16*p)),'Z')
-            g[s]=arm(s,sgn,(sgn*(0.31-0.08*p),Y0-0.13-0.36*p,ZH+0.40+0.03*p),(sgn*1.0,0.45,-0.25),(0,0,-1),sq=0.05*p)
+            rot('clav'+s,R(sgn*(8-16*p)),'Z'); o=_lever_at(piv[s],*ends[sgn],p)
+            g[s]=arm(s,sgn,o-Vector((sgn*0.115,0,0)),(sgn*1.0,0.45,-0.25),(0,0,-1),sq=0.05*p)
         sit(F); return dict(g=g)
     y0=[None]
     def update(st_,p):
@@ -436,19 +446,20 @@ def chest_press():
         y=st_['g']['L'].y
         if y0[0] is None: y0[0]=y
         st.set(max(0.0,(y0[0]-y)*0.8))
-    return dict(F=F,pose=pose,update=update,cam=((-2.35,Y0-2.75,F+1.55),(0.0,Y0-0.05,F+0.88),60))
+    return dict(F=F,pose=pose,update=update,cam=((OPT.get('cp_cx',-1.25),Y0-OPT.get('cp_cy',3.35),F+OPT.get('cp_cz',1.30)),(0.0,Y0-0.05,F+0.88),OPT.get('cp_lens',60)))
 @ex
 def shoulder_press():
     F=ZH-0.445; seat_back(F); st=Stack(Y0+0.92,F,2.0)
     activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior','spinal part of&deltoid'))
-    piv={s:Vector((sgn*0.40,Y0+0.36,ZH+0.72)) for sgn,s in ((1,'L'),(-1,'R'))}
-    box('yoke',(0,Y0+0.36,ZH+0.72),(0.88,0.06,0.06),STEEL); box('ypost',(0,Y0+0.30,ZH+0.66),(0.06,0.14,0.06),STEEL)
+    ends={sgn:(Vector((sgn*(0.31+0.115),Y0-0.07,ZH+0.55)),Vector((sgn*(0.24+0.115),Y0-0.05,ZH+1.01))) for sgn in (1,-1)}
+    piv={s:_lever_piv(*ends[sgn],Vector((sgn*0.40,Y0+0.36,ZH+0.72)),2) for sgn,s in ((1,'L'),(-1,'R'))}      # rigid levers, pivot height on the chord bisector (review: the levers stretched)
+    PL=piv['L']; box('yoke',(0,PL.y,PL.z),(0.88,0.06,0.06),STEEL); box('ypost',(0,Y0+0.30,PL.z-0.06),(0.06,0.14,0.06),STEEL)
     hd={s:cyl('h'+s,(0,0,0),(0.15,0,0),RB,PAD) for s in 'LR'}; lv={s:beam('lv'+s,(0,0,0),(0,0,1),0.045,STEEL) for s in 'LR'}; lk={s:cyl('k'+s,(0,0,0),(0.1,0,0),0.014,STEEL) for s in 'LR'}
     def pose(p):
         reset(); spine(-3); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            rot('clav'+s,R(-sgn*(2+16*p)),'Y')
-            g[s]=arm(s,sgn,(sgn*(0.31-0.07*p),Y0-0.07+0.02*p,ZH+0.55+0.46*p),(sgn*1.0,0.15,-0.9+0.5*p),(0,-1,0),sq=0.05*p)
+            rot('clav'+s,R(-sgn*(2+16*p)),'Y'); o=_lever_at(piv[s],*ends[sgn],p)
+            g[s]=arm(s,sgn,o-Vector((sgn*0.115,0,0)),(sgn*1.0,0.15,-0.9+0.5*p),(0,-1,0),sq=0.05*p)
         rot('head',R(3),'X'); sit(F); return dict(g=g)
     z0=[None]
     def update(st_,p):

@@ -1,0 +1,3 @@
+chest_press|Жим від грудей у тренажері|ps41.txt|pull
+shoulder_press|Жим на плечі в тренажері|ps41.txt|pull
+lying_t_bar_row|Тяга Т-грифа лежачи|ps41.txt|pull
