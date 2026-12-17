@@ -466,6 +466,9 @@
 > `alternating-kb-floor-press` (цикл). Перерендер `alt-kb-press` і `kb-thruster`: передпліччя перекидалось біля верхньої точки жиму.
 > **v56, перевірка хвату (anim-v50):** `kadbg` по 135 вправах зі штангою/грифом: `standing-bradford-press` і `bradford-rocky-press`
 > (гриф ~41° навскіс через долоні; поворот передпліччя тепер за траєкторією), `reverse-grip-pulldown` (32° → 24° унизу).
+> **v56, партія 35 (anim-v51):** `trap-bar-deadlift`, `cable-deadlifts` (спільний `_side_dead`), `front-plate-raise` (долоні плазом на ободі),
+> `reverse-plate-curls`, `svend-press`, `car-drivers` (цикл), `leverage-incline-chest-press`, `leverage-decline-chest-press`, `lying-t-bar-row`,
+> `one-arm-high-pulley-side-bend`; аліаси Parallel_Bar_Dip → dips, Weighted_Pull_Ups → pull-up.
 
 ---
 
