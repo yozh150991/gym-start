@@ -1,0 +1,10 @@
+trap_bar_deadlift|Станова тяга з трап-грифом|ps41.txt|pull
+cable_deadlifts|Станова тяга на блоці|ps41.txt|pull
+front_plate_raise|Підйом млинця перед собою|ps41.txt|pull
+reverse_plate_curls|Зворотне згинання рук з блином|ps41.txt|pull
+svend_press|Жим Свенда|ps41.txt|pull
+car_drivers|Кермо зі млинцем|ps64c.txt|cycle1
+leverage_incline_chest_press|Жим від грудей вгору в важільному тренажері|ps41.txt|pull
+leverage_decline_chest_press|Жим від грудей у важільному тренажері вниз головою|ps41.txt|pull
+lying_t_bar_row|Тяга Т-грифа лежачи|ps41.txt|pull
+one_arm_high_pulley_side_bend|Бічні нахили з верхнім блоком однією рукою|ps41.txt|pull
