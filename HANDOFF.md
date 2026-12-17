@@ -469,6 +469,9 @@
 > **v56, партія 35 (anim-v51):** `trap-bar-deadlift`, `cable-deadlifts` (спільний `_side_dead`), `front-plate-raise` (долоні плазом на ободі),
 > `reverse-plate-curls`, `svend-press`, `car-drivers` (цикл), `leverage-incline-chest-press`, `leverage-decline-chest-press`, `lying-t-bar-row`,
 > `one-arm-high-pulley-side-bend`; аліаси Parallel_Bar_Dip → dips, Weighted_Pull_Ups → pull-up.
+> **v56, перегляд партії 35 (anim-v52):** `svend-press` (млинці йшли далі за випрямлені руки), `leverage-incline-chest-press` і
+> `leverage-decline-chest-press` (важелі розтягувались — тепер жорсткі, рукоятки по дузі навколо осі), `lying-t-bar-row` (млинці в площині важеля),
+> `one-arm-high-pulley-side-bend` (нахил був від блока, трос не витягувався — блок над рукою, нахил до блока).
 
 ---
 
