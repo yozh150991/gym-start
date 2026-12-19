@@ -339,8 +339,19 @@ def setcyl(o,a,b):
 def beam(name,a,b,w,m):
     """square tube between two points"""
     a=Vector(a); b=Vector(b); d=b-a; o=box(name,(a+b)/2,(w,w,d.length),m); o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o['len0']=d.length; return o
-def setbeam(o,a,b):
-    a=Vector(a); b=Vector(b); d=b-a; o.location=(a+b)/2; o.scale=(o.scale[0],o.scale[1],d.length); o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+_ROLL0={}
+def setbeam(o,a,b,up=None):
+    """up: a direction the tube's local x keeps (e.g. a lever's rotation axis). Without it to_track_quat rolls the tube
+    about its own axis whenever it passes near vertical (user: the chest-press levers twisted)"""
+    a=Vector(a); b=Vector(b); d=b-a; o.location=(a+b)/2; o.scale=(o.scale[0],o.scale[1],d.length)
+    if up is None:
+        o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+        if OPT.get('rolldbg'):
+            x=o.rotation_euler.to_matrix().col[0]; r0=_ROLL0.setdefault(o.name,(d.normalized(),x.copy())); xr=r0[0].rotation_difference(d.normalized())@r0[1]
+            print('ROLL0',o.name,round(math.degrees(xr.angle(x)),1))
+        return
+    z=d.normalized(); u=Vector(up); x=(u-z*z.dot(u)).normalized(); y=z.cross(x); o.rotation_euler=Matrix((x,y,z)).transposed().to_euler()
+    if OPT.get('rolldbg'): q=d.to_track_quat('Z','Y').to_matrix().col[0]; print('ROLL',o.name,round(math.degrees(q.angle(x)),1))
 def bolt(p,ax=(1,0,0),r=0.013):
     p=Vector(p); a=Vector(ax).normalized()*0.008; cyl('bolt',p-a,p+a,r,BOLT)
 def pulley(c,r=0.055):
@@ -432,6 +443,7 @@ def chest_press():
     ends={sgn:(Vector((sgn*(0.31+0.115),Y0-0.13,ZH+0.40)),Vector((sgn*(0.23+0.115),Y0-0.49,ZH+0.43))) for sgn in (1,-1)}      # link ends at p=0 and p=1
     piv={s:_lever_piv(*ends[sgn],Vector((sgn*0.43,Y0+0.24,ZH+OPT.get('cp_pz',1.30))),1) for sgn,s in ((1,'L'),(-1,'R'))}      # rigid levers hanging from pivots overhead (review: the levers stretched)
     PL=piv['L']; box('yoke',(0,PL.y,PL.z),(0.94,0.06,0.06),STEEL); beam('yarm',(0,PL.y,PL.z),(0,Y0+0.30,PL.z),0.06,STEEL); box('ypost',(0,Y0+0.30,(ZH+0.60+PL.z)/2),(0.06,0.06,PL.z-ZH-0.60),STEEL)
+    lax={s:(ends[sgn][0]-piv[s]).cross(ends[sgn][1]-piv[s]).normalized() for sgn,s in ((1,'L'),(-1,'R'))}      # each lever's rotation axis keeps the tube's roll fixed
     hd={s:cyl('h'+s,(0,0,0),(0.15,0,0),RB,PAD) for s in 'LR'}; lv={s:beam('lv'+s,(0,0,0),(0,0,1),0.045,STEEL) for s in 'LR'}; lk={s:cyl('k'+s,(0,0,0),(0.1,0,0),0.014,STEEL) for s in 'LR'}
     def pose(p):
         reset(); spine(-4); rot('chest',R(-3),'X'); g={}
@@ -442,7 +454,7 @@ def chest_press():
     y0=[None]
     def update(st_,p):
         for sgn,s in ((1,'L'),(-1,'R')):
-            g=st_['g'][s]; ax=Vector((1,0,0)); setcyl(hd[s],g-ax*0.075,g+ax*0.075); o=g+Vector((sgn*0.115,0,0)); setcyl(lk[s],g+ax*sgn*0.07,o); setbeam(lv[s],piv[s],o)
+            g=st_['g'][s]; ax=Vector((1,0,0)); setcyl(hd[s],g-ax*0.075,g+ax*0.075); o=g+Vector((sgn*0.115,0,0)); setcyl(lk[s],g+ax*sgn*0.07,o); setbeam(lv[s],piv[s],o,lax[s])
         y=st_['g']['L'].y
         if y0[0] is None: y0[0]=y
         st.set(max(0.0,(y0[0]-y)*0.8))
@@ -454,6 +466,7 @@ def shoulder_press():
     ends={sgn:(Vector((sgn*(0.31+0.115),Y0-0.07,ZH+0.55)),Vector((sgn*(0.24+0.115),Y0-0.05,ZH+1.01))) for sgn in (1,-1)}
     piv={s:_lever_piv(*ends[sgn],Vector((sgn*0.40,Y0+0.36,ZH+0.72)),2) for sgn,s in ((1,'L'),(-1,'R'))}      # rigid levers, pivot height on the chord bisector (review: the levers stretched)
     PL=piv['L']; box('yoke',(0,PL.y,PL.z),(0.88,0.06,0.06),STEEL); box('ypost',(0,Y0+0.30,PL.z-0.06),(0.06,0.14,0.06),STEEL)
+    lax={s:(ends[sgn][0]-piv[s]).cross(ends[sgn][1]-piv[s]).normalized() for sgn,s in ((1,'L'),(-1,'R'))}      # each lever's rotation axis keeps the tube's roll fixed
     hd={s:cyl('h'+s,(0,0,0),(0.15,0,0),RB,PAD) for s in 'LR'}; lv={s:beam('lv'+s,(0,0,0),(0,0,1),0.045,STEEL) for s in 'LR'}; lk={s:cyl('k'+s,(0,0,0),(0.1,0,0),0.014,STEEL) for s in 'LR'}
     def pose(p):
         reset(); spine(-3); g={}
@@ -464,7 +477,7 @@ def shoulder_press():
     z0=[None]
     def update(st_,p):
         for sgn,s in ((1,'L'),(-1,'R')):
-            g=st_['g'][s]; ax=Vector((1,0,0)); setcyl(hd[s],g-ax*0.075,g+ax*0.075); o=g+Vector((sgn*0.115,0,0)); setcyl(lk[s],g+ax*sgn*0.07,o); setbeam(lv[s],piv[s],o)
+            g=st_['g'][s]; ax=Vector((1,0,0)); setcyl(hd[s],g-ax*0.075,g+ax*0.075); o=g+Vector((sgn*0.115,0,0)); setcyl(lk[s],g+ax*sgn*0.07,o); setbeam(lv[s],piv[s],o,lax[s])
         z=st_['g']['L'].z
         if z0[0] is None: z0[0]=z
         st.set(max(0.0,(z-z0[0])*0.8))

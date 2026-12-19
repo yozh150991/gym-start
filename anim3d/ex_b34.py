@@ -144,7 +144,7 @@ def _lev_press(lo,hi,PVZ,PVY,PVX=0.43,LK=0.115):
     y0=[None]
     def update(st_,p):
         for sgn,s in ((1,'L'),(-1,'R')):
-            g=st_['g'][s]; ax=Vector((1,0,0)); setcyl(hd[s],g-ax*0.075,g+ax*0.075); o=g+Vector((sgn*LK,0,0)); setcyl(lk[s],g+ax*sgn*0.07,o); setbeam(lv[s],piv[s],o)
+            g=st_['g'][s]; ax=Vector((1,0,0)); setcyl(hd[s],g-ax*0.075,g+ax*0.075); o=g+Vector((sgn*LK,0,0)); setcyl(lk[s],g+ax*sgn*0.07,o); setbeam(lv[s],piv[s],o,arc[s][0].cross(arc[s][1]))      # roll fixed by the lever's rotation axis
         st.set(0.30*smooth(p))
     return dict(F=F,pose=pose,update=update,cam=tuple(OPT.get('lp_cam',((-2.35,Y0-2.75,F+1.55),(0.0,Y0-0.05,F+0.92),58))))
 
