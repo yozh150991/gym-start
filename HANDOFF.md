@@ -476,6 +476,10 @@
 > `chest-press` і `shoulder-press` (та сама помилка, що й у важільних жимах: рукоятки йшли по прямій і важіль розтягувався — тепер жорсткі важелі по дузі).
 > **v56, перегляд 19.12 (anim-v54):** `chest-press` — важелі прокручувались навколо власної осі (до 160° за повтор), бо орієнтація труби
 > перераховувалась від вертикалі; тепер вона прив'язана до осі обертання важеля. Те саме в `leverage-incline-chest-press` і `leverage-decline-chest-press` (≈15°).
+> **v56, партія 36 (anim-v55):** `cable-incline-pushdown`, `around-the-worlds`, `side-lying-external-rotation` (лежачи на боці, голова на руці),
+> `db-lying-pronation`, `alternating-kb-row` (цикл, друга гиря на підлозі), `shotgun-row`, `kneeling-cable-tri-ext`, `barbell-incline-prone-curl`,
+> `close-grip-db-press` (поперек лави, тримає верхню частину гантелі), `one-arm-long-bar-row`; аліаси Dumbbell_Lying_Supination → side-lying-external-rotation
+> (інструкції однакові), Bent_Over_One-Arm_Long_Bar_Row → one-arm-long-bar-row.
 
 ---
 
