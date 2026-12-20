@@ -482,6 +482,11 @@
 > (інструкції однакові), Bent_Over_One-Arm_Long_Bar_Row → one-arm-long-bar-row.
 > **v56, перегляд партії 36 (anim-v56):** `close-grip-db-press` (гантель піднімалась далі, ніж руки, — тепер іде за долонями, верхня точка без
 > блокування ліктів), `one-arm-long-bar-row` (кулак упирався у втулку біля млинців і хват не було видно — тепер 15 см голого грифа до втулки).
+> **v56, партія 37 (anim-v57):** `chair-squat` (Сміт, стопи попереду), `deficit-deadlift`, `good-morning-off-pins`, `front-raise-and-pullover`,
+> `kneeling-squat`, `smith-machine-leg-press`, `wide-grip-decline-bb-pullover`, `press-sit-up`, `barbell-rollout-from-bench`, `leverage-deadlift`;
+> аліаси для варіантів з ланцюгами й гумами (як раніше Deadlift_with_Bands → deadlift): Squat_with_Chains/Bands → back-squat,
+> Sumo_Deadlift_with_Bands/Chains → sumo-deadlift, Rack_Pull_with_Bands → rack-pull, Floor_Press_with_Chains → floor-press,
+> Bench_Press_-_With_Bands → bench-press, Speed_Box_Squat → box-squat. Перероблено `deadlift`: руки не діставали грифа на 2–2.6 см.
 
 ---
 
