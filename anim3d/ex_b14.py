@@ -62,7 +62,7 @@ def close_bb_curl():
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); E_=sh+Vector((sgn*0.01,-OPT.get('cb_ey',0.07),-lu)); th=R(OPT.get('cb_t0',24)+OPT.get('cb_rng',104)*e)
             f=Vector((-sgn*OPT.get('cb_in',0.30),-math.sin(th),-math.cos(th))).normalized()      # forearms angled in to the close grip (direction from the elbow, never an offset on the target)
-            g[s]=arm(s,sgn,E_+f*(lf+OPT.get('cb_fist',0.062)),(sgn*0.1,1,-0.6),(0,-math.cos(th),math.sin(th)),bar=(1,0,0))
+            g[s]=arm(s,sgn,E_+f*(lf+OPT.get('cb_fist',0.056)),(sgn*0.1,1,-0.6),(0,-math.cos(th),math.sin(th)),bar=(1,0,0))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((-2.45,Y0-2.55,1.45),(0.0,Y0-0.10,0.98),42))
 
@@ -80,7 +80,7 @@ def kb_sumo_high_pull():
         for sgn,s in ((1,'L'),(-1,'R')):
             an_=(sgn*0.32,Y0-0.06,0.068); leg(s,sgn,an_,knee_over_toes(s,sgn,an_,35),(sgn*math.sin(ta_)*0.93,-math.cos(ta_)*0.93,-0.36))
         shL,shR=shoulders(); sm=(shL+shR)/2
-        lo=Vector((0,sm.y-OPT.get('sp_ly',0.17),sm.z-0.585)); hi=Vector((0,sm.y-OPT.get('sp_hy',0.26),sm.z-OPT.get('sp_hz',0.10)))
+        lo=Vector((0,sm.y-OPT.get('sp_ly',0.17),_hang_z(shL,0.045,sm.y-OPT.get('sp_ly',0.17)))); hi=Vector((0,sm.y-OPT.get('sp_hy',0.26),sm.z-OPT.get('sp_hz',0.10)))
         c=lo.lerp(hi,ka_); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             g[s]=arm(s,sgn,c+Vector((sgn*0.045,0,0)),(sgn*OPT.get('sp_px',0.8),OPT.get('sp_py',0.15),OPT.get('sp_pz',0.6)),(0,1,0),sq=0.03,bar=(1,0,0),roll=OPT.get('sp_roll',-60)*ka_)      # elbows lead out and up (pole up: with the hands together a sideways pole let the hands curl up under low elbows and the elbow snapped); humeral external rotation keeps the forearm from spinning 120 deg
@@ -147,7 +147,7 @@ def rear_delt_bb_row():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.15,-1,0.1),(sgn*0.12,-0.93,-0.36))
         Tc=tf('chest'); chest=Tc@Vector((0,-OPT.get('rd_cf',0.235),OPT.get('rd_cz',1.30))); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.36,sh.y-0.02,sh.z-0.57)); high=Vector((sgn*0.36,chest.y,chest.z))
+            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.36,sh.y-0.02,_hang_z(sh,sgn*0.36,sh.y-0.02))); high=Vector((sgn*0.36,chest.y,chest.z))
             g[s]=arm(s,sgn,low.lerp(high,e),(sgn*1.0,0.15,0.3),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.35,Y0-1.75,1.45),(0.0,Y0+0.05,0.72),40))

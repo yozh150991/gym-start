@@ -204,7 +204,7 @@ def lying_rear_lateral():
             built['pad']=c
         g={}; a=R(OPT.get('lr_a0',8)+OPT.get('lr_rng',74)*e)
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); L=OPT.get('lr_L',0.58)
+            sh=PB['upper'+s].head.copy(); L=OPT.get('lr_L',0.55)
             w=sh+Vector((sgn*(0.03+math.sin(a)*L),0.0,-math.cos(a)*L))
             g[s]=arm(s,sgn,w,(sgn*0.3,0.25,1.0),Vector((-sgn*math.cos(a),0,-math.sin(a))),sq=0.04)
         return dict(g=g)
