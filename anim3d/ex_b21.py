@@ -195,7 +195,7 @@ def low_pulley_delt_raise():
     def pose(p):
         e=smooth(p); reset(); stand_legs(wx=0.17); spine(2); g={}
         a=R(OPT.get('lp_a0',-22)+OPT.get('lp_rng',110)*e); L=0.57; sh=PB['upperL'].head.copy()
-        w=sh+Vector((math.sin(a)*L,-OPT.get('lp_y0',0.34)+0.28*e,-math.cos(a)*L))      # starts across the front of the body, ends out to the side
+        w=sh+Vector((math.sin(a),(-OPT.get('lp_y0',0.34)+0.28*e)/L,-math.cos(a))).normalized()*OPT.get('lp_L',0.555)      # starts across the front of the body, ends out to the side; one arm's reach (the forward offset added on top put the start 7 cm out of reach)
         pd=Vector((-math.cos(a),0.3*(1-e),-math.sin(a)))
         g['L']=arm('L',1,w,(0.3,0.6,-0.4+0.5*e),pd,sq=0.04)
         shR=PB['upperR'].head.copy(); arm('R',-1,Vector((XP+0.22,pp.y-0.16,OPT.get('lp_hz',1.15))),(-0.6,0.6,-0.6),(-0.3,-1,0),bar=(0,0,1))      # right hand on the machine's upright

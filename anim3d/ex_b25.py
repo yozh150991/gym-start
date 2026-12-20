@@ -31,7 +31,7 @@ def standing_cable_lift():
         sL=PB['upperL'].head.copy(); sR=PB['upperR'].head.copy(); sm=(sL+sR)/2
         d0=Vector(OPT.get('cl_d0',(-0.38,-0.40,-0.83))).normalized(); d1=Vector(OPT.get('cl_d1',(0.40,-0.55,0.73))).normalized(); d=d0.lerp(d1,e).normalized()
         def far(r): c=sm+d*r; return max((c-sL).length,(c-sR).length)
-        hc=sm+d*_bis(far,0.05,0.9,OPT.get('cl_reach',0.565))      # arms straight the whole way: handle at full reach of the farther shoulder (user: arms were bent, handle ended at the face)
+        hc=sm+d*_bis(far,0.05,0.9,OPT.get('cl_reach',0.555))      # arms straight the whole way: handle at full reach of the farther shoulder (user: arms were bent, handle ended at the face)
         ax=(d1-d0).normalized().cross(Vector((0,-1,0))).normalized(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             g[s]=arm(s,sgn,hc+ax*(0.045 if s=='L' else -0.045),Vector((sgn*0.4,0.6,-0.9)),Vector(OPT.get('cl_pd'+s,(0,-0.5,1) if s=='R' else (-0.6,0.3,0.6))),sq=0.04,bar=ax,tw=(R(OPT.get('cl_twL',10)) if s=='L' else R(OPT.get('cl_twR0',36)+(OPT.get('cl_twR1',140)-OPT.get('cl_twR0',36))*e)))      # hands side by side, left hand on the left (v2 had them crossed: user asked if the arms should cross); left forearm fixed (a free twist flipped 159 -> -6), right one pronates steadily 36 -> 140 (free it jumped 33 -> 116)
@@ -55,7 +55,7 @@ def pallof_press_rotation():
         tw=R(OPT.get('pr_tw',34))*e2
         for b in ('spine1','spine2','spine3','chest'): rot(b,tw/4,(PB[b].tail-PB[b].head).normalized())      # + turns away from the tower (to the left)
         Tc=tf('chest'); Rc=Tc.to_3x3(); fw=(Rc@Vector((0,-1,0))).normalized(); fw.z=0; fw.normalize()
-        m=Tc@Vector((0,-OPT.get('pp_f',0.28),1.24))+fw*OPT.get('pp_reach',0.34)*e1; g={}
+        m=Tc@Vector((0,-OPT.get('pp_f',0.28),1.24))+fw*OPT.get('pp_reach',0.31)*e1; g={}
         side=Vector((-fw.y,fw.x,0)).normalized()      # the body's left in the floor plane
         for sgn,s in ((1,'L'),(-1,'R')):
             g[s]=arm(s,sgn,m+side*sgn*0.042,(Rc@Vector((sgn*0.6,0.3,-1.0))),-side*sgn,sq=0.05,bar=(0,0.25,1))      # palms in, thumbs up
@@ -157,7 +157,7 @@ def bent_low_pulley_lateral():
         stand_legs(Y0-0.04,0.15,-1.0,0.08); g={}
         thL=PB['thighL']; wr=thL.head.lerp(thL.tail,OPT.get('bl_rk',0.80))+Vector((0.0,-OPT.get('bl_rf',0.16),0.02))
         arm('L',1,wr,(1.0,0.2,-0.2),Vector((0,1,0)),grab=False)      # free hand on the front of the left thigh above the knee
-        sh=PB['upperR'].head.copy(); a=R(OPT.get('bl_a0',-12)+OPT.get('bl_rng',92)*e); L=0.58
+        sh=PB['upperR'].head.copy(); a=R(OPT.get('bl_a0',-12)+OPT.get('bl_rng',92)*e); L=OPT.get('bl_L',0.55)
         w=sh+Vector((-(0.03+math.sin(a)*L),0.0,-math.cos(a)*L))
         g['R']=arm('R',-1,w,(-0.3,0.25,1.0),Vector((math.cos(a),0,-math.sin(a))),sq=0.04)
         return dict(g=g)

@@ -317,3 +317,7 @@ calf_press_lp, rope_sa_pulldown, close_ez_curl, db_one_arm_press.
 ## 20.12 — аудит хвату партій 14–20, `fx16.txt` (anim-v60)
 69 вправ: > 6 мм лише kb_sumo_high_pull 31 (ручка по центру, плечі збоку: досяжність через `_hang_z`), rear_delt_bb_row 16 (широкий хват),
 lying_rear_lateral 16 (`lr_L` 0.55), close_bb_curl 7 (`cb_fist` 0.056). Партії 21–36 ще не перевірені аудитом (робились із перевіркою хвату).
+
+## 20.12 — аудит хвату партій 21–36, `fx17.txt` (anim-v61)
+159 вправ: > 6 мм — low_pulley_delt_raise 69 (зсув уперед додавався поверх довжини руки → напрям нормується до 0.555), rear_delt_head_on_bench 16 (`rh_L` 0.55),
+bent_low_pulley_lateral 16 (`bl_L` 0.55), pallof_press_rotation 12 (`pp_reach` 0.31), standing_cable_lift 7 (`cl_reach` 0.555). Аудит усіх вправ завершено.

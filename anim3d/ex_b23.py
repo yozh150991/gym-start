@@ -65,7 +65,7 @@ def rear_delt_head_on_bench():
             c=fh+fw*OPT.get('rh_gap',0.075)+t*0.40+Vector((0,0,-0.05)); box('ipad',tuple(c),(0.30,0.08,0.84),PAD,(-(math.pi/2-a),0,0))
             lo=c+t*0.40; box('ipost',(0,lo.y,lo.z/2),(0.06,0.06,max(0.05,lo.z)),STEEL); box('iseat',(0,lo.y-0.16,0.44),(0.30,0.34,0.08),PAD); box('ibase',(0,lo.y-0.10,0.03),(0.50,0.08,0.06),STEEL)
             built['pad']=c
-        g={}; a=R(OPT.get('rh_a0',8)+OPT.get('rh_rng',76)*e); L=0.58
+        g={}; a=R(OPT.get('rh_a0',8)+OPT.get('rh_rng',76)*e); L=OPT.get('rh_L',0.55)
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); w=sh+Vector((sgn*(0.03+math.sin(a)*L),0.0,-math.cos(a)*L))
             g[s]=arm(s,sgn,w,(sgn*0.3,0.25,1.0),Vector((-sgn*math.cos(a),0,-math.sin(a))),sq=0.04)
