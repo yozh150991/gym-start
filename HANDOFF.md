@@ -495,6 +495,9 @@
 > підлогою), `farmers-walk`, `db-squat`, `tbar-row`, `pallof-press`, `kb-sl-deadlift`, `db-side-bend`. Звисла рука тепер рахується через `_hang_z`.
 > **v56, перевірка хвату в партіях 14–20 (anim-v60):** `kb-sumo-high-pull` (31 мм унизу), `rear-delt-bb-row`, `lying-rear-lateral` (16 мм), `close-bb-curl` (7 мм).
 > **v56, перевірка хвату в партіях 21–36 (anim-v61):** `low-pulley-delt-raise` (69 мм на старті), `rear-delt-head-on-bench`, `bent-low-pulley-lateral` (16 мм), `pallof-press-rotation` (12 мм), `standing-cable-lift` (7 мм). Тепер усі 368 відео ≤ 7 мм.
+> **v56, партія 38 (anim-v62):** `romanian-deadlift-from-deficit`, `wide-stance-stiff-legs`, `snatch-deadlift`, `jerk-dip-squat`, `frankenstein-squat`,
+> `overhead-squat`, `one-arm-side-deadlift`, `snatch-shrug` (вихід на носки), `hanging-bar-good-morning` (ланцюги провисають угорі),
+> `bent-over-two-arm-long-bar-row`; аліас Clean_Deadlift → deadlift.
 
 ---
 
