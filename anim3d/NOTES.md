@@ -286,3 +286,7 @@ barbell_incline_prone_curl (`_prone_incline` + штанга), close_grip_db_pres
 гантелі як у `single_db_front_raise`, лікті 0.6 назовні, нижня точка +6 см над грудьми), one_arm_long_bar_row (лендмайн збоку на
 x −0.40, млинці 0.12, рука до пояса; аліас Bent_Over_One-Arm_Long_Bar_Row). Відкладено: One-Arm_Incline_Lateral_Raise (лежачи на
 боці на похилій лаві), Cable_Seated_Lateral_Raise (троси навхрест під колінами), Iron_Cross (немає інструкції).
+
+## 20.12 — перегляд партії 36: `fx12.txt` (anim-v56)
+close_grip_db_press: гантель ставиться від середини кистей + (0, −0.011, 0.0437) (виміряно `cddbg`, однаково в усіх досяжних кадрах),
+`cd_top` 0.44 (досяжність 0.502 замість заблокованих 0.515). one_arm_long_bar_row: `lb_gap` 0.15 від кулака до втулки (було 0.08).

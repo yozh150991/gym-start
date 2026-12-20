@@ -197,7 +197,7 @@ def close_grip_db_press():
         e=smooth(p); supine(PZ,YH,TL); rot('neck',R(OPT.get('cd_nk',18)),'X'); feet_floor(YH,OPT.get('cd_fd',0.42),0.22)
         Tc=tf('chest').to_3x3(); n=(Tc@Vector((0,-1,0))).normalized(); up=(Tc@Vector((0,0,1))).normalized()
         sm=_shmid(); ch=sm+n*OPT.get('cd_cn',0.125)-up*OPT.get('cd_cu',0.10)      # lower chest surface under the bell
-        top=ch+ZU*OPT.get('cd_top',0.50); bot=ch+ZU*(HR+OPT.get('cd_gap',0.06)); HC=top.lerp(bot,e)
+        top=ch+ZU*OPT.get('cd_top',0.44); bot=ch+ZU*(HR+OPT.get('cd_gap',0.06)); HC=top.lerp(bot,e)
         def dcyl(q):
             v=q-HC; a_=v.dot(ZU); r=(v-ZU*a_).length; aa=abs(a_)-HH/2; rr=r-HR
             return max(aa,rr) if (aa<=0 and rr<=0) else math.hypot(max(aa,0.0),max(rr,0.0))
@@ -212,8 +212,10 @@ def close_grip_db_press():
                 if abs(g_)<0.0015: break
                 W=W-XS*sgn*g_
             close_fingers(s,0.75); cup_shape(s,dcyl,ft=0.012)
+        if OPT.get('cddbg'): mh=(PB['handL'].head+PB['handR'].head)/2; print('CDOFF',tuple(round(x,4) for x in (HC-mh)))
         if OPT.get('cddbg'): print('CD HC',tuple(round(x,3) for x in HC),'sm',tuple(round(x,3) for x in sm),'elbL',tuple(round(x,3) for x in PB['fore1L'].head),'reach',round((PB['handL'].head-PB['upperL'].head).length,3))
-        return dict(c=HC+ZU*(HH/2+HL),f=ZU)
+        HB=(PB['handL'].head+PB['handR'].head)/2+Vector((0,-0.011,0.0437))      # the bell follows the palms (user: it kept rising after the arms had locked); offset measured where the palms reach the head
+        return dict(c=HB+ZU*(HH/2+HL),f=ZU)
     return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['c'],st_['f']),cam=tuple(OPT.get('cd_cam',((2.45,YH-1.25,1.30),(0.0,YH+0.30,0.62),40))))
 
 @ex
@@ -236,10 +238,13 @@ def one_arm_long_bar_row():
         if RH[0] is None: RH[0]=(low-P).length
         H=P+(low.lerp(high,e)-P).normalized()*RH[0]; d=(H-P).normalized()
         g['R']=arm('R',-1,H,(-0.45,1.0,0.3),Vector((1,0,0)),sq=0.05,bar=tuple(d))
+        if OPT.get('lbdbg'): km=(PB['index0R'].head+PB['little0R'].head)/2; v=km-H; v=v-d*v.dot(d); print('LBK knuckles-to-bar',round(v.length,3),'dir',tuple(round(x,2) for x in v.normalized()),'wrist-to-bar',round(((PB['handR'].head-H)-d*(PB['handR'].head-H).dot(d)).length,3))
+        if OPT.get('lbdbg'): print('LBF index-H·d',round((PB['index0R'].head-H).dot(d),3),'little-H·d',round((PB['little0R'].head-H).dot(d),3),'thumbtip-H·d',round((PB['thumb2R'].tail-H).dot(d),3) if 'thumb2R' in PB else '-','palmside x',round((PB['index0R'].head-PB['handR'].head).x,3))
+        if OPT.get('lbdbg'): print('LB H',tuple(round(x,3) for x in H),'d',tuple(round(x,2) for x in d),'KA',tuple(round(x,2) for x in KA['R']),'thumb',tuple(round(x,3) for x in PB['thumb1R'].tail) if 'thumb1R' in PB else '')
         thL=PB['thighL']; wr=thL.head.lerp(thL.tail,OPT.get('lb_rk',0.80))+Vector((0.0,-OPT.get('lb_rf',0.16),0.02))
         arm('L',1,wr,(1.0,0.2,-0.2),Vector((0,1,0)),grab=False)      # free hand on the front of the left thigh above the knee
         return dict(g=g,H=H,d=d)
     def update(st_,p):
-        H=st_['H']; d=st_['d']; r0=RH[0]+0.08; setcyl(bar,P,P+d*r0); setcyl(slv,P+d*r0,P+d*(r0+0.30))      # hand just behind the collar, plates beyond it
+        H=st_['H']; d=st_['d']; r0=RH[0]+OPT.get('lb_gap',0.15); setcyl(bar,P,P+d*r0); setcyl(slv,P+d*r0,P+d*(r0+0.30))      # a hand's width of bare bar between the fist and the sleeve (user: at 8 cm the fist sat against the plate hub and the grip could not be seen)
         for k,(pl,hb) in enumerate(zip(plates,hubs)): a_=r0+0.03+k*0.034; setcyl(pl,P+d*a_,P+d*(a_+0.03)); setcyl(hb,P+d*(a_-0.002),P+d*(a_+0.032))
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('lb_cam',((-2.55,Y0-1.55,1.45),(-0.10,Y0-0.05,0.60),40))))
