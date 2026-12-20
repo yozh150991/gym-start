@@ -116,11 +116,11 @@ def db_rear_lunge():
         ky=ss(0.10,1.0,e); kz=ss(0.25,1.0,e); kf=ss(0.0,0.62,e)
         move('pelvis',(0,Y0+0.01+OPT.get('rl_dy',0.38)*ky,0.825-OPT.get('rl_dz',0.375)*kz)); rot('pelvis',R(-3*kz),'X'); g={}
         leg('L',1,(0.12,Y0-0.02,0.068),(0.15,-1,0.2),(0.07,-0.93,-0.36))
-        a0=Vector((-0.12,Y0-0.02,0.068)); a1=Vector((-0.12,Y0+OPT.get('rl_back',0.93),0.105)); a=a0.lerp(a1,kf)+Vector((0,0,0.07*math.sin(math.pi*kf)))
-        fd=Vector((-0.07,-0.93,-0.36)).lerp(Vector((0,-0.55,-0.83)),ss(0.3,0.75,e))      # flat foot -> heel up on the ball of the foot
+        a0=Vector((-0.12,Y0-0.02,0.068)); a1=Vector((-0.12,Y0+OPT.get('rl_back',0.93),OPT.get('rl_az',0.14))); a=a0.lerp(a1,kf)+Vector((0,0,0.07*math.sin(math.pi*kf)))
+        fd=Vector((-0.07,-0.93,-0.36)).lerp(Vector((0,-OPT.get('rl_fy',0.75),-0.83)),ss(0.3,0.75,e))      # flat foot -> heel up on the ball of the foot
         leg('R',-1,tuple(a),(0,-1,-0.6*kz+0.2*(1-kz)),tuple(fd)); aim('toeR',Vector((0,-1,-0.3)).lerp(Vector((0,-1,0.02)),ss(0.4,0.8,e)))
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.0,sh.z-0.60),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.0,_hang_z(sh,sgn*0.25,sh.y)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((3.0,Y0-1.05,1.30),(0.0,Y0+0.35,0.78),35))
 
@@ -203,7 +203,7 @@ def tbar_row():
     def pose(p):
         e=smooth(p); reset(); rot('pelvis',R(OPT.get('tb_hip',50)),'X'); move('pelvis',(0,YH,PZ)); rot('spine3',R(-4),'X'); rot('neck',R(-22),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.25,Y0-0.03,0.068),(sgn*0.45,-1,0.1),(sgn*0.20,-0.90,-0.36))
-        shm=_shmid(); T2=tf('spine2'); low=Vector((0,shm.y-0.02,shm.z-OPT.get('tb_drop',0.58))); high=T2@Vector((0,-OPT.get('tb_hf',0.36),OPT.get('tb_hz',0.98)))
+        shm=_shmid(); T2=tf('spine2'); low=Vector((0,shm.y-0.02,shm.z-OPT.get('tb_drop',0.555))); high=T2@Vector((0,-OPT.get('tb_hf',0.36),OPT.get('tb_hz',0.98)))
         if RH[0] is None: RH[0]=(low-P).length
         H=P+(low.lerp(high,e)-P).normalized()*RH[0]; d=(H-P).normalized(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
@@ -258,7 +258,7 @@ def farmers_walk():
             y,z,phi=gait(t+ph); leg(s,sgn,(sgn*0.11,y,z),(sgn*0.15,-1,0.2),_foot_vec(sgn,phi))
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(sgn*4),'Z')      # shoulders pulled down by the load
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*OPT.get('fw_hx',0.30),sh.y+0.01,sh.z-0.60),(sgn*0.3,1,0),(-sgn,0,0),sq=0.06)      # heads clear of the thighs (0.25: 26 mm into the leg)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*OPT.get('fw_hx',0.30),sh.y+0.01,_hang_z(sh,sgn*OPT.get('fw_hx',0.30),sh.y+0.01)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.06)      # heads clear of the thighs (0.25: 26 mm into the leg)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.40,Y0-2.30,1.25),(0.0,Y0+0.0,0.85),38))
 

@@ -309,7 +309,7 @@ def kb_sl_deadlift():
         HR_=PB['thighR'].head.copy(); A=HR_+dR*L*0.98+Vector((-0.02,0,0)); A.z=max(A.z,0.085)      # free leg in line with the torso; never below the floor
         leg('R',-1,A,(-0.1,-1.0,0.0),(perp+dR*0.25).normalized())
         g={}; sh=PB['upperL'].head.copy()
-        g['L']=arm('L',1,(sh.x+OPT.get('kd_hx',0.10)*(1-e)+0.04*e,sh.y-OPT.get('kd_hy',0.11)*(1-e),sh.z-0.585),(0.6,1.0,0.0),(0,1,0),sq=0.04,bar=(1,0,0),roll=OPT.get('kd_roll',35))      # the bell hangs straight down under the shoulder; standing it sits just in front of the thigh (under the shoulder it sank 36 mm into it)
+        kx=sh.x+OPT.get('kd_hx',0.10)*(1-e)+0.04*e; ky=sh.y-OPT.get('kd_hy',0.11)*(1-e); g['L']=arm('L',1,(kx,ky,_hang_z(sh,kx,ky)),(0.6,1.0,0.0),(0,1,0),sq=0.04,bar=(1,0,0),roll=OPT.get('kd_roll',35))      # the bell hangs straight down under the shoulder; standing it sits just in front of the thigh (under the shoulder it sank 36 mm into it)
         shR=PB['upperR'].head.copy(); arm('R',-1,(shR.x-0.06,shR.y-0.05,shR.z-0.56),(-0.4,1.0,0.0),(1,0,0),curl=(0.25,0.35,0.25),grab=False)      # free arm relaxed, palm in
         return dict(g=g)
     def update(st_,p):
@@ -329,7 +329,7 @@ def db_side_bend():
         for b,k in (('spine2',0.30),('spine3',0.35),('chest',0.35)): rot(b,-a*k,fwd)
         rot('neck',a*0.35,fwd)
         sh=PB['upperL'].head.copy(); g={}
-        g['L']=arm('L',1,(max(sh.x+OPT.get('sb_dx',0.075),OPT.get('sb_xmin',0.25)),sh.y-0.01,sh.z-0.585),(0.6,1.0,0.0),(-1,0,0),sq=0.05)      # arm hangs straight down, the bell slides along the thigh
+        bx=max(sh.x+OPT.get('sb_dx',0.075),OPT.get('sb_xmin',0.25)); g['L']=arm('L',1,(bx,sh.y-0.01,_hang_z(sh,bx,sh.y-0.01)),(0.6,1.0,0.0),(-1,0,0),sq=0.05)      # arm hangs straight down, the bell slides along the thigh
         TP=tf('pelvis'); w=TP@Vector((-OPT.get('sb_hx',0.175),Y0-0.035,OPT.get('sb_hz',0.985)))      # right hand on the waist above the hip bone, elbow out
         arm('R',-1,w,(-1.0,0.35,0.0),(1,0,0),grab=False); flat_hand('R',(0.15,-0.85,-0.5))
         return dict(g=g)

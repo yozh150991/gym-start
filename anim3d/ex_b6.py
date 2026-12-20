@@ -4,11 +4,12 @@
 
 def _seat56(YH,PZ,front=0.30):
     """machine seat with a slightly reclined back; the seat front edge sits `front` m ahead of the hips"""
-    box('seat',(0,YH-front/2+0.08,PZ-0.155),(0.38,front+0.16,0.08),PAD); box('back',(0,YH+0.19,PZ+0.30),(0.36,0.08,0.62),PAD,(R(-8),0,0))
+    box('seat',(0,YH-front/2+0.08,PZ-OPT.get('s56_sz',0.155)),(0.38,front+0.16,0.08),PAD); box('back',(0,YH+0.19,PZ+0.30),(0.36,0.08,0.62),PAD,(R(-8),0,0))
     box('spost',(0,YH-0.06,(PZ-0.20)/2),(0.08,0.08,PZ-0.20),STEEL); box('bpost',(0,YH+0.27,(PZ+0.55)/2),(0.06,0.06,PZ+0.55),STEEL); box('base',(0,YH-0.10,0.03),(0.60,1.0,0.06),STEEL)
-    for sx in (1,-1): cyl('hdl',(sx*0.25,YH-0.07,PZ-0.10),(sx*0.25,YH+0.16,PZ-0.10),RB,PAD); box('hpost',(sx*0.25,YH+0.135,PZ-0.17),(0.03,0.03,0.12),STEEL)
+    HZ=PZ-OPT.get('s56_hz',0.075)      # handles: at PZ-0.10 the hands were 16 mm short of them
+    for sx in (1,-1): cyl('hdl',(sx*0.25,YH-0.07,HZ),(sx*0.25,YH+0.16,HZ),RB,PAD); box('hpost',(sx*0.25,YH+0.135,HZ-0.07),(0.03,0.03,0.12),STEEL)
 def _seat_hands(YH,PZ):
-    for sgn,s in ((1,'L'),(-1,'R')): arm(s,sgn,(sgn*0.25,YH+0.035,PZ-0.10),(sgn*1,0.3,-0.2),(-sgn,0,0),bar=(0,1,0))
+    for sgn,s in ((1,'L'),(-1,'R')): arm(s,sgn,(sgn*0.25,YH+0.035,PZ-OPT.get('s56_hz',0.075)),(sgn*1,0.3,-0.2),(-sgn,0,0),bar=(0,1,0))
 
 @ex
 def seated_leg_curl():
@@ -66,7 +67,7 @@ def split_squat_db():
         leg('L',1,(0.11,Y0-OPT.get('ss_fy',0.32),0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36))      # front foot flat on the floor the whole time
         leg('R',-1,(-0.11,Y0+OPT.get('ss_ry',0.565),BT+OPT.get('ss_rz',0.058)),(0,-0.5,-1),(0,0.96,-0.22)); aim('toeR',(0,0.97,-0.15))      # rear instep lies along the bench top, ankle at its front edge (the shin went through the edge)
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.24,sh.y+0.02,sh.z-0.60),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*OPT.get('ss_hx',0.27),sh.y+0.02,_hang_z(sh,sgn*OPT.get('ss_hx',0.27),sh.y+0.02)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.85,Y0-1.25,1.25),(0.0,Y0+0.12,0.75),34))
 
@@ -88,7 +89,7 @@ def _hip_machine(adduct):
     def update(st_,p):
         for sgn,s in ((1,'L'),(-1,'R')):
             kn,an,a=st_['o'][s]; side=Vector((sgn*math.cos(a),math.sin(a),0)).normalized()      # thigh's outward normal in the horizontal plane
-            c=kn+side*(OPT.get('hm_off',0.11)*(1 if not adduct else -1))+Vector((0,0.06,0)); pad[s].location=c; pad[s].rotation_euler=(0,0,sgn*a)
+            c=kn+side*(OPT.get('hm_off',0.11 if not adduct else 0.13)*(1 if not adduct else -1))+Vector((0,0.06,0)); pad[s].location=c; pad[s].rotation_euler=(0,0,sgn*a)
             pg=an+Vector((0,-0.04,-0.075)); peg[s].location=pg; peg[s].rotation_euler=(0,0,sgn*a)
             bot=Vector((c.x,c.y,0.10)); setbeam(lv[s],c+Vector((0,0,-0.08)),bot); setbeam(la[s],PV[sgn],bot)      # post straight down beside the shin, arm along the floor to the pivot
         st.set(0.26*smooth(p))

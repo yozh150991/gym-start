@@ -305,3 +305,11 @@ good_morning_off_pins (старт унизу на страхувальних у�
 bent_row 16, db_lunge 9, calf_raise 9, reverse_fly 8, db_row 7, leg_press 6. Виправлено (`rdl_L` 0.55 з ковзанням по ногах, `rk_sd`
 0.555, `ds_drop` 0.545, `br_drop` / `dl2_drop` / `cr_drop` / `dr_drop` 0.555, `rf2_L` 0.54, ручки `le_hz` 0.075 разом із сидінням
 `le_sz` 0.185, ручки `lp2_hz` 0.045) і перерендерено; тепер усі ≤ 1 мм.
+
+## 20.12 — аудит хвату партій 6–13, `fx15.txt` (anim-v59)
+80 вправ `ex_b6`…`ex_b13`: > 6 мм — seated_leg_curl / thigh_abductor / thigh_adductor 16 (ручки `_seat56` на PZ−0.10 → `s56_hz` 0.075),
+farmers_walk 20, kb_sl_deadlift 17, db_squat 17, split_squat_db 9, db_rear_lunge 9, db_side_bend 8, tbar_row 8 (`tb_drop` 0.555),
+pallof_press 12 (`pp_reach` 0.31). Звисла рука: `_hang_z(sh, x, y)` у `ex_more.py` (досяжність 0.555 з урахуванням зсуву по x/y).
+Попутно: подушки зведення стегон 4 см у стегнах при розведених ногах (`hm_off` 0.13 для зведення), задня стопа у випадах назад
+5 см під підлогою (`rl_az` 0.14, `rl_fy` 0.75), гантелі болгарських присідань у стегні після підйому (`ss_hx` 0.27). Лишились ≤ 6 мм:
+calf_press_lp, rope_sa_pulldown, close_ez_curl, db_one_arm_press.

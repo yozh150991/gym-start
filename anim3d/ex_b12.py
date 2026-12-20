@@ -15,7 +15,7 @@ def db_squat():
             an_=(sgn*0.19,Y0-0.04,0.068); leg(s,sgn,an_,knee_over_toes(s,sgn,an_,22),(sgn*0.35,-0.87,-0.36))
         g={}
         for sgn,s in ((1,'L'),(-1,'R')):      # arms hang straight down; the bells move out a little as the knees open
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*(OPT.get('ds_x0',0.28)+OPT.get('ds_dx',0.08)*e),sh.y+0.01,sh.z-0.585),(sgn*0.6,1.0,0.0),(-sgn,0,0),sq=0.05)
+            sh=PB['upper'+s].head.copy(); dx_=sgn*(OPT.get('ds_x0',0.28)+OPT.get('ds_dx',0.08)*e); g[s]=arm(s,sgn,(dx_,sh.y+0.01,_hang_z(sh,dx_,sh.y+0.01)),(sgn*0.6,1.0,0.0),(-sgn,0,0),sq=0.05)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.30,Y0-2.20,1.35),(0.0,Y0+0.05,0.80),38))
 

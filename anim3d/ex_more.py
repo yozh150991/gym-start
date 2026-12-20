@@ -654,6 +654,9 @@ def _bisect(f,lo,hi,target,n=22):
         else: hi=m
     f((lo+hi)/2)
 def _shmid(): return (PB['upperL'].head+PB['upperR'].head)/2
+def _hang_z(sh,x,y,L=None):
+    """height of a hanging hand's grip point at (x, y) for a straight arm from shoulder sh (reach 0.555: 0.60 left the hands short)"""
+    L=OPT.get('hangL',0.555) if L is None else L; return sh.z-math.sqrt(max(0.01,L*L-(x-sh.x)**2-(y-sh.y)**2))
 
 @ex
 def push_up():

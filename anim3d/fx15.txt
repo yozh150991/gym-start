@@ -1,0 +1,11 @@
+seated_leg_curl|Згинання ніг сидячи в тренажері|ps41.txt|pull
+thigh_abductor|Відведення стегон у тренажері|ps41.txt|pull
+thigh_adductor|Зведення стегон у тренажері|ps41.txt|pull
+split_squat_db|Болгарські присідання з гантелями|ps41.txt|pull
+db_rear_lunge|Випади назад з гантелями|ps41.txt|pull
+farmers_walk|Прогулянка фермера|pswalk.txt|cycle3
+db_squat|Присідання з гантелями|ps41.txt|pull
+tbar_row|Тяга Т-грифа з V-рукояттю|ps41.txt|pull
+pallof_press|Палоф-прес|ps41.txt|pull
+kb_sl_deadlift|Станова тяга на одній нозі з гирею|ps41.txt|pull
+db_side_bend|Нахили вбік з гантеллю|ps64c.txt|cycle2

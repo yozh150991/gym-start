@@ -179,7 +179,7 @@ def pallof_press():
     def pose(p):
         e=smooth(p); reset(); move('pelvis',(0,Y0,ZH-0.07)); spine(2)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.16,Y0-0.03,0.068),(sgn*0.25,-1,0.2),(sgn*0.10,-0.93,-0.36))
-        Tc=tf('chest'); m=Tc@Vector((0,-OPT.get('pp_f',0.28),1.24)); m=m+Vector((0,-OPT.get('pp_reach',0.34)*e,0)); g={}      # press out to nearly straight elbows (0.29 stopped at ~50 deg elbow flex); handle a hand's width in front of the sternum (0.20 put the fists in the chest)
+        Tc=tf('chest'); m=Tc@Vector((0,-OPT.get('pp_f',0.28),1.24)); m=m+Vector((0,-OPT.get('pp_reach',0.31)*e,0)); g={}      # press out to nearly straight elbows (0.29 stopped at ~50 deg elbow flex); handle a hand's width in front of the sternum (0.20 put the fists in the chest)
         for sgn,s in ((1,'L'),(-1,'R')):
             g[s]=arm(s,sgn,m+Vector((sgn*0.042,0,0)),(sgn*0.6,0.3,-1.0),Vector((-sgn,0,0)),sq=0.05,bar=(0,0.25,1))      # palms in, thumbs up
         return dict(g=g)
