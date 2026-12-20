@@ -493,6 +493,7 @@
 > **v56, перевірка хвату в партіях 6–13 (anim-v59):** ще 11 відео, де кисті не діставали снаряда на 7–20 мм: `seated-leg-curl`,
 > `thigh-abductor`, `thigh-adductor` (ще й подушки заходили в стегна на 4 см), `split-squat-db`, `db-rear-lunge` (ще й задня стопа на 5 см під
 > підлогою), `farmers-walk`, `db-squat`, `tbar-row`, `pallof-press`, `kb-sl-deadlift`, `db-side-bend`. Звисла рука тепер рахується через `_hang_z`.
+> **v56, перевірка хвату в партіях 14–20 (anim-v60):** `kb-sumo-high-pull` (31 мм унизу), `rear-delt-bb-row`, `lying-rear-lateral` (16 мм), `close-bb-curl` (7 мм).
 
 ---
 
