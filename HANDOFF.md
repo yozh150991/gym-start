@@ -490,6 +490,9 @@
 > **v56, перевірка хвату в базових вправах (anim-v58):** у 10 старих відео кисті не діставали снаряда на 5–70 мм (ціль на 0.60 м від плеча,
 > а рука дістає ~0.555): `romanian-deadlift` (до 7 см), `rack-pull`, `db-shrug`, `leg-extension` (ще й сидіння врізалось у стегна), `bent-row`,
 > `db-lunge`, `calf-raise`, `db-row`, `reverse-fly`, `leg-press`. Решта 50 базових вправ ≤ 4 мм.
+> **v56, перевірка хвату в партіях 6–13 (anim-v59):** ще 11 відео, де кисті не діставали снаряда на 7–20 мм: `seated-leg-curl`,
+> `thigh-abductor`, `thigh-adductor` (ще й подушки заходили в стегна на 4 см), `split-squat-db`, `db-rear-lunge` (ще й задня стопа на 5 см під
+> підлогою), `farmers-walk`, `db-squat`, `tbar-row`, `pallof-press`, `kb-sl-deadlift`, `db-side-bend`. Звисла рука тепер рахується через `_hang_z`.
 
 ---
 
