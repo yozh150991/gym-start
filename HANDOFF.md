@@ -498,6 +498,9 @@
 > **v56, партія 38 (anim-v62):** `romanian-deadlift-from-deficit`, `wide-stance-stiff-legs`, `snatch-deadlift`, `jerk-dip-squat`, `frankenstein-squat`,
 > `overhead-squat`, `one-arm-side-deadlift`, `snatch-shrug` (вихід на носки), `hanging-bar-good-morning` (ланцюги провисають угорі),
 > `bent-over-two-arm-long-bar-row`; аліас Clean_Deadlift → deadlift.
+> **v56, партія 39 (anim-v63):** `mixed-grip-chin`, `gironda-sternum-chins`, `ring-dips` (кільця нахилені назовні), `inverted-row-with-straps`,
+> `suspended-row` (плече, кисть і анкер на одній лінії), `suspended-push-up`, `weighted-bench-dip`, `standing-leg-curl` (права нога, опорна на сходинці),
+> `reverse-hyperextension`, `wrist-roller`.
 
 ---
 
