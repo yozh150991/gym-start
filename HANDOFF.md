@@ -501,6 +501,7 @@
 > **v56, партія 39 (anim-v63):** `mixed-grip-chin`, `gironda-sternum-chins`, `ring-dips` (кільця нахилені назовні), `inverted-row-with-straps`,
 > `suspended-row` (плече, кисть і анкер на одній лінії), `suspended-push-up`, `weighted-bench-dip`, `standing-leg-curl` (права нога, опорна на сходинці),
 > `reverse-hyperextension`, `wrist-roller`.
+> **v56, виправлення після перегляду (anim-v64):** chair-squat (стопи відривались), good-morning-off-pins і hanging-bar-good-morning (стійки рами на шляху штанги; ланцюги з ланок сталої довжини), front-raise-and-pullover (передпліччя прокручувалось 172→53°), smith-machine-leg-press (коліна над стопами), rear-delt-head-on-bench (лава), pallof-press і pallof-press-rotation (трос крізь руку), weighted-bench-dip (друга лава рухалась).
 
 ---
 
