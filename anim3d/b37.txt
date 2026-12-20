@@ -1,0 +1,10 @@
+romanian_deadlift_from_deficit|Румунська станова тяга з підвищення|ps41.txt|pull
+wide_stance_stiff_legs|Станова тяга на прямих ногах з широкою постановкою|ps41.txt|pull
+snatch_deadlift|Станова тяга ривковим хватом|ps41.txt|pull
+jerk_dip_squat|Присідання з підсідом для поштовху|ps41.txt|pull
+frankenstein_squat|Присідання Франкенштейна|ps41.txt|pull
+overhead_squat|Присідання зі штангою над головою|ps41.txt|pull
+one_arm_side_deadlift|Станова тяга збоку на одній руці|ps41.txt|pull
+snatch_shrug|Шрагі ривковим хватом|ps41.txt|pull
+hanging_bar_good_morning|Нахили зі штангою на ланцюгах|ps41.txt|pull
+bent_over_two_arm_long_bar_row|Тяга довгої штанги двома руками в нахилі|ps41.txt|pull

@@ -321,3 +321,12 @@ lying_rear_lateral 16 (`lr_L` 0.55), close_bb_curl 7 (`cb_fist` 0.056). Парт
 ## 20.12 — аудит хвату партій 21–36, `fx17.txt` (anim-v61)
 159 вправ: > 6 мм — low_pulley_delt_raise 69 (зсув уперед додавався поверх довжини руки → напрям нормується до 0.555), rear_delt_head_on_bench 16 (`rh_L` 0.55),
 bent_low_pulley_lateral 16 (`bl_L` 0.55), pallof_press_rotation 12 (`pp_reach` 0.31), standing_cable_lift 7 (`cl_reach` 0.555). Аудит усіх вправ завершено.
+
+## 20.12 — партія 38, `ex_b37.py` / `b37.txt` (anim-v62, 378 відео)
+`_bar_down_legs`, `_rdl` (тіло румунської тяги з висотою подіуму, шириною стійки й прямішими колінами); romanian_deadlift_from_deficit
+(подіум 6 см, глибина ×1.08), wide_stance_stiff_legs (стійка ±0.27, хват ±0.21 між колінами), snatch_deadlift (хват ±0.52),
+jerk_dip_squat (= `front_squat` з `fs_dz` 0.12), frankenstein_squat (гриф на дельтах `fk_z` 1.395, руки вперед долонями вниз),
+overhead_squat (хват ±0.50, гриф між лінією плечей і серединою стопи), one_arm_side_deadlift (власна бісекція тазу до 0.30 і нахил
+корпусу до грифа, вільна рука вбік: на поясі занурювалась у стегно), snatch_shrug (вихід на носки: щиколотка +1.25·rise, уперед на
+0.35·rise, стопа (0, −0.62, −0.78)), hanging_bar_good_morning (`_chain`: два відрізки, провисання за довжиною), bent_over_two_arm_long_bar_row
+(обидві кисті на грифі одна перед одною, кожна зі свого боку). Аліас Clean_Deadlift → deadlift.
