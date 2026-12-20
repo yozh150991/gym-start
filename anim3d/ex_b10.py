@@ -138,7 +138,7 @@ def bench_dips():
             if ank_y is not None:      # legs straight forward on the heels (app text: legs extended, body bent ~90 deg at the hips); foot ~110 deg to the shin, toes up-forward
                 upd()
                 for sgn,s in ((1,'L'),(-1,'R')):
-                    A=Vector((sgn*0.11,ank_y,0.075)); sd=(A-PB['thigh'+s].head).normalized()
+                    A=Vector((sgn*0.11,ank_y,OPT.get('bd_az',0.075))); sd=(A-PB['thigh'+s].head).normalized()      # bd_az: heels up on a second bench (weighted_bench_dip)
                     leg(s,sgn,A,(sgn*0.1,-0.3,1.0),(Vector((sgn*0.05,0,0))+Vector((0,sd.z,-sd.y))+0.35*sd).normalized())
             upd(); return (PB['upperL'].head-W0).length
         # the shoulder height is solved from the arm length (v2 used a fixed height: at the top the arms could not reach the bench and the hands hung above it)
@@ -163,7 +163,7 @@ def bench_dips():
             _bisect(lambda z: at(z,None,0.5),0.15,1.2,chord(0.5)); C_['wz']=hands()[0]; W0.z=C_['wz']      # measured with bent elbows: at full reach the wrist cannot follow the palm search and the loop drifts
         if 'ank' not in C_:
             _bisect(lambda z: at(z,None,0.0),0.15,1.2,chord(0.0)); hp=PB['thighL'].head; L=(PB['thighL'].bone.length+PB['shinL'].bone.length)*OPT.get('bd_lk',0.995)
-            C_['ank']=hp.y-math.sqrt(max(0.0,L*L-(hp.z-0.075)**2))      # heel placed so the knees are almost straight at the top
+            C_['ank']=hp.y-math.sqrt(max(0.0,L*L-(hp.z-OPT.get('bd_az',0.075))**2))      # heel placed so the knees are almost straight at the top
         _bisect(lambda z: at(z,C_['ank']),0.15,1.2,chord(e))
         hands()
         if OPT.get('bddbg'): print('BD p=%.2f C=%s W0=%s chord=%.3f dist=%.3f wrist=%s'%(p,{k:round(v,3) for k,v in C_.items()},tuple(round(x,3) for x in W0),chord(e),(PB['upperL'].head-W0).length,tuple(round(x,3) for x in PB['handL'].head)))

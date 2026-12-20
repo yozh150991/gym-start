@@ -1,0 +1,10 @@
+mixed_grip_chin|Підтягування змішаним хватом|ps41.txt|pull
+gironda_sternum_chins|Підтягування до грудини за Джірондою|ps41.txt|pull
+ring_dips|Віджимання на кільцях|ps41.txt|pull
+inverted_row_with_straps|Австралійські підтягування на петлях|ps41.txt|pull
+suspended_row|Тяга в петлях TRX|ps41.txt|pull
+suspended_push_up|Віджимання на підвісних петлях|ps41.txt|pull
+weighted_bench_dip|Зворотні віджимання від лави з обтяженням|ps41.txt|pull
+standing_leg_curl|Згинання ноги в тренажері стоячи|ps41.txt|pull
+reverse_hyperextension|Зворотна гіперекстензія|ps41.txt|pull
+wrist_roller|Ролер для передпліч|ps41.txt|pull
