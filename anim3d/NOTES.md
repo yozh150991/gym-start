@@ -354,3 +354,10 @@ rear_delt_head_on_bench (`rh_ang` 30, лава з хребтом, двома с�
 hanging_bar_good_morning: стійки на x ±1.16 (`hg_px`) за кінцями штанги; weighted_bench_dip: блин кладеться на шкіру (`wb_hmax` 0.13).
 Партія 40 (`ex_b39.py`, `b39.txt`) у роботі: scapular_pull_up, board_press, pin_presses (`_bench_var`), clean_shrug, clean_pull, weighted_crunches,
 4 вправи з еспандером (`_band`: гантелі прибираються, ручки йдуть за кулаками, стрічка під стопами від зовнішнього краю).
+
+## 20.12 — партія 40 (anim-v66, 398 відео)
+scapular_pull_up (плечові суглоби на 0.562 під грифом, ключиці 24→−4°, тулуб піднімається), board_press (2 дошки 0.038, `_bench_var`),
+pin_presses (рама: стійки x ±0.62, штифти під грифом на +9 см), clean_shrug (обгортка snatch_shrug: хват 0.25, без виходу на носки, литки
+не активні), clean_pull (`cp_f`/`cp_x0`: тяга з підлоги перекривається з розгинанням на носки та шрагом), weighted_crunches (блин r 0.14,
+кулаки на ободі), upright/lateral/shoulder_press_with_bands (`_band`), calf_raises_with_bands (ручки біля плечей, подушечки на стрічці,
+`cb_bu` 6 мм, бо на носках пальці йшли в підлогу на 14 мм).
