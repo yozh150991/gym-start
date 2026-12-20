@@ -505,6 +505,8 @@
 > **v56, виправлення (anim-v65):** hanging-bar-good-morning (стійки за кінцями штанги, блини крізь них більше не проходять), weighted-bench-dip (блин лежить на стегнах на кожному кадрі).
 > **v56, партія 40 (anim-v66):** `scapular-pull-up`, `board-press`, `pin-presses` (силова рама зі штифтами), `clean-shrug`, `clean-pull`,
 > `weighted-crunches`, `upright-row-with-bands`, `lateral-raise-with-bands`, `shoulder-press-with-bands`, `calf-raises-with-bands` (еспандер під стопами).
+> **v56, партія 41 (anim-v67):** `close-grip-ez-curl-with-band`, `band-pull-apart`, `back-flyes-with-bands`, `cross-over-with-bands`, `squats-with-bands`,
+> `weighted-squat` (пояс з блином на ланцюгу, дві лави), `knee-hip-raise-on-parallel-bars`, `hanging-pike`, `bb-behind-back-wrist-curl`, `donkey-calf-raises`.
 
 ---
 
