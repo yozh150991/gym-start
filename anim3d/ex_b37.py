@@ -195,10 +195,11 @@ def hanging_bar_good_morning():
         if 'top' not in built:
             ys=[body(k_/10)[1].y for k_ in range(11)]
             Tc,c,ax=body(1.0); built['c0']=c.copy(); T=Vector((0,c.y,OPT.get('hg_top',1.95))); built['top']=T; y0_=min(ys)-0.12; y1_=max(ys)+0.12
-            for sx in (1,-1):      # posts in front of and behind the whole bar path (a post at c.y+0.10 stood in the path of the plates)
-                for y_ in (y0_,y1_): box('upr',(sx*0.95,y_,1.00),(0.07,0.07,2.00),STEEL)
-                box('ubase',(sx*0.95,(y0_+y1_)/2,0.03),(0.12,y1_-y0_+0.12,0.06),STEEL); box('uside',(sx*0.95,(y0_+y1_)/2,2.0),(0.07,y1_-y0_,0.07),STEEL)
-            box('xtop',(0,c.y,T.z+0.04),(1.97,0.07,0.07),STEEL)
+            PX=OPT.get('hg_px',1.16)
+            for sx in (1,-1):      # posts outside the bar ends (x 1.16 > sleeve end 1.05) and in front of/behind the bar path: at x 0.95 the plates (radius 0.20) swept through them (user, twice)
+                for y_ in (y0_,y1_): box('upr',(sx*PX,y_,1.00),(0.07,0.07,2.00),STEEL)
+                box('ubase',(sx*PX,(y0_+y1_)/2,0.03),(0.12,y1_-y0_+0.12,0.06),STEEL); box('uside',(sx*PX,(y0_+y1_)/2,2.0),(0.07,y1_-y0_,0.07),STEEL)
+            box('xtop',(0,c.y,T.z+0.04),(2*PX+0.07,0.07,0.07),STEEL)
             built['L']=(Vector((CX,c.y,T.z))-(c+ax*CX)).length      # chain length: taut at the bottom
             for sx in (1,-1): ch[sx]=[_torus('lnk',(0,0,0),(0,0,1),0.016,0.0045,STEEL) for _ in range(max(4,round(built['L']/0.042)))]      # real links: a smooth tube read as a chain that stretched and shrank (user)
         Tc,c,ax=body(e); g={}

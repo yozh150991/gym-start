@@ -163,7 +163,10 @@ def weighted_bench_dip():
     def pose(p):
         st_=pose0(p); t=(PB['thighL'].tail-PB['thighL'].head+PB['thighR'].tail-PB['thighR'].head).normalized()
         m=(PB['thighL'].head+PB['thighL'].tail+PB['thighR'].head+PB['thighR'].tail)/4+t*OPT.get('wb_t',0.14)
-        up=Vector((0,0,1)); up=(up-up.dot(t)*t).normalized(); st_['pl']=(m+up*OPT.get('wb_pz',0.15),up)
+        up=Vector((0,0,1)); up=(up-up.dot(t)*t).normalized(); co=_skin_co(); rel=co-np.array(m[:],dtype=np.float32); u_=np.array(up[:],dtype=np.float32)
+        h=rel@u_; rad=np.linalg.norm(rel-np.outer(h,u_),axis=1); sel=(rad<OPT.get('wb_r',0.14))&(h>-0.05)&(h<OPT.get('wb_hmax',0.13))
+        hz=float(h[sel].max()) if sel.any() else OPT.get('wb_pz',0.15)-0.015
+        st_['pl']=(m+up*(hz+0.016),up)      # plate lies on the highest skin under its disc, every frame (a fixed offset left it floating above the thighs; user)
         if 'ank' not in C2: C2['ank']=(PB['footL'].head.y+PB['footR'].head.y)/2
         st_['ank']=C2['ank']; return st_
     def update(st_,p):

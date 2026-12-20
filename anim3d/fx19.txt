@@ -1,0 +1,2 @@
+hanging_bar_good_morning|Нахили зі штангою на ланцюгах|ps41.txt|pull
+weighted_bench_dip|Зворотні віджимання від лави з обтяженням|ps41.txt|pull

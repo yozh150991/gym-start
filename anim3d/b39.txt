@@ -1,0 +1,10 @@
+scapular_pull_up|Лопаткові підтягування|ps41.txt|pull
+board_press|Жим лежачи з бордами|ps41.txt|pull
+pin_presses|Жим зі штифтів|ps41.txt|pull
+clean_shrug|Шрагі хватом для взяття на груди|ps41.txt|pull
+clean_pull|Тяга для взяття на груди|ps41.txt|pull
+weighted_crunches|Скручування з обтяженням|ps41.txt|pull
+upright_row_with_bands|Тяга до підборіддя з еспандером|ps41.txt|pull
+lateral_raise_with_bands|Підйом рук убік з еспандером|ps41.txt|pull
+shoulder_press_with_bands|Жим над головою з еспандером|ps41.txt|pull
+calf_raises_with_bands|Підйоми на литки з еспандером|ps41.txt|pull

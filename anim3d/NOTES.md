@@ -349,3 +349,8 @@ twist 172 на всіх кадрах, KABAR ≤10), smith_machine_leg_press (`sl
 rear_delt_head_on_bench (`rh_ang` 30, лава з хребтом, двома стійками й основою), pallof_press і pallof_press_rotation (`pp_py`/`pr_py` 0.44,
 ланка 5 см під ручкою; стек тепер `max(0, pre + ΔL)` без злому на ΔL = 0, бо jerkscan давав ×2.3), weighted_bench_dip (`bd_ae` 1, лава й
 п'яти зафіксовані, блин `wb_t` 0.14 / `wb_pz` 0.15). Інструмент: `ftdbg` в `ex_an.py`.
+
+## 20.12 — fx19: два повторні виправлення (anim-v65)
+hanging_bar_good_morning: стійки на x ±1.16 (`hg_px`) за кінцями штанги; weighted_bench_dip: блин кладеться на шкіру (`wb_hmax` 0.13).
+Партія 40 (`ex_b39.py`, `b39.txt`) у роботі: scapular_pull_up, board_press, pin_presses (`_bench_var`), clean_shrug, clean_pull, weighted_crunches,
+4 вправи з еспандером (`_band`: гантелі прибираються, ручки йдуть за кулаками, стрічка під стопами від зовнішнього краю).
