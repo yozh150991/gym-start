@@ -480,6 +480,8 @@
 > `db-lying-pronation`, `alternating-kb-row` (цикл, друга гиря на підлозі), `shotgun-row`, `kneeling-cable-tri-ext`, `barbell-incline-prone-curl`,
 > `close-grip-db-press` (поперек лави, тримає верхню частину гантелі), `one-arm-long-bar-row`; аліаси Dumbbell_Lying_Supination → side-lying-external-rotation
 > (інструкції однакові), Bent_Over_One-Arm_Long_Bar_Row → one-arm-long-bar-row.
+> **v56, перегляд партії 36 (anim-v56):** `close-grip-db-press` (гантель піднімалась далі, ніж руки, — тепер іде за долонями, верхня точка без
+> блокування ліктів), `one-arm-long-bar-row` (кулак упирався у втулку біля млинців і хват не було видно — тепер 15 см голого грифа до втулки).
 
 ---
 
