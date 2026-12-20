@@ -503,6 +503,8 @@
 > `reverse-hyperextension`, `wrist-roller`.
 > **v56, виправлення після перегляду (anim-v64):** chair-squat (стопи відривались), good-morning-off-pins і hanging-bar-good-morning (стійки рами на шляху штанги; ланцюги з ланок сталої довжини), front-raise-and-pullover (передпліччя прокручувалось 172→53°), smith-machine-leg-press (коліна над стопами), rear-delt-head-on-bench (лава), pallof-press і pallof-press-rotation (трос крізь руку), weighted-bench-dip (друга лава рухалась).
 > **v56, виправлення (anim-v65):** hanging-bar-good-morning (стійки за кінцями штанги, блини крізь них більше не проходять), weighted-bench-dip (блин лежить на стегнах на кожному кадрі).
+> **v56, партія 40 (anim-v66):** `scapular-pull-up`, `board-press`, `pin-presses` (силова рама зі штифтами), `clean-shrug`, `clean-pull`,
+> `weighted-crunches`, `upright-row-with-bands`, `lateral-raise-with-bands`, `shoulder-press-with-bands`, `calf-raises-with-bands` (еспандер під стопами).
 
 ---
 
