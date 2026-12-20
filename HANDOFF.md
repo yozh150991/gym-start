@@ -487,6 +487,9 @@
 > аліаси для варіантів з ланцюгами й гумами (як раніше Deadlift_with_Bands → deadlift): Squat_with_Chains/Bands → back-squat,
 > Sumo_Deadlift_with_Bands/Chains → sumo-deadlift, Rack_Pull_with_Bands → rack-pull, Floor_Press_with_Chains → floor-press,
 > Bench_Press_-_With_Bands → bench-press, Speed_Box_Squat → box-squat. Перероблено `deadlift`: руки не діставали грифа на 2–2.6 см.
+> **v56, перевірка хвату в базових вправах (anim-v58):** у 10 старих відео кисті не діставали снаряда на 5–70 мм (ціль на 0.60 м від плеча,
+> а рука дістає ~0.555): `romanian-deadlift` (до 7 см), `rack-pull`, `db-shrug`, `leg-extension` (ще й сидіння врізалось у стегна), `bent-row`,
+> `db-lunge`, `calf-raise`, `db-row`, `reverse-fly`, `leg-press`. Решта 50 базових вправ ≤ 4 мм.
 
 ---
 
