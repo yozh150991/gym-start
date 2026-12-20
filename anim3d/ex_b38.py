@@ -156,15 +156,16 @@ def suspended_push_up():
 def weighted_bench_dip():
     # Weighted_Bench_Dip: one bench behind for the hands (edge, shoulder width, arms straight), the heels up on a second bench in front so
     # the legs are about level, a plate on the thighs; bend the elbows to lower slowly, press back up
-    BT=0.45; OPT.setdefault('bd_az',BT+0.075); OPT.setdefault('bd_lk',OPT.get('wb_lk',0.985))
+    BT=0.45; OPT.setdefault('bd_az',BT+0.075); OPT.setdefault('bd_lk',OPT.get('wb_lk',0.985)); OPT.setdefault('bd_ae',1.0); C2={}      # user: the front bench moved: with the legs set straight at the top the dropping hips pulled the heels off their mark; now straight at the bottom, the heel point fixed
     r=bench_dips(); pose0=r['pose']
     b2=[box('bench2',(0,0,BT-0.04),(1.10,0.40,0.08),PAD)]+[box('b2leg',(sx*0.45,0,(BT-0.08)/2),(0.06,0.30,BT-0.08),STEEL) for sx in (1,-1)]
     plate=cyl('wplate',(0,0,0),(0,0,0.03),OPT.get('wb_r',0.14),IRON); hub=cyl('whub',(0,0,0),(0,0,0.034),0.045,BOLT)
     def pose(p):
         st_=pose0(p); t=(PB['thighL'].tail-PB['thighL'].head+PB['thighR'].tail-PB['thighR'].head).normalized()
-        m=(PB['thighL'].head+PB['thighL'].tail+PB['thighR'].head+PB['thighR'].tail)/4+t*OPT.get('wb_t',0.09)
-        up=Vector((0,0,1)); up=(up-up.dot(t)*t).normalized(); st_['pl']=(m+up*OPT.get('wb_pz',0.135),up)
-        st_['ank']=(PB['footL'].head.y+PB['footR'].head.y)/2; return st_
+        m=(PB['thighL'].head+PB['thighL'].tail+PB['thighR'].head+PB['thighR'].tail)/4+t*OPT.get('wb_t',0.14)
+        up=Vector((0,0,1)); up=(up-up.dot(t)*t).normalized(); st_['pl']=(m+up*OPT.get('wb_pz',0.15),up)
+        if 'ank' not in C2: C2['ank']=(PB['footL'].head.y+PB['footR'].head.y)/2
+        st_['ank']=C2['ank']; return st_
     def update(st_,p):
         c,u=st_['pl']; setcyl(plate,c-u*0.015,c+u*0.015); setcyl(hub,c-u*0.017,c+u*0.017)
         for o in b2: o.location.y=st_['ank']+OPT.get('wb_by',-0.17)

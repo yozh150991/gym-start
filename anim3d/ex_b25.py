@@ -42,13 +42,15 @@ def standing_cable_lift():
         st.set(max(0.0,(L-L0[0])*0.6))
     return dict(F=-0.005,pose=pose,update=update,cam=((0.65,Y0-3.25,1.35),(-0.15,Y0-0.10,1.05),40))
 
+def _segdist(p1,q1,p2,q2,n=40):
+    return min((p1.lerp(q1,i/n)-p2.lerp(q2,j/10)).length for i in range(n+1) for j in range(11))
 @ex
 def pallof_press_rotation():
     # Pallof_Press_With_Rotation: side to a tower at chest height, handle at the sternum in both hands; press it straight out, then
     # turn the torso and arms away from the tower, back to the middle, bring the handle in
-    ty=Y0+0.0; TX=-1.05; st=Stack(ty,0.0,2.25,x0=TX); PP=Vector((TX+0.14,ty-0.12,OPT.get('pp_z',1.20))); pulley(tuple(PP)); beam('pbr',(TX+0.04,ty-0.12,PP.z),PP+Vector((-0.06,0,0)),0.03,STEEL)
+    PY=OPT.get('pr_py',0.44); ty=Y0-PY+0.12; TX=-1.05; st=Stack(ty,0.0,2.25,x0=TX); PP=Vector((TX+0.14,ty-0.12,OPT.get('pp_z',1.20))); pulley(tuple(PP)); beam('pbr',(TX+0.04,ty-0.12,PP.z),PP+Vector((-0.06,0,0)),0.03,STEEL)      # user: the cable ran through the right arm; the pulley in line with the middle of the hands' travel (it was level with the body, so the cable ran back along the forearm)
     activate(('external oblique','internal oblique','rectus abdominis'),('transversus abdominis','clavicular part of&deltoid','gluteus medius'))
-    grips={s:cyl('pg'+s,(0,0,0),(0,0,0.11),RB,PAD) for s in 'LR'}; xb=cyl('pxb',(0,0,0),(0,0,0.1),0.010,STEEL); c1=cable((0,0,0),(0,0,1)); L0=[None]
+    grips={s:cyl('pg'+s,(0,0,0),(0,0,0.11),RB,PAD) for s in 'LR'}; xb=cyl('pxb',(0,0,0),(0,0,0.1),0.010,STEEL); c1=cable((0,0,0),(0,0,1)); lk=cyl('plink',(0,0,0),(0,0,0.04),0.006,STEEL); L0=[None]
     def pose(p):
         e=smooth(p); e1=_seg(p,0.0,0.50); e2=_seg(p,0.45,1.0); reset(); move('pelvis',(0,Y0,ZH-0.07)); spine(2)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.16,Y0-0.03,0.068),(sgn*0.25,-1,0.2),(sgn*0.10,-0.93,-0.36))
@@ -63,9 +65,10 @@ def pallof_press_rotation():
     def update(st_,p):
         g=st_['g']; ax=Vector((0,0.25,1)).normalized()
         for s in 'LR': setcyl(grips[s],g[s]-ax*0.055,g[s]+ax*0.055)
-        setcyl(xb,g['L']-ax*0.06,g['R']-ax*0.06); a=(g['L']+g['R'])/2-ax*0.06; setcyl(c1,a,PP); L=(PP-a).length
+        setcyl(xb,g['L']-ax*0.06,g['R']-ax*0.06); a0=(g['L']+g['R'])/2-ax*0.06; a=a0-ax*OPT.get('pr_link',0.05); setcyl(lk,a0,a); setcyl(c1,a,PP); L=(PP-a).length
+        if OPT.get('prdbg'): print('PRD %.2f'%p,{s_:round(min(_segdist(a,PP,PB[b_+s_].head,PB[b_+s_].tail) for b_ in ('fore1','fore2','fore3','upper')),3) for s_ in 'LR'})      # cable clipped to a link under the handle: it runs below the right forearm when turned away
         if L0[0] is None: L0[0]=L
-        st.set(OPT.get('pp_pre',0.12)+max(0.0,L-L0[0]))
+        st.set(max(0.0,OPT.get('pp_pre',0.12)+L-L0[0]))
     return dict(F=0.0,pose=pose,update=update,cam=((-1.9,Y0-2.86,1.55),(-0.35,Y0-0.16,1.0),30))
 
 @ex

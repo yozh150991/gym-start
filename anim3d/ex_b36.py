@@ -5,7 +5,7 @@
 def chair_squat():
     # Chair_Squat: smith bar across the back of the shoulders, feet about 45 cm in front of the bar line, shoulder width, toes a little out;
     # sit back and down as onto a chair until the thighs are about parallel, keeping the shins near vertical, stand back up
-    OPT.setdefault('sm_fy',OPT.get('ch_fy',0.36)); OPT.setdefault('sm_lean',OPT.get('ch_lean',10)); OPT.setdefault('sm_dz',OPT.get('ch_dz',0.32))
+    OPT.setdefault('sm_fy',OPT.get('ch_fy',0.36)); OPT.setdefault('sm_lean',OPT.get('ch_lean',10)); OPT.setdefault('sm_dz',OPT.get('ch_dz',0.30)); OPT.setdefault('sm_z0',OPT.get('ch_z0',0.76)); OPT.setdefault('sm_y0',OPT.get('ch_y0',-0.10))      # user: the feet left the floor at the top (5.7 cm, legs short of the forward feet): hips start 12 cm nearer the feet
     r=smith_squat(); r['cam']=tuple(OPT.get('ch_cam',((2.55,Y0-2.05,1.40),(0.0,Y0+0.0,0.85),38))); return r
 
 @ex
@@ -46,16 +46,21 @@ def good_morning_off_pins():
     def pose(p):
         e=1.0-smooth(p)      # p=0: bent over with the bar on the pins
         if 'pin' not in built:
-            Tc,c,ax=body(1.0); built['pin']=c.copy()
-            for sx in (1,-1):
-                box('upr',(sx*0.62,c.y+0.10,0.90),(0.07,0.07,1.80),STEEL); box('ubase',(sx*0.62,c.y+0.10,0.03),(0.12,0.80,0.06),STEEL)
-                box('pin',(sx*0.62,c.y,c.z-0.0145-0.02),(0.05,0.62,0.04),STEEL)      # safety pin just under the bar at the bottom
+            ys=[];zs=[]
+            for k_ in range(11): c_=body(k_/10)[1]; ys.append(c_.y); zs.append(c_.z)
+            Tc,c,ax=body(1.0); built['pin']=c.copy(); y0_=min(ys)-0.12; y1_=max(ys)+0.12; zp=c.z-0.0145-0.02
+            if OPT.get('gpdbg'): print('GP bar y %.3f..%.3f z %.3f..%.3f pin top %.3f'%(min(ys),max(ys),min(zs),max(zs),zp+0.02))
+            for sx in (1,-1):      # power rack: posts in front of and behind the whole bar path (one post at c.y+0.10 stood in the path and the bar went through it; user)
+                for y_ in (y0_,y1_): box('upr',(sx*0.62,y_,0.90),(0.07,0.07,1.80),STEEL)
+                box('ubase',(sx*0.62,(y0_+y1_)/2,0.03),(0.12,y1_-y0_+0.12,0.06),STEEL)
+                box('pin',(sx*0.62,(y0_+y1_)/2,zp),(0.05,y1_-y0_,0.04),STEEL)      # safety pin just under the bar at the bottom, post to post
+            for y_ in (y0_,y1_): box('utop',(0,y_,1.80),(1.31,0.07,0.07),STEEL)
         Tc,c,ax=body(e); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(sgn*-10),'Z'); g[s]=arm(s,sgn,c+ax*sgn*0.42,Tc.to_3x3()@Vector((sgn*0.6,0.5,-1.0)),Tc.to_3x3()@Vector((0,-1,0.6)),bar=ax,curl=CURL_RING,roll=OPT.get('sqroll',-35))
         return dict(g=g,c=c,ax=ax)
     def update(st_,p): place(bb,st_['c'],st_['ax'])
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('gp_cam',((2.85,Y0-1.85,1.45),(0.0,Y0+0.10,0.90),38))))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('gp_cam',((1.6,Y0-2.9,1.55),(0.0,Y0-0.15,0.98),34))))
 
 @ex
 def front_raise_and_pullover():
@@ -70,7 +75,8 @@ def front_raise_and_pullover():
         a=R(-OPT.get('fr_a0',78)+OPT.get('fr_rng',162)*e); Rr=OPT.get('fr_r',0.585)      # -86: bar on the thighs, 0: over the chest, 84: behind the head, arms level
         sm=_shmid(); d=Vector((0,math.sin(a),math.cos(a))); H=sm+d*Rr; t=Vector((0,math.cos(a),-math.sin(a)))
         for sgn,s in ((1,'L'),(-1,'R')):
-            g[s]=arm(s,sgn,H+Vector((sgn*0.19,0,0)),(sgn*1.0,OPT.get('fr_py',0.0),OPT.get('fr_pz',-0.3)),-t,sq=0.03,bar=(1,0,0))      # palms down on the thighs, toward the feet over the chest, up behind the head
+            pole=Vector((sgn*1.0,OPT.get('fr_py',0.0),OPT.get('fr_pz',-0.3))) if OPT.get('fr_tw') is None else Vector((sgn*1.0,0,0))+t*OPT.get('fr_pt',0.3)
+            g[s]=arm(s,sgn,H+Vector((sgn*0.19,0,0)),tuple(pole),-t,sq=0.03,bar=(1,0,0),tw=R(OPT['fr_tw']) if OPT.get('fr_tw') is not None else None,via=(0,0,1) if OPT.get('fr_via',1) else None)      # via straight up: the arm swings in the sagittal plane (from the feet side to the head side the shortest turn was ambiguous, so the humerus rolled and the forearm spun 172->53; user)      # palms down on the thighs, toward the feet over the chest, up behind the head
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('fr_cam',((2.55,YH-1.25,1.55),(0.0,YH+0.30,0.70),42))))
 
@@ -116,7 +122,7 @@ def smith_machine_leg_press():
             built['by']=hm.y-OPT.get('sl_by',0.02); _smith_frame(built['by'])
         by=built['by']; bz=OPT.get('sl_z0',0.50)+OPT.get('sl_dz',0.43)*e      # the smith bar runs straight up and down only
         for sgn,s in ((1,'L'),(-1,'R')):      # mid-foot on the bar: soles up under it, toes toward the head
-            leg(s,sgn,(sgn*0.15,by-0.05,bz-0.0145-0.075),(sgn*0.25,1.0,0.6),(sgn*0.05,0.97,0.10))
+            leg(s,sgn,(sgn*OPT.get('sl_fx',0.13),by-0.05,bz-0.0145-0.075),(sgn*OPT.get('sl_kx',0.04),1.0,0.6),(0,0.97,0.10))      # knees track straight over the feet: the knees pushed out (pole x 0.25) needed a 30 deg thigh roll and the shins looked twisted (user)
         for sgn,s in ((1,'L'),(-1,'R')):
             hip=PB['thigh'+s].head.copy(); arm(s,sgn,Vector((sgn*0.33,hip.y+0.18,OPT.get('sl_hz',0.075))),(sgn*1.0,0.2,0.3),(0,0,-1),grab=False,curl=FLAT); flat_hand(s,(sgn*0.15,-1,-0.05))      # palms flat on the mat by the hips, fingers toward the feet
         if OPT.get('sldbg2'): print('SLP bar',round(bz,3),'ankle',tuple(round(x,3) for x in PB['shinL'].tail),'knee',tuple(round(x,3) for x in PB['shinL'].head),'hip',tuple(round(x,3) for x in hm))

@@ -149,6 +149,28 @@ def snatch_shrug():
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('ss2_cam',((2.55,Y0-1.95,1.35),(0.0,Y0+0.05,0.85),38))))
 
+def _chain_links(Ls,a,b,L):
+    """chain of len(Ls) links (total length L) from a to b: straight when taut, else hanging in a parabola of the same arc length"""
+    def path(h,n=24): return [a.lerp(b,u/n)-Vector((0,0,4*h*(u/n)*(1-u/n))) for u in range(n+1)]
+    def alen(P): return sum((P[i+1]-P[i]).length for i in range(len(P)-1))
+    h=0.0
+    if (b-a).length<L:
+        lo,hi=0.0,L
+        for _ in range(30):
+            m=(lo+hi)/2
+            if alen(path(m))<L: lo=m
+            else: hi=m
+        h=(lo+hi)/2
+    P=path(h); cum=[0.0]
+    for i in range(len(P)-1): cum.append(cum[-1]+(P[i+1]-P[i]).length)
+    tot=cum[-1]; n=len(Ls)
+    for k,o in enumerate(Ls):
+        s=(k+0.5)/n*tot; i=max(0,min(len(P)-2,next((q for q in range(len(P)-1) if cum[q+1]>=s),len(P)-2))); u=(s-cum[i])/max(1e-9,cum[i+1]-cum[i])
+        d=(P[i+1]-P[i]).normalized(); s1=d.cross(Vector((1,0,0)))
+        if s1.length<1e-3: s1=d.cross(Vector((0,1,0)))
+        s1.normalize(); s2=d.cross(s1); z=s1 if k%2==0 else s2; x=d.cross(z)
+        o.location=P[i].lerp(P[i+1],u); o.rotation_euler=Matrix((x,d,z)).transposed().to_euler(); o.scale=(1,1.5,1)
+
 def _chain(k,a,b,L):
     """chain of length L hung from a to b: straight when taut, otherwise sagging through a lowered midpoint (two straight runs)"""
     d=(b-a).length; m=(a+b)/2
@@ -162,7 +184,7 @@ def hanging_bar_good_morning():
     # back until the chains take it
     OPT.setdefault("devmax",50)
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),('adductor magnus','longissimus','iliocostalis','multifidus'),through=ERECT)
-    bb=barbell(0.20,1.05,1); built={}; CX=0.80; ch={sx:[cyl('chn',(0,0,0),(0,0,1),0.012,STEEL) for _ in range(2)] for sx in (1,-1)}
+    bb=barbell(0.20,1.05,1); built={}; CX=0.80; ch={}
     def body(e):
         reset(); pz=0.83-0.05*e; py=Y0+0.02+0.17*e
         rot('pelvis',R(4+OPT.get('hg_hip',70)*e),'X'); move('pelvis',(0,py,pz)); rot('neck',R(2-14*e),'X')
@@ -171,20 +193,22 @@ def hanging_bar_good_morning():
     def pose(p):
         e=1.0-smooth(p)      # p=0: bent over, the bar hanging on taut chains
         if 'top' not in built:
-            Tc,c,ax=body(1.0); built['c0']=c.copy(); T=Vector((0,c.y,OPT.get('hg_top',1.95))); built['top']=T
-            for sx in (1,-1):
-                box('upr',(sx*0.95,c.y+0.10,1.00),(0.07,0.07,2.00),STEEL); box('ubase',(sx*0.95,c.y+0.10,0.03),(0.12,0.80,0.06),STEEL)
-                box('xarm',(sx*CX,c.y,T.z+0.04),(0.40,0.07,0.07),STEEL)
-            box('xtop',(0,c.y+0.10,2.0),(1.97,0.07,0.07),STEEL)
+            ys=[body(k_/10)[1].y for k_ in range(11)]
+            Tc,c,ax=body(1.0); built['c0']=c.copy(); T=Vector((0,c.y,OPT.get('hg_top',1.95))); built['top']=T; y0_=min(ys)-0.12; y1_=max(ys)+0.12
+            for sx in (1,-1):      # posts in front of and behind the whole bar path (a post at c.y+0.10 stood in the path of the plates)
+                for y_ in (y0_,y1_): box('upr',(sx*0.95,y_,1.00),(0.07,0.07,2.00),STEEL)
+                box('ubase',(sx*0.95,(y0_+y1_)/2,0.03),(0.12,y1_-y0_+0.12,0.06),STEEL); box('uside',(sx*0.95,(y0_+y1_)/2,2.0),(0.07,y1_-y0_,0.07),STEEL)
+            box('xtop',(0,c.y,T.z+0.04),(1.97,0.07,0.07),STEEL)
             built['L']=(Vector((CX,c.y,T.z))-(c+ax*CX)).length      # chain length: taut at the bottom
+            for sx in (1,-1): ch[sx]=[_torus('lnk',(0,0,0),(0,0,1),0.016,0.0045,STEEL) for _ in range(max(4,round(built['L']/0.042)))]      # real links: a smooth tube read as a chain that stretched and shrank (user)
         Tc,c,ax=body(e); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(sgn*-10),'Z'); g[s]=arm(s,sgn,c+ax*sgn*0.42,Tc.to_3x3()@Vector((sgn*0.6,0.5,-1.0)),Tc.to_3x3()@Vector((0,-1,0.6)),bar=ax,curl=CURL_RING,roll=OPT.get('sqroll',-35))
         return dict(g=g,c=c,ax=ax)
     def update(st_,p):
         c=st_['c']; ax=st_['ax']; place(bb,c,ax)
-        for sx in (1,-1): _chain(ch[sx],Vector((sx*CX,built['top'].y,built['top'].z)),c+ax*sx*CX,built['L'])
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('hg_cam',((2.95,Y0-2.05,1.55),(0.0,Y0+0.10,1.00),38))))
+        for sx in (1,-1): _chain_links(ch[sx],Vector((sx*CX,built['top'].y,built['top'].z)),c+ax*sx*CX,built['L'])
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('hg_cam',((1.6,Y0-2.9,1.60),(0.0,Y0-0.15,1.02),34))))
 
 @ex
 def bent_over_two_arm_long_bar_row():

@@ -663,6 +663,7 @@ for i,p in enumerate(PS):
     if 'breath' in body.modifiers: body.modifiers['breath'].strength=OPT.get('breath',0.0045)*E.get('breathf',lambda q:1-q)(p)
     print('frame',i,p,'grip err',{k:round(v,4) for k,v in ERR.items()})
     if OPT.get('ka'): print('KA',i,{k:tuple(round(c,2) for c in v) for k,v in KA.items()})
+    if OPT.get('ftdbg'): print('FT',i,p,{s_:(round(PB['foot'+s_].head.z,3),round(PB['toe'+s_].head.z,3),round(PB['toe'+s_].tail.z,3)) for s_ in 'LR'})      # ankle, ball, toe-tip heights: feet lifting off the floor
     if OPT.get('jdbg')==2:
         upd(); M=rig.matrix_world
         for s_ in 'LR':

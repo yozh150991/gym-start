@@ -162,7 +162,7 @@ def bench_dips():
         if 'wz' not in C_:
             _bisect(lambda z: at(z,None,0.5),0.15,1.2,chord(0.5)); C_['wz']=hands()[0]; W0.z=C_['wz']      # measured with bent elbows: at full reach the wrist cannot follow the palm search and the loop drifts
         if 'ank' not in C_:
-            _bisect(lambda z: at(z,None,0.0),0.15,1.2,chord(0.0)); hp=PB['thighL'].head; L=(PB['thighL'].bone.length+PB['shinL'].bone.length)*OPT.get('bd_lk',0.995)
+            ae=OPT.get('bd_ae',0.0); _bisect(lambda z: at(z,None,ae),0.15,1.2,chord(ae)); hp=PB['thighL'].head; L=(PB['thighL'].bone.length+PB['shinL'].bone.length)*OPT.get('bd_lk',0.995)      # bd_ae 1: legs set nearly straight at the bottom (heels up on a bench the hips drop away from them)
             C_['ank']=hp.y-math.sqrt(max(0.0,L*L-(hp.z-OPT.get('bd_az',0.075))**2))      # heel placed so the knees are almost straight at the top
         _bisect(lambda z: at(z,C_['ank']),0.15,1.2,chord(e))
         hands()
@@ -173,9 +173,9 @@ def bench_dips():
 @ex
 def pallof_press():
     # Pallof_Press: side to a cable tower at chest height, handle held at the sternum with both hands, press straight out and resist the rotation
-    ty=Y0+0.0; TX=-1.05; st=Stack(ty,0.0,2.25,x0=TX); PP=Vector((TX+0.14,ty-0.12,OPT.get('pp_z',1.20))); pulley(tuple(PP)); beam('pbr',(TX+0.04,ty-0.12,PP.z),PP+Vector((-0.06,0,0)),0.03,STEEL)
+    PY=OPT.get('pp_py',0.44); ty=Y0-PY+0.12; TX=-1.05; st=Stack(ty,0.0,2.25,x0=TX); PP=Vector((TX+0.14,ty-0.12,OPT.get('pp_z',1.20))); pulley(tuple(PP)); beam('pbr',(TX+0.04,ty-0.12,PP.z),PP+Vector((-0.06,0,0)),0.03,STEEL)      # pulley in line with the middle of the hands' travel: level with the body the cable ran back through the right forearm
     activate(('external oblique','internal oblique','rectus abdominis'),('transversus abdominis','clavicular part of&deltoid','gluteus medius'))
-    grips={s:cyl('pg'+s,(0,0,0),(0,0,0.11),RB,PAD) for s in 'LR'}; xb=cyl('pxb',(0,0,0),(0,0,0.1),0.010,STEEL); c1=cable((0,0,0),(0,0,1)); L0=[None]
+    grips={s:cyl('pg'+s,(0,0,0),(0,0,0.11),RB,PAD) for s in 'LR'}; xb=cyl('pxb',(0,0,0),(0,0,0.1),0.010,STEEL); c1=cable((0,0,0),(0,0,1)); lk=cyl('plink',(0,0,0),(0,0,0.04),0.006,STEEL); L0=[None]
     def pose(p):
         e=smooth(p); reset(); move('pelvis',(0,Y0,ZH-0.07)); spine(2)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.16,Y0-0.03,0.068),(sgn*0.25,-1,0.2),(sgn*0.10,-0.93,-0.36))
@@ -186,9 +186,10 @@ def pallof_press():
     def update(st_,p):
         g=st_['g']; m=(g['L']+g['R'])/2; ax=Vector((0,0.25,1)).normalized()
         for s in 'LR': setcyl(grips[s],g[s]-ax*0.055,g[s]+ax*0.055)
-        setcyl(xb,g['L']-ax*0.06,g['R']-ax*0.06); a=(g['L']+g['R'])/2-ax*0.06; setcyl(c1,a,PP); L=(PP-a).length
+        setcyl(xb,g['L']-ax*0.06,g['R']-ax*0.06); a0=(g['L']+g['R'])/2-ax*0.06; a=a0-ax*OPT.get('pp_link',0.05); setcyl(lk,a0,a); setcyl(c1,a,PP); L=(PP-a).length
         if L0[0] is None: L0[0]=L
-        st.set(OPT.get('pp_pre',0.12)+max(0.0,L-L0[0]))      # the weight hangs in tension the whole time (lifter stepped away from the tower); pressing out barely changes the cable length
+        if OPT.get('prdbg'): print('PRD %.2f'%p,{s_:round(min(_segdist(a,PP,PB[b_+s_].head,PB[b_+s_].tail) for b_ in ('fore1','fore2','fore3','upper')),3) for s_ in 'LR'})
+        st.set(max(0.0,OPT.get('pp_pre',0.12)+L-L0[0]))      # the weight hangs in tension the whole time (lifter stepped away from the tower); pressing out barely changes the cable length
     return dict(F=0.0,pose=pose,update=update,cam=((-1.9,Y0-2.86,1.55),(-0.35,Y0-0.16,1.0),30))      # front three-quarter from the tower side: the press goes away from the pulley and the cable reads as a straight sideways pull (the old view pressed toward the camera)
 
 @ex

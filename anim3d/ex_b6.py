@@ -214,7 +214,7 @@ def smith_squat():
         Tc=tf('chest'); return Tc,Tc@Vector((0,0.045,1.395))
     def pose(p):
         e=smooth(p)
-        if 'y' not in built: built['y']=body(Y0+0.02,0.0)[1].y
+        if 'y' not in built: built['y']=body(Y0+OPT.get('sm_y0',0.02),0.0)[1].y
         lo,hi=Y0-0.10,Y0+0.40
         for _ in range(22):      # pelvis slides back until the bar sits over the same line as at the top: the smith bar only runs vertically
             m=(lo+hi)/2

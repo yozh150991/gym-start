@@ -61,9 +61,12 @@ def rear_delt_head_on_bench():
         stand_legs(Y0-0.04,0.17,-1.0,0.08)
         if 'pad' not in built:      # incline bench in front; the top of its back pad under the forehead
             Th=tf('head'); Rh=Th.to_3x3(); fh=Th@Vector((0,-0.105,1.62)); fw=(Rh@Vector((0,-1,0))).normalized()
-            a=R(OPT.get('rh_ang',50)); t=Vector((0,-math.cos(a),-math.sin(a))); n=Vector((0,math.sin(a),-math.cos(a)))      # pad runs down and away from the head
-            c=fh+fw*OPT.get('rh_gap',0.075)+t*0.40+Vector((0,0,-0.05)); box('ipad',tuple(c),(0.30,0.08,0.84),PAD,(-(math.pi/2-a),0,0))
-            lo=c+t*0.40; box('ipost',(0,lo.y,lo.z/2),(0.06,0.06,max(0.05,lo.z)),STEEL); box('iseat',(0,lo.y-0.16,0.44),(0.30,0.34,0.08),PAD); box('ibase',(0,lo.y-0.10,0.03),(0.50,0.08,0.06),STEEL)
+            a=R(OPT.get('rh_ang',30)); t=Vector((0,-math.cos(a),-math.sin(a))); n=Vector((0,math.sin(a),-math.cos(a)))      # pad runs down and away from the head
+            c=fh+fw*OPT.get('rh_gap',0.075)+t*0.40+Vector((0,0,-0.05)); box('ipad',tuple(c),(0.30,0.08,0.80),PAD,(-(math.pi/2-a),0,0))
+            lo=c+t*0.40; sc=Vector((0,lo.y-0.17,lo.z-0.03)); box('iseat',tuple(sc),(0.30,0.36,0.08),PAD)      # user ("what is with the bench?"): at 50 deg the pad ran into the floor with the seat lying on it; a 30 deg incline keeps the low end at seat height
+            q1=c-t*0.22+n*0.07; q2=sc+Vector((0,0,-0.07)); box('ispine',tuple((q1+lo+n*0.07)/2),(0.07,0.05,0.62),STEEL,(-(math.pi/2-a),0,0))
+            for q in (q1,q2): box('ipost',(0,q.y,q.z/2),(0.06,0.06,q.z),STEEL); box('ifoot',(0,q.y,0.025),(0.50,0.06,0.05),STEEL)
+            box('ibase',(0,(q1.y+q2.y)/2,0.03),(0.06,abs(q1.y-q2.y)+0.06,0.06),STEEL)
             built['pad']=c
         g={}; a=R(OPT.get('rh_a0',8)+OPT.get('rh_rng',76)*e); L=OPT.get('rh_L',0.55)
         for sgn,s in ((1,'L'),(-1,'R')):
