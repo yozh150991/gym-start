@@ -299,3 +299,9 @@ good_morning_off_pins (старт унизу на страхувальних у�
 розкладена досяжність), press_sit_up (ролики кешуються з e=0, таз +48°, руки до вертикалі), barbell_rollout_from_bench (як `ab_roller`,
 коліна на лаві, `rb_a1` −10), leverage_deadlift (`_side_dead` + жорсткі важелі з осями попереду на середині висоти).
 Аліаси варіантів з ланцюгами/гумами на базові відео. `fx13.txt`: deadlift перероблено (`dl_sd` 0.555 у `ex_more.py`).
+
+## 20.12 — аудит хвату базових вправ, `fx14.txt` (anim-v58)
+`tools/gaudit.sh` по 60 вправах `ex_an.py` / `ex_more.py`: > 4 мм — romanian_deadlift 71, rack_pull 22, db_shrug 21, leg_extension 16,
+bent_row 16, db_lunge 9, calf_raise 9, reverse_fly 8, db_row 7, leg_press 6. Виправлено (`rdl_L` 0.55 з ковзанням по ногах, `rk_sd`
+0.555, `ds_drop` 0.545, `br_drop` / `dl2_drop` / `cr_drop` / `dr_drop` 0.555, `rf2_L` 0.54, ручки `le_hz` 0.075 разом із сидінням
+`le_sz` 0.185, ручки `lp2_hz` 0.045) і перерендерено; тепер усі ≤ 1 мм.

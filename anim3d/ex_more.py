@@ -209,7 +209,7 @@ def db_row():
         hip=PB['thighL'].head.copy(); leg('L',1,(0.11,hip.y+0.40,BT+0.075),(0,-1,-1),(0,1,-0.1))
         leg('R',-1,(-0.30,YH-0.02,0.068),(-0.3,-1,0.4),(-0.2,-0.93,-0.36))
         shL=PB['upperL'].head.copy(); arm('L',1,(0.16,shL.y-0.04,BT+0.045),(0.2,1,-1),(0,1,0),curl=FLAT,grab=False); flat_hand('L',(0,-1,-0.05))
-        sh=PB['upperR'].head.copy(); low=Vector((sh.x+0.03,sh.y-0.03,sh.z-0.60)); high=Vector((sh.x-0.035,sh.y+0.21,sh.z-0.16))
+        sh=PB['upperR'].head.copy(); low=Vector((sh.x+0.03,sh.y-0.03,sh.z-OPT.get('dr_drop',0.555))); high=Vector((sh.x-0.035,sh.y+0.21,sh.z-0.16))
         rot('clavR',R(6*e),'Y')
         g=arm('R',-1,low.lerp(high,e),(-0.15,1.0,0.6),(1,0,0),sq=0.06)
         return dict(g=g)
@@ -227,7 +227,7 @@ def bent_row():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.15,-1,0.1),(sgn*0.12,-0.93,-0.36))
         T2=tf('spine2'); belly=T2@Vector((0,-0.245,1.06)); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.25,sh.y-0.02,sh.z-0.60)); high=Vector((sgn*0.25,belly.y,belly.z))
+            sh=PB['upper'+s].head.copy(); low=Vector((sgn*0.25,sh.y-0.02,sh.z-OPT.get('br_drop',0.555))); high=Vector((sgn*0.25,belly.y,belly.z))
             g[s]=arm(s,sgn,low.lerp(high,e),(sgn*0.45,1.0,0.3),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.35,Y0+1.75,1.85),(0.0,Y0-0.05,0.78),42))
@@ -334,9 +334,10 @@ def assisted_pullup():
 def leg_extension():
     PZ=0.56; YH=Y0
     activate(('rectus femoris','vastus'),('sartorius','tensor fasciae'))
-    box('seat',(0,YH-0.16,PZ-0.155),(0.38,0.46,0.08),PAD); box('back',(0,YH+0.19,PZ+0.30),(0.36,0.08,0.62),PAD,(R(-8),0,0))
+    box('seat',(0,YH-0.16,PZ-OPT.get('le_sz',0.185)),(0.38,0.46,0.08),PAD); box('back',(0,YH+0.19,PZ+0.30),(0.36,0.08,0.62),PAD,(R(-8),0,0))
     box('spost',(0,YH-0.10,(PZ-0.20)/2),(0.08,0.08,PZ-0.20),STEEL); box('bpost',(0,YH+0.27,(PZ+0.55)/2),(0.06,0.06,PZ+0.55),STEEL); box('base',(0,YH-0.10,0.03),(0.60,1.0,0.06),STEEL)
-    for sx in (1,-1): cyl('hdl',(sx*0.25,YH-0.07,PZ-0.10),(sx*0.25,YH+0.16,PZ-0.10),RB,PAD); box('hpost',(sx*0.25,YH+0.135,PZ-0.17),(0.03,0.03,0.12),STEEL)      # post at the far end, clear of the fingers
+    HZ=PZ-OPT.get('le_hz',0.075)      # handle height: at PZ-0.10 the hands were 16 mm short of them
+    for sx in (1,-1): cyl('hdl',(sx*0.25,YH-0.07,HZ),(sx*0.25,YH+0.16,HZ),RB,PAD); box('hpost',(sx*0.25,YH+0.135,HZ-0.07),(0.03,0.03,0.12),STEEL)      # post at the far end, clear of the fingers
     roll=cyl('roll',(-0.22,0,0),(0.22,0,0),0.05,PAD); lv={sx:beam('lv',(0,0,0),(0,0,1),0.04,STEEL) for sx in (1,-1)}; st=Stack(YH+0.62,0.0,1.4,x0=0.55)
     kn={}
     def pose(p):
@@ -344,7 +345,7 @@ def leg_extension():
         for sgn,s in ((1,'L'),(-1,'R')):
             aim('thigh'+s,(sgn*0.03,-1,-0.03)); sd=Vector((0,-math.sin(ph),-math.cos(ph))); aim('shin'+s,sd); aim('foot'+s,sd.cross(Vector((1,0,0)))+sd*OPT.get('lepf',0.35))      # toes forward/up: foot square to the shin on the front side
             kn[s]=PB['shin'+s].head.copy()
-            arm(s,sgn,(sgn*0.25,YH+0.035,PZ-0.10),(sgn*1,0.3,-0.2),(-sgn,0,0),bar=(0,1,0))
+            arm(s,sgn,(sgn*OPT.get('le_hx',0.25),YH+OPT.get('le_hy',0.035),PZ-OPT.get('le_hz',0.075)),(sgn*1,0.3,-0.2),(-sgn,0,0),bar=(0,1,0))
         a=(PB['shinL'].tail+PB['shinR'].tail)/2; n=Vector((0,-math.cos(ph),math.sin(ph)))
         return dict(a=a,n=n,ph=ph,sd=Vector((0,-math.sin(ph),-math.cos(ph))))
     def update(st_,p):
@@ -394,8 +395,14 @@ def romanian_deadlift():
         e=smooth(p); reset(); pz=0.81-0.06*e; py=Y0+0.24*e
         rot('pelvis',R(2+66*e),'X'); move('pelvis',(0,py,pz)); rot('spine3',R(-3*e),'X'); rot('neck',R(-30*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.14,Y0-0.03,0.068),(sgn*0.15,-1,0.05),(sgn*0.10,-0.93,-0.36))
-        knee=(PB['shinL'].head+PB['shinR'].head)/2
-        z=0.73*(1-e)+0.37*e; y=(Y0-0.165)*(1-e)+(knee.y-0.10)*e; c=Vector((0,y,z)); g={}
+        sm=_shmid(); Lh=OPT.get('rdl_L',0.55); y=sm.y; z=sm.z-Lh      # the bar hangs from the shoulders at arm's length (a fixed bar path left it up to 7 cm out of reach)
+        for _ in range(3):
+            for s_ in 'LR':           # ... and slides down the front of the legs, never through them
+                for b_,r_ in (('thigh',0.09),('shin',0.095)):
+                    a_=PB[b_+s_].head; t_=PB[b_+s_].tail
+                    if min(a_.z,t_.z)<=z<=max(a_.z,t_.z): k_=(z-a_.z)/(t_.z-a_.z+1e-9); y=min(y,a_.y+(t_.y-a_.y)*k_-r_-0.05)
+            z=sm.z-math.sqrt(max(0.0,Lh*Lh-(sm.y-y)**2))
+        c=Vector((0,y,z)); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.23,0,0)),(sgn*0.6,1.0,0.0),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.55,Y0-1.65,1.30),(0.0,Y0+0.05,0.75),40))
@@ -409,7 +416,7 @@ def db_lunge():
         leg('L',1,(0.12,Y0-0.40,0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36))
         leg('R',-1,(-0.12,Y0+0.55,0.105),(0,-1,-0.6),(0,-0.55,-0.83)); aim('toeR',(0,-1,0.02))
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.0,sh.z-0.60),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.0,sh.z-OPT.get('dl2_drop',0.555)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.85,Y0-1.40,1.30),(0.0,Y0+0.05,0.82),35))
 
@@ -424,7 +431,7 @@ def calf_raise():
         move('pelvis',(0,ank.y+0.03,ank.z+0.745)); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             leg(s,sgn,(sgn*0.13,ank.y,ank.z),(sgn*0.2,-1,0.1),(sgn*0.08,-math.cos(a),-math.sin(a))); aim('toe'+s,(sgn*0.05,-1,0.02))
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.01,sh.z-0.60),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.01,sh.z-OPT.get('cr_drop',0.555)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.45,Y0-2.05,1.15),(0.0,Y0-0.02,0.78),36))
 
@@ -502,7 +509,7 @@ def db_shrug():
         e=smooth(p); reset(); stand_legs(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(-sgn*24*e),'Y'); sh=PB['upper'+s].head.copy()
-            g[s]=arm(s,sgn,sh+Vector((sgn*0.11,0.0,-0.605)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.05)
+            g[s]=arm(s,sgn,sh+Vector((sgn*0.11,0.0,-OPT.get('ds_drop',0.545))),(sgn*0.3,1,0),(-sgn,0,0),sq=0.05)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.05,Y0+2.55,1.75),(0.0,Y0,1.15),40))
 
@@ -763,7 +770,7 @@ def reverse_fly():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.15,-1,0.1),(sgn*0.12,-0.93,-0.36))
         g={}; a=R(6+72*e)
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); L=0.55
+            sh=PB['upper'+s].head.copy(); L=OPT.get('rf2_L',0.54)
             w=sh+Vector((sgn*(0.04+math.sin(a)*L),-0.02,-math.cos(a)*L))
             g[s]=arm(s,sgn,w,(sgn*0.3,0.25,1.0),Vector((-sgn*math.cos(a),0,-math.sin(a))))
         return dict(g=g)

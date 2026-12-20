@@ -1,0 +1,10 @@
+romanian_deadlift|Румунська тяга|ps41.txt|pull
+rack_pull|Тяга з плінтів|ps41.txt|pull
+db_shrug|Шраги з гантелями|ps41.txt|pull
+bent_row|Тяга штанги в нахилі|ps41.txt|pull
+db_lunge|Випади з гантелями|ps41.txt|pull
+calf_raise|Підйоми на носки|ps41.txt|pull
+db_row|Тяга гантелі однією рукою|ps41.txt|pull
+reverse_fly|Розведення гантелей у нахилі|ps41.txt|pull
+leg_extension|Розгинання ніг у тренажері|ps41.txt|pull
+leg_press|Жим ногами|ps41.txt|pull

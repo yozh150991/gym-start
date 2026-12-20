@@ -490,13 +490,13 @@ def leg_press():
     box('back',rt+T*0.36+N*0.17,(0.34,0.07,0.74),PAD,(R(-30),0,0)); box('seat',rt+Vector((0,-0.13,-0.135)),(0.36,0.42,0.07),PAD,(R(8),0,0))
     box('frame',(0,Y0-0.45,F+0.05),(0.60,1.9,0.08),STEEL); box('sp',rt+Vector((0,0.05,-0.26)),(0.08,0.30,0.18),STEEL)
     for sx in (1,-1):
-        beam('rl',Vector((sx*0.30,Y0-0.30,F+0.10)),Vector((sx*0.30,Y0-0.30,F+0.10))+A*1.25,0.05,STEEL); cyl('hh',(sx*0.29,Y0-0.17,ZH-0.06),(sx*0.29,Y0+0.07,ZH-0.06),RB,PAD); box('hhp',(sx*0.29,Y0+0.075,(F+0.09+ZH-0.06)/2),(0.03,0.03,ZH-0.06-F-0.09),STEEL)      # side handles run forward, post at the back end
+        beam('rl',Vector((sx*0.30,Y0-0.30,F+0.10)),Vector((sx*0.30,Y0-0.30,F+0.10))+A*1.25,0.05,STEEL); cyl('hh',(sx*0.29,Y0-0.17,ZH-OPT.get('lp2_hz',0.045)),(sx*0.29,Y0+0.07,ZH-OPT.get('lp2_hz',0.045)),RB,PAD); box('hhp',(sx*0.29,Y0+0.075,(F+0.09+ZH-OPT.get('lp2_hz',0.045))/2),(0.03,0.03,ZH-OPT.get('lp2_hz',0.045)-F-0.09),STEEL)      # side handles run forward, post at the back end
     st=Stack(Y0-1.75,F,1.6); plate=box('plate',(0,0,0),(0.52,0.03,0.42),GREY,(R(-20),0,0)); car=box('car',(0,0,0),(0.66,0.10,0.10),STEEL,(R(-20),0,0))
     def pose(p):
         reset(); spine(-30,(0.7,0.1,0.1,0.1)); rot('neck',R(12),'X'); rot('head',R(10),'X'); d=0.43+0.29*p; g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             hp=PB['thigh'+s].head.copy(); leg(s,sgn,hp+A*d+Vector((sgn*0.03,0,-0.02)),(sgn*0.25,0,1),tuple(U))
-            arm(s,sgn,(sgn*0.29,Y0-0.06,ZH-0.06),(0,1,0.3),(-sgn,0,0),bar=(0,1,0))
+            arm(s,sgn,(sgn*OPT.get('lp2_hx',0.29),Y0-0.06,ZH-OPT.get('lp2_hz',0.045)),(0,1,0.3),(-sgn,0,0),bar=(0,1,0))
         return dict(d=d,a=(PB['shinL'].tail+PB['shinR'].tail)/2)
     d0=[None]
     def update(st_,p):
