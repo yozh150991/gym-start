@@ -519,6 +519,7 @@
 > `knee-tuck-jump`, `star-jump`, `rocket-jump`, `barbell-ab-rollout`, `hyperextensions-no-bench`.
 > **v56, fx22 (anim-v73):** після перегляду: `band-skull-crusher` (ривок ліктів біля локауту), `band-single-leg-glute-bridge` (нога пряма, стрічка на підошві),
 > `janda-sit-up` (прокрут передпліччя).
+> **v56, fx23 (anim-v74):** `seated-band-hamstring-curl` — кулаки на краях лави без надмірної супінації (знайдено перевіркою twcheck).
 
 ---
 
