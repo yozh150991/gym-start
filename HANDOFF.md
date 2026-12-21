@@ -517,6 +517,8 @@
 > `isometric-wipers`, `crunch-legs-on-ball`, `janda-sit-up`, `wrist-rotations-straight-bar`, `gorilla-chin-crunch`, `one-arm-floor-press`.
 > **v56, партія 45 (anim-v72):** `cocoons`, `body-up`, `alternating-renegade-row`, `isometric-neck-front-back`, `isometric-neck-sides`,
 > `knee-tuck-jump`, `star-jump`, `rocket-jump`, `barbell-ab-rollout`, `hyperextensions-no-bench`.
+> **v56, fx22 (anim-v73):** після перегляду: `band-skull-crusher` (ривок ліктів біля локауту), `band-single-leg-glute-bridge` (нога пряма, стрічка на підошві),
+> `janda-sit-up` (прокрут передпліччя).
 
 ---
 
