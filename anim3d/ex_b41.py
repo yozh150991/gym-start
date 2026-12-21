@@ -126,7 +126,7 @@ def seated_band_hamstring_curl():
             hip=PB['thigh'+s].head.copy(); kn=hip+Vector((sgn*0.02,-math.cos(ta),-math.sin(ta)))*0.41; sd=Vector((0,-math.cos(ta+kf),-math.sin(ta+kf)))
             ant=Vector((0,sd.z,-sd.y)); an=kn+sd*0.39; leg(s,sgn,an,(sgn*0.05,-0.3,1.0),(ant*0.92+sd*0.38).normalized())      # foot square to the shin, toes up when the leg is straight (it pointed down along the shin; user)
         for sgn,s in ((1,'L'),(-1,'R')):
-            rot('clav'+s,R(sgn*OPT.get('sh_dep',8)),'Y'); hip=PB['thigh'+s].head.copy(); arm(s,sgn,Vector((sgn*OPT.get('sh_hx',0.162),hip.y+OPT.get('sh_hy',0.16),BT+OPT.get('sh_hz',0.03))),(sgn*1.0,0.4,0.0),(0,0,-1),bar=(0,1,0))      # fists round the side edges of the bench beside the hips
+            rot('clav'+s,R(sgn*OPT.get('sh_dep',8)),'Y'); hip=PB['thigh'+s].head.copy(); arm(s,sgn,Vector((sgn*OPT.get('sh_hx',0.162),hip.y+OPT.get('sh_hy',0.16),BT+OPT.get('sh_hz',0.03))),(sgn*1.0,0.4,0.0),(-sgn,0,-0.3),bar=(0,1,0))      # fists round the side edges of the bench beside the hips, palms toward the bench (pdir straight down lay along the forearm: the twist fell to -81, past full supination)
         if 'A' not in C_: C_['A']=Vector((0,PB['shinL'].tail.y-OPT.get('sh_ad',0.85),0.22)); _bpost(0,C_['A'].y-0.05,0.40)
         an={s:PB['shin'+s].tail.copy() for s in 'LR'}; bk={s:(PB['shin'+s].tail-PB['shin'+s].head).normalized() for s in 'LR'}; ft={s:(PB['foot'+s].tail-PB['foot'+s].head).normalized() for s in 'LR'}
         return dict(an=an,bk=bk,ft=ft)
