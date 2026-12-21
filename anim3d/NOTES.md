@@ -369,3 +369,9 @@ cross (рама позаду 0.95 м, кріплення на 0.35 нижче п
 (`_pin_arm` з передпліччям уперед, подушки за ліктями з першого кадру), hanging_pike (через `via` передпліччя крутилось −14→168, без `via`
 17→145 плавно, як у pull_up), bb_behind_back_wrist_curl (`bw2_sg` −1: з +1 гриф ішов у сідниці), donkey_calf_raises (таз 82°, валик на
 найвищій шкірі над кульшовими суглобами, ручки на 0.34 нижче плечей, щоб угорі діставали).
+
+## 21.12 — fx20, fx21 (anim-v68) і партія 42 в роботі (`ex_b41.py`, `b41.txt`)
+fx20: clean_shrug (`ss2_up` 0.044, нахил стопи пропорційний підйому). fx21: band_pull_apart і back_flyes_with_bands (камера ззаду),
+weighted_squat (`ws_z0` 0.785), knee_hip_raise_on_parallel_bars (`kh_tilt` 0), hanging_pike (`hp_via` уздовж корпусу і `pronfix`),
+seated_band_hamstring_curl і external_rotation_with_band (партія 42 ще не в застосунку). Band_Lateral_Raise_Standing — це та сама вправа,
+що lateral_raise_with_bands: буде аліасом. У застосунку назва Band_Hip_Adductions «Привідні рухи», хоча в описі відведення.

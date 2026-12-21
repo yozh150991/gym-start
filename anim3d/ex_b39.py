@@ -89,7 +89,7 @@ def pin_presses():
 def clean_shrug():
     # Clean_Shrug: shoulder-width double overhand grip, bar hanging at mid-thigh, back straight and inclined slightly forward; extend and
     # shrug the shoulders up toward the ears with the arms straight, lower under control
-    OPT.setdefault('ss2_gx',OPT.get('cs_gx',0.25)); OPT.setdefault('ss2_rise',OPT.get('cs_rise',0.0)); OPT.setdefault('ss2_l0',OPT.get('cs_l0',16))
+    OPT.setdefault('ss2_gx',OPT.get('cs_gx',0.25)); OPT.setdefault('ss2_rise',OPT.get('cs_rise',0.0)); OPT.setdefault('ss2_l0',OPT.get('cs_l0',16)); OPT.setdefault('ss2_up',OPT.get('cs_up',0.044))
     r=snatch_shrug(); activate(('descending part of trapezius',),('levator scapulae','gluteus maximus','vastus','longissimus','iliocostalis'),through=ERECT); r['cam']=tuple(OPT.get('cs_cam',((2.45,Y0-1.95,1.40),(0.0,Y0+0.05,0.95),38))); return r
 
 @ex

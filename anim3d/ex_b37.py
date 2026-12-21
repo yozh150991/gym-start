@@ -139,10 +139,10 @@ def snatch_shrug():
     activate(('descending part of trapezius','gastrocnemius','soleus','gluteus maximus'),('levator scapulae','vastus','rectus femoris','longissimus','iliocostalis'),through=ERECT)
     GX=OPT.get('ss2_gx',0.50); bb=barbell(0.20,1.05,1)
     def pose(p):
-        e=smooth(p); reset(); rise=OPT.get('ss2_rise',0.06)*e; pz=0.78+0.05*e+rise; py=Y0+0.06*(1-e)
+        e=smooth(p); reset(); rise=OPT.get('ss2_rise',0.06)*e; pz=0.78+OPT.get('ss2_up',0.05)*e+rise; py=Y0+0.06*(1-e)
         rot('pelvis',R(OPT.get('ss2_l0',24)*(1-e)-3*e),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-14*(1-e)),'X')
-        hd=Vector((0,-OPT.get('ss2_fy',0.62),-0.78))      # heels lift: the foot points down toward the ball
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03-0.35*rise,0.068+rise*1.25),(sgn*0.25,-1,0.05),tuple(Vector((sgn*0.10,-0.93,-0.36)).lerp(Vector((sgn*0.05,hd.y,hd.z)),e)))
+        hd=Vector((0,-OPT.get('ss2_fy',0.62),-0.78))      # heels lift: the foot points down toward the ball; only as far as the heels actually rise (clean_shrug has no rise and its toes went 6 cm into the floor; user)
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03-0.35*rise,0.068+rise*1.25),(sgn*0.25,-1,0.05),tuple(Vector((sgn*0.10,-0.93,-0.36)).lerp(Vector((sgn*0.05,hd.y,hd.z)),e*min(1.0,OPT.get('ss2_rise',0.06)/0.06))))
         for sgn,s in ((1,'L'),(-1,'R')): rot('clav'+s,R(-sgn*OPT.get('ss2_sh',22)*e),'Y')      # the shrug
         upd(); sm=_shmid(); dx=GX-0.18; Lv=math.sqrt(max(0.05,0.555**2-dx*dx)); c=_bar_down_legs(sm,Lv); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,Vector((sgn*GX,c.y,c.z)),(sgn*0.8,1.0,0.0),(0,1,0),sq=0.05,bar=(1,0,0))

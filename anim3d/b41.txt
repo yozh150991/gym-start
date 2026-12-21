@@ -1,0 +1,10 @@
+band_cross_body_lateral_raise|Підйом руки по діагоналі з еспандером|ps41.txt|pull
+external_rotation_with_band|Зовнішня ротація плеча з еспандером|ps41.txt|pull
+internal_rotation_with_band|Внутрішня ротація плеча з еспандером|ps41.txt|pull
+hip_extension_with_bands|Розгинання стегна з еспандером|ps41.txt|pull
+hip_flexion_with_band|Згинання стегна з еспандером|ps41.txt|pull
+band_hip_adductions|Відведення ноги вбік з еспандером|ps41.txt|pull
+seated_band_hamstring_curl|Згинання ніг сидячи з еспандером|ps41.txt|pull
+hip_lift_with_band|Підйом стегон з еспандером|ps41.txt|pull
+band_skull_crusher|Французький жим з еспандером лежачи|ps41.txt|pull
+band_single_leg_glute_bridge|Сідничний місток на одній нозі з еспандером|ps41.txt|pull

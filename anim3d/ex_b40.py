@@ -43,7 +43,7 @@ def _fly_arc(mode):
             if mode=='back': _trx_set(H[s],g[s],st_['ka'][s],A,0.10); continue
             k=st_['ka'][s]; e1=g[s]-k*0.065; e2=g[s]+k*0.065; lo=e1 if e1.z<e2.z else e2; ap=lo+(A-lo).normalized()*0.06      # straps meet below the fist: from the middle the band ran back through the forearm
             setcyl(H[s]['h'],e1,e2); setcyl(H[s]['a'],e1,ap); setcyl(H[s]['b'],e2,ap); setcyl(H[s]['s'],ap,A)      # band ends looped round the two uprights at shoulder height (one post behind ran the band along the arms)
-    cam=((2.30,Y0-2.50,1.55),(0.0,Y0-0.20,1.15),40) if mode=='apart' else (((2.45,Y0-2.65,1.65),(0.0,Y0-0.45,1.15),38) if mode=='back' else ((2.65,Y0-2.25,1.65),(0.0,Y0+0.20,1.15),40))
+    cam=((1.95,Y0+2.55,1.70),(0.0,Y0-0.15,1.20),38) if mode=='apart' else (((2.05,Y0+2.65,1.75),(0.0,Y0-0.35,1.20),38) if mode=='back' else ((2.65,Y0-2.25,1.65),(0.0,Y0+0.20,1.15),40))      # rear-delt moves are filmed from behind: from the front the working muscles were hidden (user)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('fa_cam',cam)))
 
 @ex
@@ -95,7 +95,7 @@ def weighted_squat():
     belt=_torus('wbelt',(0,0,0),(0,0,1),1.0,0.025,PAD); pl=cyl('wspl',(0,0,0),(0,0,0.03),OPT.get('ws_r',0.14),IRON); hb=cyl('wshb',(0,0,0),(0,0,0.034),0.035,BOLT)
     links=[_torus('wsl',(0,0,0),(0,0,1),0.016,0.0045,STEEL) for _ in range(12)]; C_={}
     def pose(p):
-        e=smooth(p); reset(); pz=BH+0.82-OPT.get('ws_dz',0.40)*e; py=Y0+0.02+0.10*e
+        e=smooth(p); reset(); pz=BH+OPT.get('ws_z0',0.785)-OPT.get('ws_dz',0.37)*e; py=Y0+0.02+0.10*e      # top 0.785: at 0.82 the wide stance left the feet 2.6 cm above the benches (user)
         rot('pelvis',R(2+14*e),'X'); move('pelvis',(0,py,pz)); rot('chest',R(-6*e),'X'); rot('neck',R(-6*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')):
             an_=(sgn*BX,Y0-0.04,BH+0.068); leg(s,sgn,an_,knee_over_toes(s,sgn,an_,25),(sgn*0.38,-0.86,-0.36))
@@ -125,7 +125,7 @@ def knee_hip_raise_on_parallel_bars():
     activate(('rectus abdominis','iliacus','psoas'),('rectus femoris','external oblique','tensor fasciae','sartorius'))
     PZ=OPT.get('kh_pz',1.20); C_={}
     def pose(p):
-        e=smooth(p); reset(); move('pelvis',(0,Y0,PZ)); rot('pelvis',R(-OPT.get('kh_tilt',6)*e),'X'); rot('neck',R(-4),'X')
+        e=smooth(p); reset(); move('pelvis',(0,Y0,PZ)); rot('pelvis',R(-OPT.get('kh_tilt',0)*e),'X'); rot('neck',R(-4),'X')      # no pelvis tilt: it swung the whole trunk and the hands came off the handles fixed at the first frame (user)
         a=R(OPT.get('kh_a0',4)+OPT.get('kh_rng',84)*e)
         for sgn,s in ((1,'L'),(-1,'R')):
             d=Vector((sgn*0.02,-math.sin(a),-math.cos(a))); aim('thigh'+s,d); aim('shin'+s,Vector((sgn*0.02,-math.sin(a-R(3)),-math.cos(a-R(3)))))
@@ -151,7 +151,7 @@ def knee_hip_raise_on_parallel_bars():
 def hanging_pike():
     # Hanging_Pike: hanging from a bar with an overhand grip a little wider than the shoulders, knees bent 90 deg and thighs level (start);
     # pull the legs up until the shins nearly touch the bar, straightening them at the top, lower back to the start
-    BZ=2.48
+    BZ=2.48; OPT.setdefault('pronfix',1)
     activate(('rectus abdominis','iliacus','psoas'),('rectus femoris','external oblique','internal oblique','latissimus dorsi','tensor fasciae'))
     for sx in (1,-1): box('upr',(sx*0.62,Y0+0.0,BZ/2+0.05),(0.07,0.07,BZ+0.10),STEEL); box('ubase',(sx*0.62,Y0,0.03),(0.12,0.90,0.06),STEEL)
     cyl('pbar',(-0.66,Y0-0.02,BZ),(0.66,Y0-0.02,BZ),RB,KNURL)
@@ -161,7 +161,7 @@ def hanging_pike():
             reset(); move('pelvis',(0,py,pz)); rot('pelvis',R(-OPT.get('hp_lean',34)*e),'X'); g={}
             for sgn,s in ((1,'L'),(-1,'R')):
                 aim('thigh'+s,(sgn*0.03,-math.sin(a),-math.cos(a))); aim('shin'+s,(0,-math.sin(a-b),-math.cos(a-b))); aim('foot'+s,(0,-math.sin(a-b+R(70)),-math.cos(a-b+R(70))))
-                g[s]=arm(s,sgn,(sgn*0.32,Y0-0.02,BZ),(sgn*1,0.2,-0.3),(0,-1,0),bar=(1,0,0),via=(0,0,1) if OPT.get('hp_via',0) else None)
+                g[s]=arm(s,sgn,(sgn*0.32,Y0-0.02,BZ),(sgn*1,0.2,-0.3),(0,-1,0),bar=(1,0,0),via=tuple(tf('chest').to_3x3()@Vector((0,-1,0.15))) if OPT.get('hp_via',1) else None,tw=R(OPT['hp_tw']) if OPT.get('hp_tw') is not None else None)
             d=Vector((0,Y0-0.02,BZ))-(g['L']+g['R'])/2; d.x=0
             if d.length<0.002: break
             pz+=d.z; py+=d.y
