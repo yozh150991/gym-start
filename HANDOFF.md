@@ -511,6 +511,8 @@
 > **v56, партія 42 (anim-v69):** `band-cross-body-lateral-raise`, `external-rotation-with-band`, `internal-rotation-with-band`, `hip-extension-with-bands`,
 > `hip-flexion-with-band`, `band-hip-adductions` (за описом — відведення ноги вбік), `seated-band-hamstring-curl`, `hip-lift-with-band`, `band-skull-crusher`,
 > `band-single-leg-glute-bridge`; аліас Band_Lateral_Raise_Standing → lateral-raise-with-bands.
+> **v56, партія 43 (anim-v70):** `one-arm-kb-floor-press`, `leg-over-floor-press`, `extended-range-kb-floor-press`, `one-arm-kb-press-to-side`,
+> `one-arm-kb-para-press`, `one-arm-overhead-kb-squat`, `kettlebell-pistol-squat`, `kettlebell-windmill`, `kettlebell-pirate-ships`, `plate-twist`.
 
 ---
 
