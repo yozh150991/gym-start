@@ -508,6 +508,9 @@
 > **v56, партія 41 (anim-v67):** `close-grip-ez-curl-with-band`, `band-pull-apart`, `back-flyes-with-bands`, `cross-over-with-bands`, `squats-with-bands`,
 > `weighted-squat` (пояс з блином на ланцюгу, дві лави), `knee-hip-raise-on-parallel-bars`, `hanging-pike`, `bb-behind-back-wrist-curl`, `donkey-calf-raises`.
 > **v56, виправлення (anim-v68):** clean-shrug (стопи в підлозі), band-pull-apart і back-flyes-with-bands (камера ззаду), weighted-squat (стопи над лавами), knee-hip-raise-on-parallel-bars (руки сходили з ручок), hanging-pike (передпліччя прокручувалось).
+> **v56, партія 42 (anim-v69):** `band-cross-body-lateral-raise`, `external-rotation-with-band`, `internal-rotation-with-band`, `hip-extension-with-bands`,
+> `hip-flexion-with-band`, `band-hip-adductions` (за описом — відведення ноги вбік), `seated-band-hamstring-curl`, `hip-lift-with-band`, `band-skull-crusher`,
+> `band-single-leg-glute-bridge`; аліас Band_Lateral_Raise_Standing → lateral-raise-with-bands.
 
 ---
 
