@@ -1,0 +1,10 @@
+physioball_hip_bridge|Місток на фітболі|ps41.txt|pull
+weighted_ball_hyperextension|Гіперекстензія на мячі з обтяженням|ps41.txt|pull
+floor_glute_ham_raise|Підйом на задню поверхню стегна та сідниці з підлоги|ps41.txt|pull
+lying_face_up_plate_neck|Опір шиї з млинцем лежачи на спині|ps41.txt|pull
+lying_face_down_plate_neck|Опір шиї з млинцем лежачи на животі|ps41.txt|pull
+side_to_side_chins|Підтягування на перекладині з нахилом убік|ps64c.txt|cycle2
+band_good_morning|Нахили з гумою на плечах good morning|ps41.txt|pull
+suspended_reverse_crunch|Зворотне скручування на підвісних петлях|ps41.txt|pull
+suspended_fallout|Фолаут на підвісних петлях|ps41.txt|pull
+suspended_split_squat|Болгарський присід у петлях TRX|ps41.txt|pull
