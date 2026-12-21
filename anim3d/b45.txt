@@ -1,0 +1,10 @@
+plyo_push_up|Пліометричні віджимання|ps64c.txt|cycle2
+split_jump|Стрибки з випадом|ps64c.txt|cycle2
+scissors_jump|Стрибки з вибивом ніг у випаді|ps64c.txt|cycle2
+double_leg_butt_kick|Стрибки із закиданням п'ят до сідниць|ps64c.txt|cycle2
+single_leg_butt_kick|Підскок з закиданням гомілки на одній нозі|ps64c.txt|cycle2
+push_up_to_side_plank|Віджимання з переходом у бокову планку|ps64c.txt|cycle2
+exercise_ball_crunch|Скручування на фітболі|ps41.txt|pull
+push_ups_feet_on_ball|Віджимання з ногами на фітболі|ps41.txt|pull
+exercise_ball_pull_in|Підтягування колін до грудей з фітболом|ps41.txt|pull
+ball_leg_curl|Згинання ніг на фітболі|ps41.txt|pull
