@@ -375,3 +375,11 @@ fx20: clean_shrug (`ss2_up` 0.044, нахил стопи пропорційни�
 weighted_squat (`ws_z0` 0.785), knee_hip_raise_on_parallel_bars (`kh_tilt` 0), hanging_pike (`hp_via` уздовж корпусу і `pronfix`),
 seated_band_hamstring_curl і external_rotation_with_band (партія 42 ще не в застосунку). Band_Lateral_Raise_Standing — це та сама вправа,
 що lateral_raise_with_bands: буде аліасом. У застосунку назва Band_Hip_Adductions «Привідні рухи», хоча в описі відведення.
+
+## 21.12 — партія 42 (anim-v69, 418 відео)
+`_bpost` (стовп із базою, `thin` — круглий для кулака), `_cuff`/`_cuff_set` (манжета на щиколотці, гума від її зовнішнього боку до анкера).
+band_cross_body_lateral_raise (`slerp` напрямку руки, гума від подушечки лівої стопи), `_rot_band` (зовнішня й внутрішня ротації через `_rotation`
+з фіксованим twist 96), `_leg_band(ext|flex|abd)` (для ext нахил стопи 0.45 від нахилу ноги, бо пальці йшли в підлогу на 32 мм; для abd
+стовп на (0.55, −0.25), щоб рука діставала, а гума проходила перед опорною щиколоткою), seated_band_hamstring_curl, hip_lift_with_band
+(обгортка glute_bridge, гума через найвищу шкіру над тазом), band_skull_crusher (обгортка skull_crusher без грифа), band_single_leg_glute_bridge
+(ліва рука ближче до голови, бо гума йшла крізь ліве стегно). integ.py: назва з i18n необов'язкова (для частини вправ її нема).

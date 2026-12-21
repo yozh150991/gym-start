@@ -12,7 +12,7 @@ for vid,lid,name in [tuple(x) for x in spec['new']]+[(v,l,None) for v,l in spec.
         assert not os.path.exists('anim/%s.mp4'%vid), ('exists',vid); shutil.copy(W+name+'.mp4','anim/%s.mp4'%vid)
     else: assert os.path.exists('anim/%s.mp4'%vid), ('missing',vid)
     nl.append("'%s':'%s'"%(lid,vid))
-    for n in [x for x in (name, uk[lid]['n']) if x]:
+    for n in [x for x in (name, uk.get(lid,{}).get('n')) if x]:
         n=re.sub(r'\s+',' ',n).strip().lower()
         if n in altk or n in seen: continue
         seen.add(n); na.append("'%s':'%s'"%(n.replace("'","\\'"),vid))
