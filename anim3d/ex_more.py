@@ -537,13 +537,13 @@ def skull_crusher():
     EZD=math.radians(OPT.get('ezd',-28))
     def pose(p):
         e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); g={}
-        th=R(100*(1-e))
+        th=R(OPT.get('sk_thmin',0)+(100-OPT.get('sk_thmin',0))*(1-e))      # sk_thmin: stop short of a locked elbow (at 5 deg the grip went out of reach and the elbow snapped onto the line)
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); u=Vector((sgn*0.0,0.20,1)).normalized(); E_=sh+u*PB['upper'+s].bone.length+Vector((-sgn*0.03,0,0))
             ph=R(11)+th; f=Vector((0,math.sin(ph),math.cos(ph)))
             lf_=(PB['fore3'+s].bone.tail_local-PB['fore1'+s].bone.head_local).length
             mid_=(sh+E_+f*lf_)/2; bx=Matrix.Rotation(sgn*EZD,3,f)@Vector((1,0,0))      # angled EZ grip: less pronation than a straight bar
-            g[s]=arm(s,sgn,E_+f*(lf_+0.075)+Vector((-sgn*0.03,0,0)),E_-mid_,-f.cross(bx),sq=0.0,bar=bx,curl=CURL_RING)
+            g[s]=arm(s,sgn,E_+f*(lf_+0.075)+Vector((-sgn*0.03,0,0)),(Vector((0,-u.z,u.y)) if OPT.get('sk_fixpole') else E_-mid_),-f.cross(bx),sq=0.0,bar=bx,curl=CURL_RING)      # sk_fixpole: a fixed pole square to the upper arm (E_-mid_ shrinks to nothing as the arm straightens and the elbow popped 2 cm)
         return dict(g=g)
     def update(st_,p):
         g=st_['g']; c=(g['L']+g['R'])/2; ax=(g['L']-g['R']).normalized(); place(bb,c,ax); ends={}

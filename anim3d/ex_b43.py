@@ -51,8 +51,8 @@ def _pu_body(TY,spread=0.0):
         return _shmid().z
     return body
 
-def _palm(s,sgn,x,y,hd,pole,lift=0.0):
-    _flat_palm(s,sgn,Vector((x,y,0.06+lift)),Vector((sgn*hd,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-0.012-OPT.get('pu_lift',0.022)-lift,(sgn*pole[0],pole[1],pole[2]),(0,1,0),bar=(1,0,0))
+def _palm(s,sgn,x,y,hd,pole,lift=0.0,pd=(0,1,0)):
+    _flat_palm(s,sgn,Vector((x,y,0.06+lift)),Vector((sgn*hd,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-0.012-OPT.get('pu_lift',0.022)-lift,(sgn*pole[0],pole[1],pole[2]),pd,bar=(1,0,0))
 
 @ex
 def single_arm_push_up():
@@ -156,7 +156,7 @@ def janda_sit_up():
         Tc=tf('chest'); Rc=Tc.to_3x3()
         for sgn,s,dy in ((1,'L',0.0),(-1,'R',-OPT.get('js_dy',0.04))):      # hands on the opposite shoulders, the right forearm over the left
             w=Tc@Vector((-sgn*OPT.get('js_x',0.12),OPT.get('js_y',-0.245)+dy,OPT.get('js_z',1.12)))
-            arm(s,sgn,w,Rc@Vector((sgn*0.6,-0.5,-1.0)),Rc@Vector((0,1,0)),curl=FLAT,grab=False); flat_hand(s,Rc@Vector((-sgn*0.45,0,1.0)))
+            arm(s,sgn,w,Rc@Vector((sgn*0.6,-0.5,-1.0)),Rc@Vector((0,1,0)),curl=FLAT,grab=False,tw=R(OPT.get('js_tw',2))); flat_hand(s,Rc@Vector((-sgn*0.45,0,1.0)))      # fixed twist: the free one flipped 0 -> 172 on the right arm as the torso rose
         return dict(g={})
     base['pose']=pose; return base
 

@@ -163,7 +163,7 @@ def hip_lift_with_band():
 def band_skull_crusher():
     # Band_Skull_Crusher: lying on a bench with a band fixed low behind the head, holding it with the upper arms vertical and the elbows bent;
     # extend the elbows to straighten the arms with the upper arms still, pause, return
-    n0={o.name for o in bpy.data.objects}; r=skull_crusher()
+    OPT.setdefault('sk_fixpole',1); OPT.setdefault('sk_thmin',9); n0={o.name for o in bpy.data.objects}; r=skull_crusher()
     for o in [o for o in bpy.data.objects if o.name not in n0 and o.name.split('.')[0] in ('barbell','sleeve','collar','plate','hub','clip','ezgL','ezgR','ezmid','ezoL','ezoR','bar')]: bpy.data.objects.remove(o,do_unlink=True)
     st={s:cyl('bsk'+s,(0,0,0),(0,0,1),0.008,BANDM) for s in 'LR'}; C_={}
     def update(st_,p):
@@ -180,14 +180,22 @@ def band_single_leg_glute_bridge():
     r=single_leg_glute_bridge(); pose0=r['pose']; up0=r['update']
     st={k:cyl('sgb'+k,(0,0,0),(0,0,1),0.008,BANDM) for k in ('L','R','x')}
     def pose(p):
-        st_=pose0(p); hip=PB['thighL'].head.copy()
-        arm('L',1,Vector((0.27,hip.y+OPT.get('sgb_hy',0.20),0.055)),(1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand('L',(0.05,-1,0.0))      # left hand further toward the head: by the hip its band end ran through the planted left thigh
-        st_['hd']={s:PB['hand'+s].head.lerp(PB['middle1'+s].head,0.5).copy() for s in 'LR'}
-        a=PB['footR'].head.copy(); b=PB['toeR'].head.copy(); n=(b-a).cross(Vector((1,0,0))).normalized()
-        if n.z<0: n=-n
-        st_['so']=(a.lerp(b,0.55)+n*0.03,a.lerp(b,0.55)); return st_
+        st_=pose0(p); Tp=tf('pelvis').to_3x3(); up_=(Tp@Vector((0,0,1))).normalized(); fw_=(Tp@Vector((0,-1,0))).normalized()
+        ld=(fw_*OPT.get('sgb_lf',0.97)+up_*OPT.get('sgb_lu',0.24)+Vector((0.02,0,0))).normalized()
+        aim('thighR',ld); aim('shinR',ld); aim('footR',(up_*0.95-ld*0.30).normalized())      # right leg straight up, sole to the ceiling (the bent knee of the plain bridge put the band through the leg)
+        hip=PB['thighL'].head.copy()
+        for sgn,s in ((1,'L'),(-1,'R')):
+            arm(s,sgn,Vector((sgn*OPT.get('sgb_hx',0.30),hip.y+OPT.get('sgb_hy',0.06),0.055)),(sgn*1.0,0.2,0.5),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*0.05,-1,0.0))      # hands pressing the band ends to the floor beside the hips
+        upd(); st_['hd']={s:PB['hand'+s].head.lerp(PB['middle1'+s].head,0.5).copy() for s in 'LR'}
+        a=PB['footR'].head.copy(); b=PB['toeR'].head.copy(); kn=PB['shinR'].head.copy()
+        n=(a-kn); fd=(b-a).normalized(); n=(n-n.dot(fd)*fd).normalized()      # sole normal: along the shin (knee -> ankle), square to the foot; the old cross-product normal flipped sides as the foot turned
+        st_['so']=(a.lerp(b,0.50)+n*0.035,a.lerp(b,0.50)); return st_
     def update(st_,p):
         up0(st_,p); top,mid=st_['so']; hd=st_['hd']
-        l=top+Vector((0.05,0,0)); r_=top+Vector((-0.05,0,0))
+        l=top+Vector((0.06,0,0)); r_=top+Vector((-0.06,0,0))
         setcyl(st['L'],hd['L'],l); setcyl(st['R'],hd['R'],r_); setcyl(st['x'],l,r_)      # band over the sole of the raised foot, ends under the hands
+        if OPT.get('sgbdbg'):
+            co=_skin_co()
+            for k,(A,B) in (('L',(hd['L'],l)),('R',(hd['R'],r_))):
+                pts=np.array([tuple(A.lerp(B,u)) for u in np.linspace(0.08,0.92,24)]); d=np.sqrt(((co[None,:,:]-pts[:,None,:])**2).sum(-1)).min(1); print('SGB',k,'min dist %.3f'%float(d.min()),'at u %.2f'%float(np.linspace(0.08,0.92,24)[int(d.argmin())]))
     r.update(pose=pose,update=update); return r
