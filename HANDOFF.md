@@ -515,6 +515,8 @@
 > `one-arm-kb-para-press`, `one-arm-overhead-kb-squat`, `kettlebell-pistol-squat`, `kettlebell-windmill`, `kettlebell-pirate-ships`, `plate-twist`.
 > **v56, партія 44 (anim-v71):** `advanced-kettlebell-windmill`, `double-kettlebell-windmill`, `single-arm-push-up`, `pushups-close-and-wide`,
 > `isometric-wipers`, `crunch-legs-on-ball`, `janda-sit-up`, `wrist-rotations-straight-bar`, `gorilla-chin-crunch`, `one-arm-floor-press`.
+> **v56, партія 45 (anim-v72):** `cocoons`, `body-up`, `alternating-renegade-row`, `isometric-neck-front-back`, `isometric-neck-sides`,
+> `knee-tuck-jump`, `star-jump`, `rocket-jump`, `barbell-ab-rollout`, `hyperextensions-no-bench`.
 
 ---
 
