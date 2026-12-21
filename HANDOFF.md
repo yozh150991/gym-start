@@ -513,6 +513,8 @@
 > `band-single-leg-glute-bridge`; аліас Band_Lateral_Raise_Standing → lateral-raise-with-bands.
 > **v56, партія 43 (anim-v70):** `one-arm-kb-floor-press`, `leg-over-floor-press`, `extended-range-kb-floor-press`, `one-arm-kb-press-to-side`,
 > `one-arm-kb-para-press`, `one-arm-overhead-kb-squat`, `kettlebell-pistol-squat`, `kettlebell-windmill`, `kettlebell-pirate-ships`, `plate-twist`.
+> **v56, партія 44 (anim-v71):** `advanced-kettlebell-windmill`, `double-kettlebell-windmill`, `single-arm-push-up`, `pushups-close-and-wide`,
+> `isometric-wipers`, `crunch-legs-on-ball`, `janda-sit-up`, `wrist-rotations-straight-bar`, `gorilla-chin-crunch`, `one-arm-floor-press`.
 
 ---
 
