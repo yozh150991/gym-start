@@ -522,6 +522,8 @@
 > **v56, fx23 (anim-v74):** `seated-band-hamstring-curl` — кулаки на краях лави без надмірної супінації (знайдено перевіркою twcheck).
 > **v56, партія 46 (anim-v75):** `plyo-push-up`, `split-jump`, `scissors-jump`, `double-leg-butt-kick`, `single-leg-butt-kick`, `push-up-to-side-plank`,
 > `exercise-ball-crunch`, `push-ups-feet-on-ball`, `exercise-ball-pull-in`, `ball-leg-curl`.
+> **v56, партія 47 (anim-v76):** `physioball-hip-bridge`, `weighted-ball-hyperextension`, `floor-glute-ham-raise`, `lying-face-up-plate-neck`,
+> `lying-face-down-plate-neck`, `side-to-side-chins`, `band-good-morning`, `suspended-reverse-crunch`, `suspended-fallout`, `suspended-split-squat`.
 
 ---
 
