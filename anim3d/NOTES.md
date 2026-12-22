@@ -441,3 +441,12 @@ weighted_ball_hyperextension (таз на 2R+0.15, м'яч під животом
 млинець тримають обидві руки за обід), side_to_side_chins (cycle2; таз убік 0.13 і нахил 9° до робочої руки, корпус відхилений
 назад 22°), band_good_morning (стрічка від подушечок стоп угору перед тілом до кулаків, через верх плечей на шию — пряма від стоп
 до плечей ішла крізь тулуб), suspended_reverse_crunch / suspended_fallout / suspended_split_squat (`_trx_handle`).
+
+## 22.12 — партія 48 (anim-v77, 478 відео)
+crucifix (руки до горизонталі до p 0.55, далі утримання), isometric_chest_squeezes (долоні разом перед грудьми, x 0.045 / y 0.36 /
+z 1.26), overhead_slam (cycle2; ключові пози присід → замах → носки, м'яч `_hold_ball` з twist 90°; кисті плавно відпускають м'яч
+за 0.09 після кидка — інакше кисть стрибала в момент відриву), supine_chest_throw (cycle2; витягування рук до 0.66, м'яч до 0.95 м),
+kneeling_arm_drill (cycle2), handstand_push_ups (стіна на Y0−0.45, тіло перевернуте, п'яти на 0.10 від стіни — інакше входили в
+стіну; `_flat_palm` пальцями від стіни), platform_hamstring_slides, seated_head_harness_neck (кільце шлейки r 0.146 — менше йшло
+крізь голову; ремені кільце → щелепа → гак, ланцюг і млинець), speed_band_overhead_triceps (`_pin_arm` без `bar` — з bar кисть не
+діставала петлі на 0.34; кут ліктя 135 → 24), band_prone_pull_apart (twist руки 150°).
