@@ -218,7 +218,10 @@ footer.note{margin:22px 4px 0;font-size:12px;color:#7a828a;line-height:1.55}
 .vwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .vwcell{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;opacity:.5}
 .vwcell.on{opacity:1;border-color:var(--acc)}
-.vwcell img{width:100%;height:70px;object-fit:cover;display:block}
+/* v60: кадр видно цілком (раніше height:70px + cover лишали вузьку смужку) */
+.vwcell{background:#15181b}
+.vwcell img{width:100%;height:auto;max-height:260px;object-fit:contain;display:block}
+@media(max-width:560px){.vwgrid{grid-template-columns:repeat(2,1fr)}}
 .vwt{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:1px 5px;border-radius:5px}
 .vwck{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:800}
 .vwcell:not(.on) .vwck{background:rgba(255,255,255,.7);color:transparent}
@@ -1550,14 +1553,14 @@ function renderVideoWizard(){
   else if(S.stage==='review'){
     const onCount=S.use.filter(Boolean).length;
     body='<button class="addback" id="vw-back">‹ Назад (інші файли / більше кадрів)</button>'+
-      '<p class="pkhint">Це всі кадри. <b>Зніми позначку</b> з зайвих (розмиті, повтори). Якщо якоїсь вправи не видно — повернись і додай більше кадрів або картинок. У ШІ підуть лише позначені (макс. 8 за прохід).</p>'+
+      '<p class="pkhint">Це всі кадри. <b>Зніми позначку</b> з зайвих (розмиті, повтори). Якщо якоїсь вправи не видно — повернись і додай більше кадрів або картинок. У ШІ підуть лише позначені: по 8 за прохід, проходи йдуть автоматично.</p>'+
       '<div class="vwgrid">'+S.frames.map((f,idx)=>{
         const on=S.use[idx];
         return '<div class="vwcell'+(on?' on':'')+'" data-i="'+idx+'"><img src="'+f.src+'">'+
           '<span class="vwt">'+ (f.t!=null?(Math.round(f.t*10)/10)+'s':(f.img?'фото':'')) +'</span>'+
           '<span class="vwck">'+(on?'✓':'')+'</span></div>';
       }).join('')+'</div>'+
-      '<p class="pkhint">Позначено: '+onCount+(onCount>8?' — у перший прохід піде 8, решта лишиться для повторного':'')+'</p>'+
+      '<p class="pkhint">Позначено: '+onCount+(onCount>8?' · проходів ШІ: '+Math.ceil(onCount/8)+' (стільки ж спишеться з денного ліміту)':'')+'</p>'+
       '<button class="iobtn primary" id="vw-go">'+(S.busy?esc(S.msg||'Розпізнаю…'):'Розпізнати вправи')+'</button>';
   }
   else{ // results
@@ -1575,7 +1578,7 @@ function renderVideoWizard(){
           '<div><div class="an">'+esc(r.name_uk||r.name_en||'Вправа')+'</div><div class="as">'+sub+' · '+esc(muUA(r.muscle||'')||'')+'</div></div>'+
           '<button class="iobtn primary vw-add" data-i="'+idx+'" style="flex:0 0 auto;width:auto;margin:0">＋ У план</button></div></div>';
       });
-      if(S.leftover)body+='<p class="pkhint">Лишились непозначені кадри — можеш <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">зробити ще один прохід</button> для інших вправ.</p>';
+      if(S.leftover)body+='<p class="pkhint">'+esc(S.failMsg||'')+' <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">Дорозпізнати решту</button></p>';
     }
   }
   ov.innerHTML='<div class="pickin"><div class="pickhead"><b>🎬 Вправи з відео / фото</b><button class="ib" id="vw-close">✕</button></div>'+body+'</div>';
@@ -1605,42 +1608,60 @@ function renderVideoWizard(){
             k++;S.msg='Картинка '+k+'/'+imgs.length+'…';renderVideoWizard();
           }}
         if(!frames.length){S.busy=false;S.msg='Не вдалося прочитати файли. Спробуй інші.';renderVideoWizard();return;}
-        S.frames=frames;S.use=frames.map(()=>true);
+        S.frames=frames;S.use=frames.map(()=>true);S.prev=null;S.leftover=false;
         S.busy=false;S.msg='';S.stage='review';renderVideoWizard();
       }catch(err){S.busy=false;S.msg='Не вдалося обробити: '+String(err.message||err);renderVideoWizard();}
     };
   }
   else if(S.stage==='review'){
     document.getElementById('vw-back').onclick=()=>{S.stage='load';S.msg='';renderVideoWizard();};
-    ov.querySelectorAll('.vwcell').forEach(c=>c.onclick=()=>{const idx=+c.dataset.i;S.use[idx]=!S.use[idx];renderVideoWizard();});
+    /* v60: повний перерендер скидав прокрутку списку кадрів */
+    const rerender=()=>{const y=(ov.querySelector('.pickin')||{}).scrollTop||0;renderVideoWizard();const pn=ov.querySelector('.pickin');if(pn)pn.scrollTop=y;};
+    ov.querySelectorAll('.vwcell').forEach(c=>c.onclick=()=>{const idx=+c.dataset.i;if(S.busy)return;S.use[idx]=!S.use[idx];rerender();});
+    /* v60: усі позначені кадри — автоматично, проходами по 8 (обмеження функції recognize) */
     document.getElementById('vw-go').onclick=async()=>{
+      if(S.busy)return;
       const chosen=S.frames.filter((f,idx)=>S.use[idx]);
-      if(!chosen.length){S.msg='Познач хоча б один кадр.';renderVideoWizard();return;}
-      const batch=chosen.slice(0,8);
-      S.leftover=chosen.length>8;
-      try{
-        S.busy=true;S.msg='Розпізнаю вправи (ШІ)…';renderVideoWizard();
-        const out=await aiRecognizeFrames(batch.map(f=>f.src));
-        const srcs=batch.map(f=>f.src);
-        S.results=_vw44Map(out,srcs); /* v44: кандидати + framesFor(…, out.v), порожні відсіяно */
-        S.busy=false;S.msg='';S.stage='results';renderVideoWizard();
-      }catch(err){
-        S.busy=false;
-        const m=String(err.message||err);
-        S.msg=(m==='DAILY_LIMIT'||m==='HTTP_429')?'Денний ліміт розпізнавань вичерпано — спробуй завтра':
+      if(!chosen.length){S.msg='Познач хоча б один кадр.';rerender();return;}
+      const errText=m=>(m==='DAILY_LIMIT'||m==='HTTP_429')?'Денний ліміт розпізнавань вичерпано — спробуй завтра':
               m==='NOT_DEPLOYED'?'Функцію розпізнавання ще не задеплоєно (див. AI_SETUP.md).':
               m==='NOT_LOGGED'?'Спершу увійди в акаунт — розпізнавання лише після входу.':
               m==='NO_CONFIG'?'Не налаштовано Supabase у config.js.':
               m.indexOf('HTTP_40')>=0?'Немає доступу (увійди заново).':
               ('Не вдалося обробити: '+m);
-        S.stage='review';renderVideoWizard();
+      const batches=[];for(let k=0;k<chosen.length;k+=8)batches.push(chosen.slice(k,k+8));
+      let res=(S.prev||[]).slice(), failed=[], err='', okN=0;
+      S.busy=true;
+      for(let k=0;k<batches.length;k++){
+        S.msg='Розпізнаю вправи (ШІ)…'+(batches.length>1?' прохід '+(k+1)+' з '+batches.length:'');rerender();
+        try{
+          const srcs=batches[k].map(f=>f.src);
+          const out=await aiRecognizeFrames(srcs);
+          if(vidState!==S)return; // майстер відкрито заново — далі ліміт не витрачаємо
+          res=_vwMerge60(res,_vw44Map(out,srcs)); /* v44: кандидати + framesFor(…, out.v), порожні відсіяно */
+          okN++;
+        }catch(e){
+          if(vidState!==S)return;
+          const m=String(e.message||e);err=errText(m);failed=failed.concat(batches[k]);
+          // ліміт / немає доступу — наступні проходи теж впадуть; інші збої не зупиняють решту
+          if(/^(DAILY_LIMIT|HTTP_429|HTTP_40[013]|NOT_DEPLOYED|NOT_LOGGED|NO_CONFIG)$/.test(m)){
+            for(let j=k+1;j<batches.length;j++)failed=failed.concat(batches[j]);
+            break;
+          }
+        }
       }
+      S.busy=false;
+      if(!okN&&!(S.prev&&S.prev.length)){S.msg=err;rerender();return;}
+      S.results=res;S.prev=null;S.msg='';S.leftover=failed.length>0;
+      S.failMsg=failed.length?('Не оброблено кадрів: '+failed.length+' з '+chosen.length+'. '+err):'';
+      if(failed.length)S.use=S.frames.map(f=>failed.indexOf(f)>=0); // «дорозпізнати» візьме саме їх
+      S.stage='results';renderVideoWizard();
     };
   }
   else{
     const rb=document.getElementById('vw-restart');if(rb)rb.onclick=()=>{vidState.stage='load';vidState.results=null;vidState.frames=[];vidState.use=[];vidState.msg='';renderVideoWizard();};
     const mb=document.getElementById('vw-more');if(mb)mb.onclick=()=>{
-      vidState.use=vidState.frames.map((f,idx)=>!vidState.use[idx]); // інвертуємо: тепер беремо раніше не взяті
+      vidState.prev=vidState.results; // v60: use вже вказує на необроблені кадри
       vidState.stage='review';vidState.results=null;renderVideoWizard();
     };
     ov.querySelectorAll('.vw-add').forEach(btn=>btn.onclick=()=>{
@@ -1648,6 +1669,22 @@ function renderVideoWizard(){
       btn.textContent='✓ Додано'; btn.disabled=true;
     });
   }
+}
+
+/* v60: склеїти результати кількох проходів — вправа на межі двох вісімок не дублюється */
+function _vwMerge60(list,add){
+  const keys=r=>[_ownKey(r.name_en),_ownKey(r.name_uk)].filter(Boolean);
+  add.forEach(r=>{
+    const k=keys(r), lib=r.match&&r.match.type==='lib'?r.match.entry.id:null;
+    const o=list.find(x=>(lib&&x.match&&x.match.type==='lib'&&x.match.entry.id===lib)||keys(x).some(y=>k.indexOf(y)>=0));
+    if(!o){list.push(r);return;}
+    if(o.confidence==='low'&&r.confidence&&r.confidence!=='low')o.confidence=r.confidence;
+    // межі прикладу розширюємо лише коли фрагменти стикуються (не повтор вправи пізніше у відео)
+    if(o._clip&&r._clip&&r._clip.start<=o._clip.end&&r._clip.end>=o._clip.start){
+      o._clip={start:Math.min(o._clip.start,r._clip.start),end:Math.max(o._clip.end,r._clip.end)};
+    }
+  });
+  return list;
 }
 
 /* підбір у базі за назвою/мʼязом/обладнанням */
@@ -3735,13 +3772,13 @@ function _vw44Results(){
       body+='<div class="vw44-acts"><button class="iobtn vw44-own" data-i="'+idx+'"'+(r._done.own?' disabled':'')+'>'+(r._done.own?'✓ Додано':'💾 Зберегти як свою')+'</button>'
         +'<button class="iobtn vw44-online" data-i="'+idx+'">🌐 Шукати онлайн</button></div></div>';
     });
-    if(S.leftover)body+='<p class="pkhint">Лишились непозначені кадри — можеш <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">зробити ще один прохід</button> для інших вправ.</p>';
+    if(S.leftover)body+='<p class="pkhint">'+esc(S.failMsg||'')+' <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">Дорозпізнати решту</button></p>';
   }
   ov.innerHTML='<div class="pickin"><div class="pickhead"><b>'+(lib?'🎬 Розпізнати у свої вправи':'🎬 Вправи з відео / фото')+'</b><button class="ib" id="vw-close">✕</button></div>'+body+'</div>';
   ov.classList.add('open');
   document.getElementById('vw-close').onclick=function(){ov.classList.remove('open');};
   var rb=document.getElementById('vw-restart'); if(rb)rb.onclick=function(){S.stage='load';S.results=null;S.frames=[];S.use=[];S.msg='';renderVideoWizard();};
-  var mb=document.getElementById('vw-more'); if(mb)mb.onclick=function(){ S.use=S.frames.map(function(f,i){return !S.use[i];}); S.stage='review';S.results=null;renderVideoWizard(); };
+  var mb=document.getElementById('vw-more'); if(mb)mb.onclick=function(){ S.prev=S.results; S.stage='review';S.results=null;renderVideoWizard(); };
   [].slice.call(ov.querySelectorAll('.vw44-add')).forEach(function(b){ b.onclick=function(){
     var r=S.results[+b.dataset.i], c=r&&r.cands&&r.cands[+b.dataset.c]; if(!c||r._done.c[+b.dataset.c])return;
     if(_vw44AddEntry(r,c.entry)){ r._done.c[+b.dataset.c]=true; _vw44Results(); } }; });
@@ -5723,7 +5760,7 @@ function _clipTargets51(r){
   +'.cp51-main{flex:0 0 auto;white-space:nowrap;padding:0 12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--acc)}'
   +'.clip51-row{display:flex;gap:8px;margin-top:10px}.clip51-row .libadd{display:flex;align-items:center;justify-content:center;text-align:center}'
   +'.clip51-add{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}'
-  +'.vw51-clip{flex:0 0 auto!important}'
+  +'.vw51-clip{flex:1!important}'
   +'.clip51-btn{border:none;cursor:pointer;background:var(--acc)}';
   document.head.appendChild(st); })();
 
