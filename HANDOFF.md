@@ -530,6 +530,7 @@
 > `cable-seated-lateral-raise`, `decline-reverse-crunch`, `weighted-situps-bands`, `landmine-180s`, `battling-ropes`.
 > **v56, виправлення після перегляду (anim-v79):** `floor-glute-ham-raise`, `overhead-slam`, `seated-head-harness-neck`, `platform-hamstring-slides`, `band-prone-pull-apart`, `weighted-situps-bands`, `side-to-side-chins`, `lying-face-up-plate-neck`, `lying-face-down-plate-neck`, `band-good-morning`, `band-good-morning-pull-through`, `suspended-fallout`, `suspended-split-squat`, `isometric-chest-squeezes`, `supine-chest-throw`, `speed-band-overhead-triceps`, `landmine-180s`, `battling-ropes`, `suspended-reverse-crunch`.
 > **v56, партія 50 (anim-v80):** 10 нових відео: взяття гир (з вису, двох, поперемінне, з підлоги), поштовх гирі, два джаммери, GHR, підтягування однією рукою з рушником, присід на одній нозі на боксі.
+> **v56, партія 51 (anim-v81):** 10 нових відео: бічне складання, тренажер для преса, бічні нахили на м'ячі, присід лежачи в тренажері, присід Джефферсона, підйом у сторону на похилій лаві, російські скручування на блоці, залізний хрест, розгинання з ланцюгами, розведення на EZ-грифах.
 
 ---
 
