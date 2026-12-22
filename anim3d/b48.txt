@@ -1,0 +1,10 @@
+weighted_jump_squat|Стрибковий присід з обтяженням|ps64c.txt|cycle2
+decline_cg_bench_skull|Жим вузьким хватом на лаві з негативним нахилом у французький жим|ps64c.txt|cycle2
+band_good_morning_pull_through|Нахили з гумою pull through|ps41.txt|pull
+smith_machine_pistol_squat|Присідання пістолетик у тренажері Сміта|ps41.txt|pull
+otis_up|Otis-up|ps41.txt|pull
+cable_seated_lateral_raise|Підйом рук убік на блоках сидячи|ps41.txt|pull
+decline_reverse_crunch|Зворотні скручування на похилій лаві|ps41.txt|pull
+weighted_situps_bands|Підйоми тулуба з гумами та обтяженням|ps41.txt|pull
+landmine_180s|Повороти зі штангою в лендмайні на 180|ps64c.txt|cycle2
+battling_ropes|Бойові канати|ps64c.txt|cycle2
