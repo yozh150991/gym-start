@@ -465,3 +465,9 @@ tw 90), battling_ropes (хвилі `sin(2π(3t − s/1.25))` по 34 сегме�
 Взяття гир — `_kb_clean` (рука йде по кривій Безьє, гиря перевертається над кулаком), поштовх — один повтор на 96 кадрів, джаммери — `_jammer`
 (стопи стоять, хват один), glute_ham_raise (коліна за подушкою, тіло пряме), one_arm_chin_up (`_towel`), single_leg_high_box_squat
 (вільна п'ята до підлоги поруч із боксом). Виправлення 24–25 — 21 + 7 вправ після перегляду, правила — в RULES.md.
+
+## 23.12 — партія 51 (anim-v81, 508 відео)
+side_jackknife (`_on_side`, `_hand_head`), ab_crunch_machine (два важелі: груди та ноги), weighted_ball_side_bend, lying_machine_squat (каретка
+на рейках), jefferson_squats (гриф між ногами, хват 0.19 / 0.22), one_arm_incline_lateral_raise, cable_russian_twists (плечі піднімаються на 5 см
+під час повороту, інакше м'яч входить у лопатку), iron_cross, chain_handle_extension (ланки лягають спіраллю на підлогу), bodyweight_flyes
+(грифи котяться без ковзання).
