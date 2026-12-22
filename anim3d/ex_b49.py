@@ -175,13 +175,27 @@ def glute_ham_raise():
         for sx,b in zip((1,-1),rails): setbeam(b,Vector((sx*0.20,PDc.y,PDc.z-0.05)),Vector((sx*0.20,A.y+0.13,A.z-0.06)))
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('gr_cam',((3.05,Y0-1.85,1.75),(0.0,Y0-0.05,1.30),42))))
 
+def _towel(n,x,y,bz,tz,r=0.017):
+    # a hanging towel: flat and wide over the bar, gathered round (radius r) at the fist height tz, loose tail below
+    sec=[(bz+0.018,0.050,0.004),(bz+0.012,0.055,0.017),(bz-0.02,0.056,0.021),(bz-0.28*(bz-tz),0.050,0.018),(bz-0.52*(bz-tz),0.036,0.017),(tz+0.09,0.021,r),(tz+0.05,r,r),(tz-0.05,r,r),(tz-0.09,0.024,r),(tz-0.16,0.042,0.014),(tz-0.24,0.050,0.012)]
+    N=28; vs=[]; fs=[]
+    for z,a,b in sec:
+        for i in range(N): t=2*math.pi*i/N; f=1+0.10*math.cos(6*t); vs.append((x+a*f*math.cos(t),y+b*f*math.sin(t),z))
+    for k in range(len(sec)-1):
+        for i in range(N): i2=(i+1)%N; fs.append((k*N+i,(k+1)*N+i,(k+1)*N+i2,k*N+i2))
+    fs.append(tuple(range(N))); m_=len(sec)-1; fs.append(tuple(m_*N+i for i in reversed(range(N))))
+    me=bpy.data.meshes.new(n); me.from_pydata(vs,[],fs); me.update(); o=bpy.data.objects.new(n,me); S.collection.objects.link(o); me.materials.append(mat('towel',(0.10,0.24,0.42),0.9))
+    for q in me.polygons: q.use_smooth=True
+    sd=o.modifiers.new('s','SUBSURF'); sd.levels=sd.render_levels=2
+    return o
+
 @ex
 def one_arm_chin_up():
     # One_Arm_Chin-Up: a towel looped over the bar; the right hand on the bar palm toward you, the left hand on the towel; lean back about 30 deg
     # with the chest out and pull until the bar touches the upper chest, elbows driving down and back, lower to a hang
-    BZ=2.30; _pullbar(BZ); GX=OPT.get('oc_gx',0.12); TX=OPT.get('oc_tx',0.28); TZ=BZ-OPT.get('oc_tz',0.45)
+    BZ=2.30; _pullbar(BZ); GX=OPT.get('oc_gx',0.12); TX=OPT.get('oc_tx',0.46); TZ=BZ-OPT.get('oc_tz',0.32)
     activate(('latissimus dorsi right','biceps brachii right','teres major right','brachialis right'),('rhomboid','ascending part of&trapezius','biceps brachii left','latissimus dorsi left','brachioradialis'))
-    tw=box('octowel',(TX,Y0-0.02,BZ-0.31),(0.11,0.012,0.62),mat('towel',(0.85,0.85,0.80),0.9)); box('octwl2',(TX,Y0-0.035,BZ-0.31),(0.11,0.012,0.62),mat('towel',(0.85,0.85,0.80),0.9))
+    tw=_towel('octowel',TX,Y0-0.02,BZ,TZ)      # looped over the bar, gathered into a rope where the fist closes
     L0,L1=OPT.get('oc_l0',-14),OPT.get('oc_l1',-30)
     def legs(e):
         for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,(sgn*0.03,-0.18-0.22*e,-1)); aim('shin'+s,(0,0.30-0.15*e,-1)); aim('foot'+s,(0,-0.45,-0.9))
@@ -194,10 +208,10 @@ def one_arm_chin_up():
         rot('clavR',R(16-12*e),'Y')
         g['R']=arm('R',-1,(-GX,Y0-0.02,BZ),(-0.35,-1.0+1.2*e,-0.4-0.6*e),(0,1,0),bar=(1,0,0),via=(0,-1,0.2))      # underhand on the bar
         rot('clavL',R(-(12-10*e)),'Y')
-        tp_=Vector((TX,Y0-0.03,TZ)); d_=(tp_-PB['upperL'].head).normalized(); bx=Vector((0,0,1))-d_*d_.z; bx=bx.normalized() if bx.length>0.2 else Vector((0,-0.6,0.8))      # towel through the fist, square to the reach
-        po_=OPT.get('oc_pole',(1.0,0.0,-0.5)); g['L']=arm('L',1,tp_,(po_[0],po_[1]+1.0*e,po_[2]-0.5*e),tuple(OPT.get('oc_pd',(-1,0,0))),bar=tuple(bx),sq=0.03,tw=R(OPT.get('oc_tw',2)))      # fist round the towel, palm in
+        tp_=Vector((TX,Y0-0.02,TZ)); bx=Vector((0,0,1))      # the towel hangs straight down through the fist
+        po_=OPT.get('oc_pole',(1.0,0.6,-0.2)); g['L']=arm('L',1,tp_,(po_[0],po_[1]+1.0*e,po_[2]-0.5*e),tuple(OPT.get('oc_pd',(-1,0,0))),bar=tuple(bx),sq=0.03,tw=R(OPT['oc_tw']) if 'oc_tw' in OPT else None,hinge=OPT.get('oc_h',1),via=tuple(OPT['oc_via']) if 'oc_via' in OPT else None)      # fist round the towel, palm in
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('oc_cam',((3.25,Y0-2.05,1.75),(0.0,Y0+0.05,1.62),36))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('oc_cam',((-1.7,Y0-3.6,1.65),(0.05,Y0+0.05,1.33),38))))
 
 @ex
 def single_leg_high_box_squat():
@@ -220,5 +234,5 @@ def single_leg_high_box_squat():
             w=Tc@Vector((sgn*0.05,-OPT.get('sb_hy',0.36),1.30)); g[s]=arm(s,sgn,w,R3@Vector((sgn*0.8,0.3,-0.6)),Vector((-sgn,0,0)),sq=0.03,bar=(0,0,1))      # fists one above the other on the band
         return dict(g=g)
     def update(st_,p):
-        for sgn,s in ((1,'L'),(-1,'R')): setcyl(st[s],st_['g'][s]+Vector((0,0,0.05)),AN+Vector((sgn*0.03,0,0)))
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sb_cam',((-2.35,Y0-2.25,1.45),(0.05,Y0-0.05,0.92),40))))
+        for sgn,s in ((1,'L'),(-1,'R')): g_=st_['g'][s]; t_=AN+Vector((sgn*0.03,0,0)); setcyl(st[s],g_-(t_-g_).normalized()*0.075,t_)
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sb_cam',((-2.6,Y0-2.75,1.55),(0.08,Y0-0.12,1.12),36))))
