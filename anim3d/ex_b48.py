@@ -77,9 +77,7 @@ def band_good_morning_pull_through():
         an={sgn:Vector((sgn*0.03,PY+0.045,AZ)) for sgn in (1,-1)}      # loop round the post
         fi={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            w=Tc@Vector((sgn*OPT.get('gp_hx',0.16),-OPT.get('gp_hy',0.28),OPT.get('gp_hz',1.31))); fi[sgn]=w
-            bd=(sp[sgn]-an[sgn]).normalized(); d_=(w-PB['upper'+s].head).normalized(); bx=(bd-d_*d_.dot(bd)).normalized()      # band through the fist, square to the reach
-            gpo=OPT.get('gp_pole',(1.0,0.2,-0.6)); g[s]=arm(s,sgn,w,R3@Vector((sgn*gpo[0],gpo[1],gpo[2])),fw,bar=tuple(bx),sq=0.03)
+            fi[sgn],g[s]=_collar_grip(sgn,s,Tc,R3,sp[sgn])      # fists hold the band at the collarbones like rucksack straps
         return dict(g=g,nk=nk,an=an,sp=sp,fi=fi)
     def update(st_,p):
         nk,an,sp,fi=st_['nk'],st_['an'],st_['sp'],st_['fi']
@@ -213,8 +211,8 @@ def weighted_situps_bands():
     activate(('rectus abdominis','iliacus','psoas'),('external oblique','internal oblique','rectus femoris'))
     YH=Y0+0.05; PZ=OPT.get('dc_pz',0.72); a=R(OPT.get('dc_ang',18)); body,rollers=_decline_scene(YH,PZ,a); built={}
     t_=Vector((0,math.cos(a),-math.sin(a))); n_=Vector((0,-math.sin(a),-math.cos(a))); q=Vector((0,YH,PZ))+n_*0.232+t_*0.84
-    AN={sgn:Vector((sgn*OPT.get('wb_ax',0.44),q.y,0.05)) for sgn in (1,-1)}
-    bd={s:cyl('wbb'+s,(0,0,0),(0,0,1),0.008,BANDM) for s in 'LR'}; bd2={s:cyl('wbc'+s,(0,0,0),(0,0,1),0.008,BANDM) for s in 'LR'}; hd={s:cyl('wbh'+s,(0,0,0),(0,0,0.1),0.016,PAD) for s in 'LR'}
+    AN={sgn:Vector((sgn*OPT.get('wb_ax',0.48),q.y,0.05)) for sgn in (1,-1)}
+    bd={s:cyl('wbb'+s,(0,0,0),(0,0,1),0.008,BANDM) for s in 'LR'}; hd={s:cyl('wbh'+s,(0,0,0),(0,0,0.1),0.016,PAD) for s in 'LR'}
     def pose(p):
         e=smooth(p)
         if 'kc' not in built: built['kc'],built['ac']=body(); built['A']={s:PB['shin'+s].tail.copy() for s in 'LR'}
@@ -223,13 +221,13 @@ def weighted_situps_bands():
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,built['A'][s],(sgn*0.05,-0.6,1.0),(sgn*0.05,-0.80,-0.60))      # feet stay hooked under the fixed rollers
         Tc=tf('chest'); R3=Tc.to_3x3(); g={}; ax=(R3@Vector((1,0,0))).normalized()
         for sgn,s in ((1,'L'),(-1,'R')):
-            w=Tc@Vector((sgn*OPT.get('wb_hx',0.10),-OPT.get('wb_hy',0.26),OPT.get('wb_hz',1.40)))      # fists at the collarbones
-            g[s]=arm(s,sgn,w,R3@Vector((sgn*0.4,-0.2,-1.0)),R3@Vector((0,1,0)),sq=0.03,bar=tuple(ax))
-        sp={sgn:Tc@Vector((sgn*OPT.get('wb_sx',0.15),OPT.get('wb_sy',-0.01),OPT.get('wb_sz',1.53))) for sgn in (1,-1)}      # each band runs back over the top of the shoulder
-        return dict(g=g,ax=ax,sp=sp)
+            w=Tc@Vector((sgn*OPT.get('wb_hx',0.27),-OPT.get('wb_hy',0.15),OPT.get('wb_hz',1.42)))      # fists just outside the shoulders: the stretched band runs straight to the bench
+            g[s]=arm(s,sgn,w,R3@Vector((sgn*0.5,0.2,-1.0)),R3@Vector((-sgn,0,0)),sq=0.03,bar=tuple(R3@Vector((0,1,0))))
+        fb=(R3@Vector((0,1,0))).normalized()
+        return dict(g=g,fb=fb)
     def update(st_,p):
-        ax=st_['ax']
-        for sgn,s in ((1,'L'),(-1,'R')): gp=st_['g'][s]; setcyl(hd[s],gp-ax*0.06,gp+ax*0.06); setcyl(bd[s],gp+ax*sgn*0.05,st_['sp'][sgn]); setcyl(bd2[s],st_['sp'][sgn],AN[sgn])
+        fb=st_['fb']
+        for sgn,s in ((1,'L'),(-1,'R')): gp=st_['g'][s]; setcyl(hd[s],gp-fb*0.06,gp+fb*0.06); setcyl(bd[s],gp+fb*0.055,AN[sgn])      # one straight band from the back end of the handle
         rollers(built['kc'],built['ac'])
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('wb_cam',((2.75,YH-1.35,1.50),(0.0,YH+0.30,0.85),40))))
 
@@ -239,17 +237,17 @@ def landmine_180s():
     # turning the torso and hips, swing the bar end down to one side, then across to the other side, arms straight all the way (cyclic, 'cycle2')
     OPT.setdefault('pronfix',1)
     activate(('external oblique','internal oblique'),('rectus abdominis','clavicular part of&deltoid','gluteus medius','gluteus maximus'))
-    P=Vector((0,Y0-OPT.get('lm_py',1.50),0.07)); H0=Vector((0,Y0-OPT.get('lm_hy',0.47),OPT.get('lm_hz',1.24))); LB=(H0-P).length
+    P=Vector((0,Y0-OPT.get('lm_py',1.50),0.07)); H0=Vector((0,Y0-OPT.get('lm_hy',0.515),OPT.get('lm_hz',1.24))); LB=(H0-P).length
     ph0=math.asin((H0.z-P.z)/LB); ph1=math.asin((OPT.get('lm_sz',0.86)-P.z)/LB); r1=LB*math.cos(ph1); ps1=math.asin(OPT.get('lm_sx',0.38)/r1)
     box('lmbase',(P.x,P.y,0.02),(0.36,0.36,0.04),STEEL); cyl('lmsock',P+Vector((0,0,-0.03)),P+Vector((0,0,0.05)),0.05,STEEL)
     bar=cyl('lmbar',(0,0,0),(0,0,1),0.014,KNURL); slv=cyl('lmslv',(0,0,0),(0,0,1),0.025,STEEL); pl=_plate(OPT.get('lm_pr',0.20),0.045)
     def pose(p):
         t=p%1.0; s_=math.sin(2*math.pi*t); ps=ps1*s_; ph=ph0+(ph1-ph0)*s_*s_
         H=P+LB*Vector((math.sin(ps)*math.cos(ph),math.cos(ps)*math.cos(ph),math.sin(ph))); b=(H-P).normalized()
-        reset(); k=s_*s_; pz=0.82-OPT.get('lm_dz',0.18)*k; move('pelvis',(0,Y0+0.03+0.04*k,pz)); rot('pelvis',R(6+10*k),'X'); upd(); rot('pelvis',R(OPT.get('lm_pyaw',26))*s_,Vector((0,0,1)))
+        reset(); k=s_*s_; pz=OPT.get('lm_z0',0.775)-OPT.get('lm_dz',0.135)*k; move('pelvis',(0,Y0+0.03+0.04*k,pz)); rot('pelvis',R(6+10*k),'X'); upd(); rot('pelvis',R(OPT.get('lm_pyaw',26))*s_,Vector((0,0,1)))
         for bn,w in (('spine2',0.3),('spine3',0.35),('chest',0.35)): upd(); rot(bn,R(OPT.get('lm_tw',40)*w)*s_,(PB[bn].tail-PB[bn].head).normalized())
         upd(); rot('neck',-R(OPT.get('lm_tw',40))*0.25*s_,(PB['neck'].tail-PB['neck'].head).normalized()); rot('neck',R(-6),'X')
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.28,Y0-0.04,0.068),(sgn*0.6,-1,0.15),(sgn*0.28,-0.90,-0.36))
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.28,Y0-0.04,0.074),(sgn*0.6,-1,0.15),(sgn*0.28,-0.90,-0.36))
         R3=tf('chest').to_3x3(); g={}; pd=(Vector((0,0,-1))-b*b.z).normalized(); sd=b.cross(Vector((0,0,1))).normalized(); pm=OPT.get('lm_pm',0)
         for sgn,s,o in ((1,'L',-0.045),(-1,'R',0.045)):
             lpo=OPT.get('lm_pole',(0.6,0.2,-1.0)); pdd=pd if pm==0 else (pd*0.5+sd*sgn*(1 if pm==1 else -1)).normalized(); g[s]=arm(s,sgn,H+b*o,R3@Vector((sgn*lpo[0],lpo[1],lpo[2])),pdd,sq=0.03,bar=tuple(b),tw=R(OPT.get('lm_tw2',90)))      # one fist behind the other on the sleeve end
@@ -266,7 +264,7 @@ def battling_ropes():
     activate(('acromial part of deltoid','clavicular part of deltoid'),('biceps brachii','long head of triceps brachii','rectus abdominis','gluteus maximus','vastus'))
     AY=Y0-OPT.get('br_ay',2.55); box('brpost',(0,AY-0.05,0.25),(0.10,0.10,0.50),STEEL); box('brbase',(0,AY-0.05,0.02),(0.40,0.40,0.04),STEEL)
     NS=OPT.get('br_ns',34); RR=0.019; ROPE=mat('rope',(0.08,0.08,0.09),0.85)
-    seg={s:[cyl('br'+s+str(i),(0,0,0),(0,0,1),RR,ROPE) for i in range(NS)] for s in 'LR'}; lp=cyl('brloop',(0,0,0),(0,0,1),RR,ROPE)
+    seg={s:[cyl('br'+s+str(i),(0,0,0),(0,0,1),RR,ROPE) for i in range(NS)] for s in 'LR'}; tail={s:cyl('brt'+s,(0,0,0),(0,0,1),RR,ROPE) for s in 'LR'}; lp=cyl('brloop',(0,0,0),(0,0,1),RR,ROPE)
     NW=OPT.get('br_nw',3); AH=OPT.get('br_ah',0.14); ZH=OPT.get('br_zh',0.90)
     def hz(sgn,t): return ZH+AH*math.sin(2*math.pi*NW*t+(0.0 if sgn>0 else math.pi))
     def pose(p):
@@ -281,12 +279,12 @@ def battling_ropes():
     def update(st_,p):
         t=st_['t']; ends={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            h=st_['g'][s]+Vector((0,-0.04,0)); A=Vector((sgn*0.05,AY+0.02,0.10)); Ln=(A-h).length; pts=[]
+            gp=st_['g'][s]; ka=KA[s]; ka=ka if ka.z>0 else -ka; A=Vector((sgn*0.05,AY+0.02,0.10)); h=gp-ka*0.07; Ln=(A-h).length; pts=[]      # hammer grip: the rope end sticks out above the thumb, the rope runs through the fist and leaves it under the little finger
             for i in range(NS+1):
-                u=i/NS; sd=u*Ln; base=Vector((h.x,h.y,ZH)).lerp(A,u); drop=(ZH-A.z)*((1-(1-u)**3)-u)      # sags toward the floor quickly, then runs low to the anchor
-                amp=(1-u)**0.8; wv=AH*amp*math.sin(2*math.pi*NW*t-2*math.pi*sd/OPT.get('br_wl',1.25)+(0.0 if sgn>0 else math.pi))
-                z=base.z-drop+wv; pts.append(Vector((base.x,base.y,max(RR+0.004,z))))
-            pts[0]=h
+                u=i/NS; sd=u*Ln; base=Vector((h.x,h.y,ZH-0.07)).lerp(A,u); drop=(ZH-0.07-A.z)*((1-(1-u)**3)-u)
+                wv=AH*(1-u)**0.8*math.sin(2*math.pi*NW*t-2*math.pi*sd/OPT.get('br_wl',1.25)+(0.0 if sgn>0 else math.pi)); q=Vector((base.x,base.y,max(RR+0.004,base.z-drop+wv)))
+                w_=max(0.0,1-sd/0.45)**2; tl=h-ka*sd*0.9; pts.append(q.lerp(tl,w_))      # leaves the fist along its axis, then bends into the wave
+            pts[0]=h; setcyl(tail[s],gp+ka*0.10,h)
             for i in range(NS): setcyl(seg[s][i],pts[i],pts[i+1])
             ends[sgn]=pts[-1]
         setcyl(lp,ends[1],ends[-1])

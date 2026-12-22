@@ -1,0 +1,21 @@
+floor_glute_ham_raise|Підйом на задню поверхню стегна та сідниці з підлоги|ps41.txt|pull
+overhead_slam|Удар мячем об підлогу з-над голови|ps64c.txt|cycle2
+seated_head_harness_neck|Згинання шиї з обтяженням у шлейці сидячи|ps41.txt|pull
+platform_hamstring_slides|Ковзання пятою для задньої поверхні стегна|ps41.txt|pull
+band_prone_pull_apart|Розведення гумки лежачи на животі|ps41.txt|pull
+weighted_situps_bands|Підйоми тулуба з гумами та обтяженням|ps41.txt|pull
+side_to_side_chins|Підтягування на перекладині з нахилом убік|ps64c.txt|cycle2
+one_arm_kettlebell_jerk|Поштовх гирі однією рукою|ps64c.txt|cycle2
+lying_face_up_plate_neck|Опір шиї з млинцем лежачи на спині|ps41.txt|pull
+lying_face_down_plate_neck|Опір шиї з млинцем лежачи на животі|ps41.txt|pull
+band_good_morning|Нахили з гумою на плечах good morning|ps41.txt|pull
+band_good_morning_pull_through|Нахили з гумою pull through|ps41.txt|pull
+suspended_fallout|Фолаут на підвісних петлях|ps41.txt|pull
+suspended_split_squat|Болгарський присід у петлях TRX|ps41.txt|pull
+isometric_chest_squeezes|Ізометричне стискання грудей|ps41.txt|pull
+supine_chest_throw|Кидок мяча від грудей лежачи на спині|ps64c.txt|cycle2
+speed_band_overhead_triceps|Швидке розгинання рук над головою з гумою|ps41.txt|pull
+landmine_180s|Повороти зі штангою в лендмайні на 180|ps64c.txt|cycle2
+battling_ropes|Бойові канати|ps64c.txt|cycle2
+landmine_linear_jammer|Лінійний джаммер зі штангою в лендмайні|ps41.txt|pull
+single_arm_linear_jammer|Лінійний джаммер однією рукою|ps41.txt|pull

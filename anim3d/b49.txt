@@ -1,0 +1,10 @@
+kettlebell_hang_clean|Підйом гирі на груди з вису|ps41.txt|pull
+two_arm_kettlebell_clean|Підхоплення двох гир|ps41.txt|pull
+alternating_hang_clean|Поперемінне взяття гир на груди з вису|ps64c.txt|cycle2
+kettlebell_dead_clean|Підйом гирі на груди з підлоги|ps41.txt|pull
+one_arm_kettlebell_jerk|Поштовх гирі однією рукою|ps41.txt|pull
+landmine_linear_jammer|Лінійний джаммер зі штангою в лендмайні|ps41.txt|pull
+single_arm_linear_jammer|Лінійний джаммер однією рукою|ps41.txt|pull
+glute_ham_raise|Підйом на тренажері для сідниць і біцепсів стегна (GHR)|ps41.txt|pull
+one_arm_chin_up|Підтягування одною рукою зворотним хватом|ps41.txt|pull
+single_leg_high_box_squat|Присідання на одній нозі на високому боксі|ps41.txt|pull
