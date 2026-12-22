@@ -156,7 +156,8 @@ def platform_hamstring_slides():
     def pose(p):
         e=smooth(p); supine(PZ,YH); rot('neck',R(10),'X'); hip=PB['thighL'].head.copy(); hr=PB['thighR'].head.copy()
         leg('R',-1,(-0.10,hr.y-0.82,0.075),(0,0,1),(-0.03,-0.30,0.95))
-        ay=hip.y-OPT.get('hs2_a0',0.82)+(OPT.get('hs2_a0',0.82)-OPT.get('hs2_a1',0.36))*e; an=Vector((0.12,ay,0.085))
+        l1=PB['thighL'].bone.length; l2=PB['shinL'].bone.length; kf=R(OPT.get('hs2_k0',16)+(OPT.get('hs2_k1',108)-OPT.get('hs2_k0',16))*p)      # the knee angle grows evenly (p is already eased): an even heel path snaps the knee out of the straight leg
+        D=math.sqrt(l1*l1+l2*l2+2*l1*l2*math.cos(kf)); an=Vector((0.12,hip.y-math.sqrt(max(0.0,D*D-(hip.z-0.085)**2-(hip.x-0.12)**2)),0.085))
         leg('L',1,an,(0.10,0.0,1.0),(0,-1,0)); upd(); sd=(PB['shinL'].tail-PB['shinL'].head).normalized()
         q=Vector((1,0,0)).cross(sd); q=q if q.y<0 or q.z>0.5 else -q; am=R(OPT.get('hs2_an',12)); aim('footL',sd*math.sin(am)+q.normalized()*math.cos(am))      # ankle stays near a right angle to the shin: the toes come down as the knee bends instead of folding into it
         for sgn,s in ((1,'L'),(-1,'R')):
@@ -214,24 +215,24 @@ def speed_band_overhead_triceps():
 
 @ex
 def band_prone_pull_apart():
-    # Band_Prone_Pull_Apart: lying face down on a mat, arms stretched overhead holding a band with a wide grip; pull the band down and back in an
-    # arc until it is over the neck and upper back, squeezing the shoulder blades, the chest lifting slightly; pause, return under control
+    # Band_Prone_Pull_Apart: lying face down on a mat, arms stretched overhead holding a band with a wide grip; pull it down and back over the
+    # head to the level of the neck and upper back, the elbows bending and driving down and back so the band stays clear above the body;
+    # squeeze the shoulder blades, return under control
     OPT.setdefault('pronfix',1); YH=Y0+0.10; floor_mat(YH+0.20,2.30)
     activate(('rhomboid','transverse part of&trapezius','scapular spinal part of deltoid'),('ascending part of&trapezius','infraspinatus','teres minor','longissimus'))
     bnd=cyl('bppa',(0,0,0),(0,0,1),0.009,BANDM)
     def pose(p):
-        e=smooth(p); reset(); rot('pelvis',R(90-6*e),'X'); move('pelvis',(0,YH+0.55,0.143)); upd()
+        e=p; reset(); rot('pelvis',R(90-6*e),'X'); move('pelvis',(0,YH+0.55,0.143)); upd()
         rot('chest',R(-6*e),'X'); rot('neck',R(OPT.get('pp_nk',2)),'X')
         for sgn,s in ((1,'L'),(-1,'R')): hip=PB['thigh'+s].head.copy(); leg(s,sgn,(sgn*0.10,hip.y+0.80,0.075),(0,0,-1),(0,0.97,-0.20)); aim('toe'+s,(0,1,-0.05))
         for sgn,s in ((1,'L'),(-1,'R')): _clav(s,sgn,OPT.get('pp_ret',16)*e,0)
-        Tc=tf('chest'); R3=Tc.to_3x3(); g={}; a=R(OPT.get('pp_a0',160)-(OPT.get('pp_a0',160)-OPT.get('pp_a1',98))*e)
-        lift=OPT.get('pp_l0',0.10)+(OPT.get('pp_l1',0.36)-OPT.get('pp_l0',0.10))*smooth(min(1.0,e/0.55))      # hands rise early: the band passes over the head and stays above the back
+        R3=tf('chest').to_3x3(); g={}; up=(R3@Vector((0,0,1))).normalized(); xs=(R3@Vector((1,0,0))).normalized(); bk=(R3@Vector((0,1,0))).normalized()
+        lf=OPT.get('pp_z0',0.05)+(OPT.get('pp_z1',0.25)-OPT.get('pp_z0',0.05))*smooth(min(1.0,e/0.45))      # hands rise first, then come back over the head
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); up=(R3@Vector((0,0,1))).normalized(); xs=(R3@Vector((1,0,0))).normalized(); bk=(R3@Vector((0,1,0))).normalized()
-            d=(up*(-math.cos(a))+xs*sgn*math.sin(a)+bk*lift).normalized(); w=sh+d*0.565
-            g[s]=arm(s,sgn,w,R3@Vector((sgn*0.2,1.0,0.0)),(R3@Vector((0,-1,0))).normalized(),bar=tuple(d.cross(R3@Vector((0,-1,0))).normalized()),sq=0.03,tw=R(OPT.get('pp_tw',150)))
+            sh=PB['upper'+s].head.copy(); w=sh+xs*sgn*(0.16+(OPT.get('pp_x1',0.30)-0.16)*e)+up*(0.52+(OPT.get('pp_u1',0.05)-0.52)*e)+bk*lf
+            po=(xs*sgn*1.0-up*(0.3+0.9*e)-bk*0.25).normalized(); g[s]=arm(s,sgn,w,po,(-bk-up*0.2).normalized(),bar=tuple(xs),sq=0.03,tw=R(OPT.get('pp_tw',165)))
         return dict(g=g)
     def update(st_,p):
-        g=st_['g']; x=(g['L']-g['R']).normalized(); setcyl(bnd,g['L']+x*0.04,g['R']-x*0.04)
+        g=st_['g']; x=(g['L']-g['R']).normalized(); setcyl(bnd,g['L']+x*0.05,g['R']-x*0.05)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('pp_cam',((1.95,Y0-1.85,1.65),(0.0,Y0+0.30,0.25),40))))
 

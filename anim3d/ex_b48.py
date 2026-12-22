@@ -66,7 +66,7 @@ def band_good_morning_pull_through():
     OPT.setdefault('pronfix',1)
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),('adductor magnus','longissimus','iliocostalis','multifidus'),through=ERECT)
     PY=Y0-OPT.get('gp_py',0.95); _bpost(0,PY,OPT.get('gp_h',0.62)); AZ=OPT.get('gp_h',0.62)-0.10
-    st={k:cyl('gpt'+k,(0,0,0),(0,0,1),0.009,BANDM) for k in ('L','R','L2','R2','L3','R3','n')}
+    tb=_tube('gpt',OPT.get('nb_r',0.009),BANDM); NP=_neck_path()
     def pose(p):
         e=smooth(p); reset(); pz=0.83-0.05*e; py=Y0+0.02+0.17*e
         rot('pelvis',R(4+OPT.get('gp_hip',80)*e),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-8-8*e),'X')
@@ -78,11 +78,10 @@ def band_good_morning_pull_through():
         fi={}
         for sgn,s in ((1,'L'),(-1,'R')):
             fi[sgn],g[s]=_collar_grip(sgn,s,Tc,R3,sp[sgn])      # fists hold the band at the collarbones like rucksack straps
-        return dict(g=g,nk=nk,an=an,sp=sp,fi=fi)
+        return dict(g=g,an=an,fi=fi,Tc=Tc.copy())
     def update(st_,p):
-        nk,an,sp,fi=st_['nk'],st_['an'],st_['sp'],st_['fi']
-        for sgn,s in ((1,'L'),(-1,'R')): setcyl(st[s],an[sgn],fi[sgn]); setcyl(st[s+'2'],fi[sgn],sp[sgn]); setcyl(st[s+'3'],sp[sgn],nk[sgn])
-        setcyl(st['n'],nk[1],nk[-1])
+        en,fi,Tc=st_['an'],st_['fi'],st_['Tc']; nk=[Tc@q for q in NP]      # one continuous band: anchor -> left fist -> over the shoulder, round the back of the neck -> right fist -> anchor
+        _set_tube(tb,[en[1],fi[1]]+nk+[fi[-1],en[-1]],closed=True)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('gp_cam',((2.75,Y0-2.05,1.45),(0.0,Y0-0.30,0.85),40))))
 
 @ex
@@ -212,6 +211,7 @@ def weighted_situps_bands():
     YH=Y0+0.05; PZ=OPT.get('dc_pz',0.72); a=R(OPT.get('dc_ang',18)); body,rollers=_decline_scene(YH,PZ,a); built={}
     t_=Vector((0,math.cos(a),-math.sin(a))); n_=Vector((0,-math.sin(a),-math.cos(a))); q=Vector((0,YH,PZ))+n_*0.232+t_*0.84
     AN={sgn:Vector((sgn*OPT.get('wb_ax',0.48),q.y,0.05)) for sgn in (1,-1)}
+    box('wbbase',(0,q.y,0.045),(2*OPT.get('wb_ax',0.48)+0.06,0.05,0.05),STEEL)      # cross bar under the bench: the bands are tied to its ends
     bd={s:cyl('wbb'+s,(0,0,0),(0,0,1),0.008,BANDM) for s in 'LR'}; hd={s:cyl('wbh'+s,(0,0,0),(0,0,0.1),0.016,PAD) for s in 'LR'}
     def pose(p):
         e=smooth(p)

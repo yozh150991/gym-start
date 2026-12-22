@@ -8,9 +8,9 @@ def _torus(name,c,axis,R_,r_,m):
 def _trx_handle(name):
     """suspension-strap handle: a short grip, two short straps from its ends to an apex, one strap from the apex up to the anchor"""
     return dict(h=cyl(name+'h',(0,0,0),(0,0,0.13),RB,RUB),a=cyl(name+'a',(0,0,0),(0,0,1),0.006,CAB),b=cyl(name+'b',(0,0,0),(0,0,1),0.006,CAB),s=cyl(name+'s',(0,0,0),(0,0,1),0.009,CAB))
-def _trx_set(H,c,ax,A,apex=0.20):
+def _trx_set(H,c,ax,A,apex=0.20,hw=0.065):
     ax=Vector(ax).normalized(); up=(Vector(A)-c).normalized(); ap=c+up*apex
-    setcyl(H['h'],c-ax*0.065,c+ax*0.065); setcyl(H['a'],c-ax*0.065,ap); setcyl(H['b'],c+ax*0.065,ap); setcyl(H['s'],ap,A)
+    setcyl(H['h'],c-ax*hw,c+ax*hw); setcyl(H['a'],c-ax*hw,ap); setcyl(H['b'],c+ax*hw,ap); setcyl(H['s'],ap,A)
 
 @ex
 def mixed_grip_chin():

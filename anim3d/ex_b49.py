@@ -82,23 +82,22 @@ def kettlebell_dead_clean():
 
 @ex
 def one_arm_kettlebell_jerk():
-    # One-Arm_Kettlebell_Jerk: bell in the left rack; dip the knees with the torso upright, drive up through the legs and punch the bell up,
-    # catching it in a second shallow dip under the locked arm, stand up, hold, lower the bell to the rack softly (cyclic, one rep per
-    # loop: played forwards only, so there is exactly one dip-drive and no jump on the way down)
+    # One-Arm_Kettlebell_Jerk: bell in the left rack; one dip of the knees with the torso upright, drive through the flat feet and punch the
+    # bell up, sinking a little under the locked arm, stand up, hold, lower the bell to the rack (cycle1, 96 frames: one calm rep per
+    # video, the feet never leave the floor)
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1)
     activate(('clavicular part of&deltoid','acromial part of&deltoid','triceps brachii'),('rectus femoris','vastus','gluteus maximus','medial head of gastrocnemius','descending part of&trapezius'))
     kbs={'L':kettlebell(0.075)}
-    DZ=[(0.0,0.0),(0.05,0.0),(0.16,-0.085),(0.27,0.02),(0.38,-0.085),(0.44,-0.085),(0.58,0.0),(0.74,0.0),(0.88,-0.03),(1.0,0.0)]
-    HL=[(0.0,0.0),(0.21,0.0),(0.27,1.0),(0.33,0.0),(1.0,0.0)]
-    AK=[(0.0,0.0),(0.20,0.0),(0.36,1.0),(0.72,1.0),(0.92,0.0),(1.0,0.0)]
+    DZ=[(0.0,0.0),(0.06,0.0),(0.20,-0.09),(0.32,0.0),(0.42,-0.045),(0.56,0.0),(1.0,0.0)]
+    AK=[(0.0,0.0),(0.24,0.0),(0.42,1.0),(0.68,1.0),(0.94,0.0),(1.0,0.0)]
     def seg(K,t):
         for (a,x),(b,y) in zip(K,K[1:]):
             if t<=b: return x+(y-x)*smooth((t-a)/(b-a))
         return K[-1][1]
     def pose(p):
         t=p%1.0; k=seg(AK,t)
-        reset(); move('pelvis',(0,Y0+0.01,ZH-0.012+seg(DZ,t))); spine(2)
-        for sgn,s in ((1,'L'),(-1,'R')): _heel_leg(s,sgn,(sgn*0.15,Y0-0.02,0.074),(sgn*0.25,-1.0,0.15),(sgn*0.10,-0.93,-0.36),R(OPT.get('kj_heel',14))*seg(HL,t))
+        reset(); move('pelvis',(0,Y0+0.01,ZH+OPT.get('kj_z',0.0)+seg(DZ,t))); spine(2)
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.02,0.074),(sgn*0.25,-1.0,0.15),(sgn*0.10,-0.93,-0.36))
         Tc=tf('chest'); T3=Tc.to_3x3(); g={}
         sh=PB['upperL'].head.copy(); rack=_kb_rack(1,'L',sh,T3); top=sh+Vector((0.05,0.02,OPT.get('kj_top',0.565)))
         w=rack.lerp(top,k); pd=(T3@Vector((-1,0,0))).lerp(Vector((-0.2,-1,0)),k); pole=(T3@Vector((0.25,-0.3,-1.0))).lerp(Vector((1.0,0.2,0.0)),k)

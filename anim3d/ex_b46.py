@@ -1,4 +1,35 @@
 # ======================= batch 47 (2026-12-21)
+def _neck_path(off=0.012):
+    """rest-pose points of a band lying on the skin: from the front of the left shoulder over the trapezius close to the neck, across the
+    base of the neck behind, and down the right side. On the shoulders it rests on the highest skin point, behind the neck on the rearmost"""
+    import numpy as np
+    o=bpy.data.objects['Body']; V=np.empty(len(o.data.vertices)*3,dtype=np.float32); o.data.vertices.foreach_get('co',V); V=V.reshape(-1,3); V=V[(np.abs(V[:,0])<0.16)&(V[:,2]>1.25)&(V[:,2]<1.60)]
+    def top(x,y): q=V[(np.abs(V[:,0]-x)<0.009)&(np.abs(V[:,1]-y)<0.009)&(V[:,2]<OPT.get('nb_cap',1.452))]; return float(q[:,2].max())
+    zb=OPT.get('nb_zb',1.432)
+    def back(x): q=V[(np.abs(V[:,0]-x)<0.010)&(np.abs(V[:,2]-zb)<0.010)]; return float(q[:,1].max())
+    H=[]
+    for x,y in ((0.118,-0.150),(0.112,-0.125),(0.106,-0.100),(0.100,-0.075),(0.094,-0.050),(0.086,-0.028)): H.append(Vector((x,y,(top(x,y)+top(-x,y))/2+off)))
+    B=[Vector((x,(back(x)+back(-x))/2+off,zb+0.004)) for x in (0.050,0.025)]; mid=Vector((0,back(0.0)+off,zb+0.004)); L=H+B
+    L=[L[0]]+[(L[i-1]+L[i]*2+L[i+1])/4 for i in range(1,len(L)-1)]+[L[-1]]
+    if OPT.get('nbdbg'): print('NB',[tuple(round(v,3) for v in q) for q in L+[mid]])
+    return L+[mid]+[Vector((-q.x,q.y,q.z)) for q in reversed(L)]
+
+def _set_tube(o,P,closed=False,rnd=0.03):
+    """polyline P with its corners rounded over rnd metres"""
+    P=[Vector(q) for q in P]; n=len(P); Q=[]
+    for i,q in enumerate(P):
+        if not closed and i in (0,n-1): Q.append(q); continue
+        a,b=P[i-1]-q,P[(i+1)%n]-q; ra=min(rnd,a.length*0.45); rb=min(rnd,b.length*0.45); A=q+a.normalized()*ra; B=q+b.normalized()*rb
+        for k in range(5): t=k/4; Q.append(A*(1-t)**2+q*2*t*(1-t)+B*t*t)
+    cu=o.data
+    if len(cu.splines)!=1 or len(cu.splines[0].points)!=len(Q): cu.splines.clear(); sp=cu.splines.new('POLY'); sp.points.add(len(Q)-1); sp.use_cyclic_u=closed
+    for pt,q in zip(cu.splines[0].points,Q): pt.co=(q.x,q.y,q.z,1.0)
+    cu.update_tag()
+
+def _tube(name,r,m):
+    """soft tube along a smooth line; the points are set every frame with _set_tube"""
+    cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=4; cu.use_fill_caps=True; o=bpy.data.objects.new(name,cu); bpy.context.scene.collection.objects.link(o); cu.materials.append(m); return o
+
 def _head_strap(name,c,n,m,width=0.026,arc=None,off=0.004):
     """strap fitted to the head: the outline of the head (skin and hair, rest pose) in the plane through c with normal n, swept to a flat
     band; arc = (from, to) degrees keeps a part of the loop (0 = forward, 90 = up or left). The mesh is in rest coordinates: set matrix_world = tf('head')"""
@@ -204,7 +235,7 @@ def band_good_morning():
     # neck; keeping the legs nearly straight and the back flat, extend the hips to stand almost upright, then hinge back down
     OPT.setdefault('pronfix',1)
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),('adductor magnus','longissimus','iliocostalis','multifidus'),through=ERECT)
-    st={k:cyl('bgm'+k,(0,0,0),(0,0,1),0.009,BANDM) for k in ('L','R','L2','R2','L3','R3','n','f')}
+    tb=_tube('bgm',OPT.get('nb_r',0.009),BANDM); NP=_neck_path()
     def pose(p):
         e=1.0-smooth(p); reset(); pz=0.83-0.05*e; py=Y0+0.02+0.17*e
         rot('pelvis',R(4+66*e),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-8-6*e),'X')
@@ -213,11 +244,10 @@ def band_good_morning():
         nk={sgn:Tc@Vector((sgn*0.075,0.065,1.47)) for sgn in (1,-1)}; sp={sgn:Tc@Vector((sgn*0.13,-0.03,1.515)) for sgn in (1,-1)}
         ft={sgn:Vector((sgn*0.07,Y0-0.13,0.012)) for sgn in (1,-1)}
         for sgn,s in ((1,'L'),(-1,'R')): fi[sgn],g[s]=_collar_grip(sgn,s,Tc,R3,sp[sgn])
-        return dict(g=g,nk=nk,ft=ft,sp=sp,fi=fi)
+        return dict(g=g,ft=ft,fi=fi,Tc=Tc.copy())
     def update(st_,p):
-        nk,ft,sp,fi=st_['nk'],st_['ft'],st_['sp'],st_['fi']
-        for sgn,s in ((1,'L'),(-1,'R')): setcyl(st[s],ft[sgn],fi[sgn]); setcyl(st[s+'2'],fi[sgn],sp[sgn]); setcyl(st[s+'3'],sp[sgn],nk[sgn])
-        setcyl(st['n'],nk[1],nk[-1]); setcyl(st['f'],ft[1],ft[-1])
+        en,fi,Tc=st_['ft'],st_['fi'],st_['Tc']; nk=[Tc@q for q in NP]      # one continuous band: anchor -> left fist -> over the shoulder, round the back of the neck -> right fist -> anchor
+        _set_tube(tb,[en[1],fi[1]]+nk+[fi[-1],en[-1]],closed=True)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('bg_cam',((2.75,Y0-1.65,1.40),(0.0,Y0+0.10,0.90),38))))
 
 @ex
@@ -234,15 +264,23 @@ def suspended_reverse_crunch():
         hip=(PB['thighL'].head+PB['thighR'].head)/2
         if 'a0' not in C_: Ll=(PB['thighL'].bone.length+PB['shinL'].bone.length)*0.985; C_['a0']=hip.y+math.sqrt(max(0.0,Ll**2-(hip.z-AZ)**2))
         ay=C_['a0']+(S.y+OPT.get('sr_a1',0.50)-C_['a0'])*e
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.09,ay,AZ),(sgn*0.05,0.1,-1.0),(sgn*0.02,0.55,-0.83))      # feet hooked in the handles, toes down
+        if 'A' not in C_: C_['A']=Vector((0,(C_['a0']+S.y+OPT.get('sr_a1',0.50))/2+0.10,2.45))      # anchor above the middle of the stroke
+        az=C_.get('z',AZ)
+        for it in range(8):      # straps of constant length: the feet swing on a circle round the anchor
+            for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.09,ay,az),(sgn*0.05,0.1,-1.0),(sgn*0.02,0.55,-0.83))
+            upd(); q=PB['footL'].head.lerp(PB['toeL'].head,0.55)+Vector((0,0,-0.035)); D=(q-C_['A']-Vector((0.08,0,0))).length
+            if 'L' not in C_: C_['L']=D
+            if abs(D-C_['L'])<0.0005: break
+            az+=D-C_['L']
+        C_['z']=az
+        if OPT.get('strap'): print('STRAP',round(p,3),round(az,3),round(D,4))
         for sgn,s in ((1,'L'),(-1,'R')): _palm(s,sgn,sgn*0.22,S.y-0.01,0.05,(0.5,1.0,0.35),pd=(0,0.6,-0.8))
         hd={}
         for s in 'LR':
             a=PB['foot'+s].head; b=PB['toe'+s].head; hd[s]=a.lerp(b,0.55)+Vector((0,0,-0.035))      # handle cradles the front of the foot
-        if 'A' not in C_: C_['A']=Vector((0,ay+OPT.get('sr_ay',0.25),2.45))      # anchor high above, a little behind the feet
         return dict(hd=hd)
     def update(st_,p):
-        for sgn,s in ((1,'L'),(-1,'R')): _trx_set(H[s],st_['hd'][s],(1,0,0),C_['A']+Vector((sgn*0.08,0,0)),0.18)
+        for sgn,s in ((1,'L'),(-1,'R')): _trx_set(H[s],st_['hd'][s],(1,0,0),C_['A']+Vector((sgn*0.08,0,0)),0.36,0.078)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sr_cam',((2.45,Y0-1.65,1.35),(0.0,Y0+0.30,0.55),44))))
 
 @ex
@@ -294,10 +332,10 @@ def suspended_split_squat():
         for it in range(8):
             reset(); pz=OPT.get('ss2_z0',0.74)-OPT.get('ss2_dz',0.26)*e; move('pelvis',(0,Y0+0.08+0.04*e,pz)); spine(4+8*e); rot('neck',R(-5-5*e),'X')
             leg('L',1,(0.11,Y0-OPT.get('ss2_fy',0.36),0.075),(0.1,-1,0.2),(0.06,-0.93,-0.36))
-            leg('R',-1,(-0.11,ry,rz),(0,-0.5,-1),(0,0.80,-0.60)); aim('toeR',(0,0.95,-0.30)); upd()
+            leg('R',-1,(-0.11,ry,rz),(0,-0.5,-1),(0,0.93,-0.36)); aim('toeR',(0,1,-0.05)); upd()
             a=PB['footR'].head; b=PB['toeR'].head; n=(b-a).cross(Vector((1,0,0))).normalized()
-            if n.z<0: n=-n
-            hd=a.lerp(b,0.45)+n*0.035
+            if n.z>0: n=-n
+            hd=a.lerp(b,OPT.get('ss2_h',0.55))+n*OPT.get('ss2_n',0.052)
             if 'A' not in C_: C_['A']=Vector((-0.11,hd.y+OPT.get('ss2_ay',0.12),2.40)); C_['L']=(hd-C_['A']).length
             er=(hd-C_['A']).length-C_['L']
             if abs(er)<0.0005: break
@@ -306,6 +344,6 @@ def suspended_split_squat():
         if OPT.get('strap'): print('STRAP',round(p,3),round(rz,3),round((hd-C_['A']).length,4))
         for sgn,s in ((1,'L'),(-1,'R')): _waist_hand(s,sgn)
         return dict(hd=hd)
-    def update(st_,p): _trx_set(H['R'],st_['hd'],(1,0,0),C_['A'],0.16)
+    def update(st_,p): _trx_set(H['R'],st_['hd'],(1,0,0),C_['A'],0.36,0.078)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('ss2_cam',((2.85,Y0-1.25,1.30),(0.0,Y0+0.15,0.80),36))))
 
