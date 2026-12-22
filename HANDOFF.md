@@ -526,6 +526,8 @@
 > `lying-face-down-plate-neck`, `side-to-side-chins`, `band-good-morning`, `suspended-reverse-crunch`, `suspended-fallout`, `suspended-split-squat`.
 > **v56, партія 48 (anim-v77):** `crucifix`, `isometric-chest-squeezes`, `overhead-slam`, `supine-chest-throw`, `kneeling-arm-drill`,
 > `handstand-push-ups`, `platform-hamstring-slides`, `seated-head-harness-neck`, `speed-band-overhead-triceps`, `band-prone-pull-apart`.
+> **v56, партія 49 (anim-v78):** `weighted-jump-squat`, `decline-cg-bench-skull`, `band-good-morning-pull-through`, `smith-machine-pistol-squat`, `otis-up`,
+> `cable-seated-lateral-raise`, `decline-reverse-crunch`, `weighted-situps-bands`, `landmine-180s`, `battling-ropes`.
 
 ---
 
