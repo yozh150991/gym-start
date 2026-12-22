@@ -524,6 +524,8 @@
 > `exercise-ball-crunch`, `push-ups-feet-on-ball`, `exercise-ball-pull-in`, `ball-leg-curl`.
 > **v56, партія 47 (anim-v76):** `physioball-hip-bridge`, `weighted-ball-hyperextension`, `floor-glute-ham-raise`, `lying-face-up-plate-neck`,
 > `lying-face-down-plate-neck`, `side-to-side-chins`, `band-good-morning`, `suspended-reverse-crunch`, `suspended-fallout`, `suspended-split-squat`.
+> **v56, партія 48 (anim-v77):** `crucifix`, `isometric-chest-squeezes`, `overhead-slam`, `supine-chest-throw`, `kneeling-arm-drill`,
+> `handstand-push-ups`, `platform-hamstring-slides`, `seated-head-harness-neck`, `speed-band-overhead-triceps`, `band-prone-pull-apart`.
 
 ---
 
