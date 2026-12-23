@@ -471,3 +471,9 @@ side_jackknife (`_on_side`, `_hand_head`), ab_crunch_machine (два важел�
 на рейках), jefferson_squats (гриф між ногами, хват 0.19 / 0.22), one_arm_incline_lateral_raise, cable_russian_twists (плечі піднімаються на 5 см
 під час повороту, інакше м'яч входить у лопатку), iron_cross, chain_handle_extension (ланки лягають спіраллю на підлогу), bodyweight_flyes
 (грифи котяться без ковзання).
+
+## 23.12 — партія 52 (anim-v82, 518 відео)
+band_prone_lat_pulldown / band_prone_one_arm_lat_pulldown (гума йде над головою: кисті спершу вгору на 0.20–0.22, тоді назад; tw 165),
+band_chest_fly_bent_over (зап'ястки перехрещуються, ліва вище на 5 см), chain_press (`_chain_set`; кисті ширше плечей, інакше ланцюг іде
+крізь плече), rickshaw_deadlift (рама цілком, `_side_dead`), anti_gravity_press, squat_with_plate_movers, downward_facing_balance,
+bodyweight_mid_row, cat_stretch. Вправи із саньми не роблю: на зворотному ході трос мав би штовхати сані.

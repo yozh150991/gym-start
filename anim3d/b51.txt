@@ -1,0 +1,10 @@
+band_prone_lat_pulldown|Тяга гуми до пояса лежачи на животі|ps41.txt|pull
+band_prone_one_arm_lat_pulldown|Тяга гуми однією рукою лежачи на животі|ps41.txt|pull
+band_chest_fly_bent_over|Зведення рук з гумою в нахилі|ps41.txt|pull
+chain_press|Жим з ланцюгами|ps41.txt|pull
+rickshaw_deadlift|Станова тяга з рамою рикші|ps41.txt|pull
+anti_gravity_press|Антигравітаційний жим|ps41.txt|pull
+squat_with_plate_movers|Присідання з млинцем під стопою|ps41.txt|pull
+downward_facing_balance|Баланс на фітболі лежачи на животі|ps41.txt|pull
+bodyweight_mid_row|Підтягування під перекладиною з підібраними ногами|ps41.txt|pull
+cat_stretch|Розтяжка кішка|ps41.txt|pull
