@@ -477,3 +477,8 @@ band_prone_lat_pulldown / band_prone_one_arm_lat_pulldown (гума йде на�
 band_chest_fly_bent_over (зап'ястки перехрещуються, ліва вище на 5 см), chain_press (`_chain_set`; кисті ширше плечей, інакше ланцюг іде
 крізь плече), rickshaw_deadlift (рама цілком, `_side_dead`), anti_gravity_press, squat_with_plate_movers, downward_facing_balance,
 bodyweight_mid_row, cat_stretch. Вправи із саньми не роблю: на зворотному ході трос мав би штовхати сані.
+
+## 23.12 — партія 53 (anim-v83, 528 відео): розтяжки
+childs_pose, pelvic_tilt_into_bridge, kneeling_hip_flexor, standing_toe_touches, standing_lateral_stretch, seated_floor_hamstring_stretch,
+hamstring_90_90, front/side_leg_raises (`_leg_swing`, `_chair`), rear_leg_raises. Червоним показано м'яз, що розтягується.
+Помічники: `_kneel_shin`, `_palms_mat`, `_hand_head`; `_flat_palm` отримав параметр `via`.

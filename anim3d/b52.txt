@@ -1,0 +1,10 @@
+childs_pose|Поза дитини|ps41.txt|pull
+pelvic_tilt_into_bridge|Нахил таза з переходом у місток|ps41.txt|pull
+kneeling_hip_flexor|Розтягування згиначів стегна на колінах|ps41.txt|pull
+standing_toe_touches|Нахили до носків стоячи|ps41.txt|pull
+standing_lateral_stretch|Бічне розтягування стоячи|ps41.txt|pull
+seated_floor_hamstring_stretch|Розтягування задньої поверхні стегна сидячи на підлозі|ps41.txt|pull
+hamstring_90_90|Розтягування задньої поверхні стегна 90 на 90|ps41.txt|pull
+front_leg_raises|Махи ногою вперед|ps41.txt|pull
+side_leg_raises|Підйом ноги вбік стоячи|ps41.txt|pull
+rear_leg_raises|Підйом ноги назад|ps41.txt|pull

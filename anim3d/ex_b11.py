@@ -48,10 +48,10 @@ def _thumb_round(s,A,ZU,rh=0.015,phi=75.0,zlo=0.012):
     if t.dot(ka)<0: t=-t
     ph=math.radians(phi); T=Az+(r*math.cos(ph)+t*math.sin(ph))*(rh+0.011)
     e=ik2(S1,T,t1.bone.length,PB['thumb2'+s].bone.length,r); aim('thumb1'+s,e-S1); aim('thumb2'+s,T-PB['thumb2'+s].head); upd()
-def _flat_palm(s,sgn,W,hd,pn,dist,pole,pdir,iters=6,bar=None,roll=0.0):
+def _flat_palm(s,sgn,W,hd,pn,dist,pole,pdir,iters=6,bar=None,roll=0.0,via=None):
     """palm flat on a surface: wrist at W (moved along -pn until the palm touches), hand aimed along hd, palm normal = pn"""
     for _ in range(iters):
-        arm(s,sgn,W,pole,pdir,curl=FLAT,grab=False,bar=bar,roll=roll)      # bar = the final knuckle line: the forearm turns so the wrist only extends (no twist hidden in the wrist)
+        arm(s,sgn,W,pole,pdir,curl=FLAT,grab=False,bar=bar,roll=roll,via=via)      # bar = the final knuckle line: the forearm turns so the wrist only extends (no twist hidden in the wrist)
         aim('hand'+s,hd); upd()
         ka_,u_,w_=hand_frame(s); bd=(PB['hand'+s].tail-PB['hand'+s].head).normalized()
         w2=(w_-w_.dot(bd)*bd).normalized(); wp=(pn-pn.dot(bd)*bd).normalized(); rot('hand'+s,math.atan2(bd.dot(w2.cross(wp)),w2.dot(wp)),bd); upd()
