@@ -115,7 +115,7 @@ def hamstring_90_90():
     activate(('long head of biceps femoris left','short head of biceps femoris left','semitendinosus left','semimembranosus left'),('gastrocnemius&left',))
     def pose(p):
         e=smooth(p); supine(0.135,YH); aim('neck',(0,1,0.25)); aim('head',(0,1,0.25)); hR=PB['thighR'].head.copy(); leg('R',-1,(hR.x-0.02,hR.y-0.82,0.075),(0,0,1),(-0.08,-0.42,0.90))
-        aim('thighL',(0.03,OPT.get('hn_t',-0.06),1)); k=R(90+OPT.get('hn_k',-82)*e); aim('shinL',(0,-math.sin(k),math.cos(k))); f=k-R(-82) ; aim('footL',(0,-math.sin(k)*math.cos(R(80))-math.cos(k)*math.sin(R(80)),math.cos(k)*math.cos(R(80))-math.sin(k)*-math.sin(R(80))))
+        aim('thighL',(0.03,OPT.get('hn_t',-0.06),1)); k=R(90+OPT.get('hn_k',-82)*e); aim('shinL',(0,-math.sin(k),math.cos(k))); f=k-R(80); aim('footL',(0,-math.sin(f),math.cos(f)))      # toes toward the head the whole way (the old formula turned the foot backward at the top)
         hp=PB['thighL'].head.copy(); kn=PB['shinL'].head.copy(); u=(kn-hp).normalized()
         for sgn,s in ((1,'L'),(-1,'R')):
             c=hp.lerp(kn,OPT.get('hn_c',0.70)); w=c+Vector((sgn*(OPT.get('hn_x',0.128) if s=='L' else 0.148),OPT.get('hn_y',0.075),0)); hd=Vector((-sgn*0.35,-0.90,0.10)).normalized(); n=Vector((-sgn*0.90,-0.35,0)).normalized()

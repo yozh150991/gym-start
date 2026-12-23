@@ -1,0 +1,11 @@
+hamstring_90_90|Розтягування задньої поверхні стегна 90 на 90|ps41.txt|pull
+arm_circles|Кругові рухи руками|ps64c.txt|cycle2
+shoulder_circles|Кругові рухи плечима|ps64c.txt|cycle2
+standing_hip_circles|Кола стегном стоячи|ps64c.txt|cycle2
+torso_rotation|Скручування корпуса з мячем|ps41.txt|pull
+toe_touchers|Дотягування до носків|ps41.txt|pull
+dynamic_back_stretch|Динамічне розтягування спини|ps41.txt|pull
+standing_soleus_and_achilles_stretch|Розтягування камбалоподібного мяза та ахіллового сухожилля стоячи|ps41.txt|pull
+upper_back_stretch|Розтяжка верхньої частини спини|ps41.txt|pull
+the_straddle|Розтяжка сидячи з розведеними ногами|ps41.txt|pull
+standing_pelvic_tilt|Нахил таза стоячи|ps41.txt|pull

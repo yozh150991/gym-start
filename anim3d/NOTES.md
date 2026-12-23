@@ -490,3 +490,7 @@ shoulder_stretch, side_neck_stretch, calf_stretch_hands_against_wall (стіна
 ## 24.12 — партія 55 (anim-v85, 548 відео)
 upward_stretch, shoulder_raise, elbows_back, dynamic_chest_stretch, standing_hip_flexors, scissor_kick і hip_circles_prone (cycle2),
 hamstring_stretch (ремінь — `_tube` навколо подушечки стопи), runners_stretch, sit_squats.
+
+## 23.12 — партія 56 (anim-v86, 558 відео)
+arm_circles, shoulder_circles, standing_hip_circles (cycle2), torso_rotation (`_ball_hands` з фітболом r 0.235), toe_touchers, dynamic_back_stretch,
+standing_soleus_and_achilles_stretch, upper_back_stretch, the_straddle, standing_pelvic_tilt. Перероблено hamstring_90_90 (стопа).
