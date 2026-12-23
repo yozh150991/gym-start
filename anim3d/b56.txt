@@ -1,0 +1,10 @@
+elbow_circles|Кругові рухи ліктями|ps64c.txt|cycle2
+knee_circles|Кругові рухи колінами|ps64c.txt|cycle2
+windmills|Вітряки|ps64c.txt|cycle2
+chin_to_chest_stretch|Розтяжка шиї з підборіддям до грудей|ps41.txt|pull
+knee_across_the_body|Коліно впоперек тіла|ps41.txt|pull
+seated_calf_stretch|Розтягування литок сидячи|ps41.txt|pull
+tricep_side_stretch|Розтягування трицепса збоку|ps41.txt|pull
+groin_and_back_stretch|Розтягування пахвинної ділянки та спини|ps41.txt|pull
+one_arm_against_wall|Розтягування найширших мязів спини однією рукою об стіну|ps41.txt|pull
+standing_biceps_stretch|Розтягування біцепсів стоячи|ps41.txt|pull

@@ -494,3 +494,7 @@ hamstring_stretch (ремінь — `_tube` навколо подушечки с
 ## 23.12 — партія 56 (anim-v86, 558 відео)
 arm_circles, shoulder_circles, standing_hip_circles (cycle2), torso_rotation (`_ball_hands` з фітболом r 0.235), toe_touchers, dynamic_back_stretch,
 standing_soleus_and_achilles_stretch, upper_back_stretch, the_straddle, standing_pelvic_tilt. Перероблено hamstring_90_90 (стопа).
+
+## 24.12 — партія 57 (anim-v87, 568 відео)
+elbow_circles, knee_circles, windmills (cycle2), chin_to_chest_stretch, groin_and_back_stretch (`_clasp_head`), knee_across_the_body, seated_calf_stretch,
+tricep_side_stretch, one_arm_against_wall, standing_biceps_stretch.
