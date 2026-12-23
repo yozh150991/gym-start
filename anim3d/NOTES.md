@@ -482,3 +482,7 @@ bodyweight_mid_row, cat_stretch. Вправи із саньми не роблю:
 childs_pose, pelvic_tilt_into_bridge, kneeling_hip_flexor, standing_toe_touches, standing_lateral_stretch, seated_floor_hamstring_stretch,
 hamstring_90_90, front/side_leg_raises (`_leg_swing`, `_chair`), rear_leg_raises. Червоним показано м'яз, що розтягується.
 Помічники: `_kneel_shin`, `_palms_mat`, `_hand_head`; `_flat_palm` отримав параметр `via`.
+
+## 24.12 — партія 54 (anim-v84, 538 відео): розтяжки
+hug_knees_to_chest, one_knee_to_chest, ankle_on_the_knee (`_thigh_hands`; ліва рука йде між ногами), triceps_stretch (`via` вперед, без hinge),
+shoulder_stretch, side_neck_stretch, calf_stretch_hands_against_wall (стіна на 0.59), middle_back_stretch, overhead_stretch, lower_back_curl.
