@@ -498,3 +498,7 @@ standing_soleus_and_achilles_stretch, upper_back_stretch, the_straddle, standing
 ## 24.12 — партія 57 (anim-v87, 568 відео)
 elbow_circles, knee_circles, windmills (cycle2), chin_to_chest_stretch, groin_and_back_stretch (`_clasp_head`), knee_across_the_body, seated_calf_stretch,
 tricep_side_stretch, one_arm_against_wall, standing_biceps_stretch.
+
+## 24.12 — партія 58 (anim-v88, 578 відео)
+wrist_circles, ankle_circles, iron_crosses_stretch (cycle2), standing_gastrocnemius_calf_stretch, dancers_stretch, olympic_squat, chair_lower_back_stretch,
+chair_leg_extended_stretch (`_seat_chair`), kneeling_forearm_stretch, intermediate_groin_stretch (`_tube` навколо стопи).
