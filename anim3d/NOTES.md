@@ -506,3 +506,7 @@ chair_leg_extended_stretch (`_seat_chair`), kneeling_forearm_stretch, intermedia
 ## 24.12 — партія 59 (anim-v89, 588 відео)
 leg_up_hamstring_stretch, it_band_and_glute_stretch, seated/standing_hamstring_and_calf_stretch, peroneals_stretch, posterior_tibialis_stretch (`_band_ankle`),
 snatch_pull, crossover_reverse_lunge, seated_overhead_stretch, chest_and_front_of_shoulder_stretch (палиця).
+
+## 24.12 — партія 60 (anim-v90, 598 відео)
+push_press_behind_the_neck, double_kettlebell_jerk і power_jerk (cycle1, 96 кадрів, `_keys`), bent_press, spider_crawl (cycle2), looking_at_ceiling,
+chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stretch, side_wrist_pull.

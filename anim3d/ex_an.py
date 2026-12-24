@@ -666,6 +666,7 @@ for i,p in enumerate(PS):
     if OPT.get('hddbg'): print('HD',i,round(p,4),{s_:(tuple(round(x,3) for x in PB['hand'+s_].head),tuple(round(x,3) for x in PB['middle1'+s_].head),tuple(round(x,3) for x in PB['index0'+s_].head)) for s_ in 'LR'})      # wrist, middle knuckle, index base: hands sliding
     if OPT.get('shdbg'): print('SH',i,round(p,4),tuple(round(x,3) for x in PB['upperL'].head),tuple(round(x,3) for x in PB['pelvis'].head),tuple(round(x,3) for x in PB['head'].head))
     if OPT.get('jdbg'): print('JT',i,round(p,4),{s_:(tuple(round(x,3) for x in PB['fore1'+s_].head),tuple(round(x,3) for x in PB['hand'+s_].head),tuple(round(x,3) for x in PB['shin'+s_].head),tuple(round(x,3) for x in PB['foot'+s_].head)) for s_ in 'LR'})      # elbow, wrist, knee, ankle per frame: find sudden jumps
+    if OPT.get('jdbg'): print('EL %.2f'%p,{s_:round(180-math.degrees((PB['fore1'+s_].head-PB['upper'+s_].head).angle(PB['hand'+s_].head-PB['fore1'+s_].head))) for s_ in 'LR'})      # elbow angle, 180 = straight
     if OPT.get('ftdbg'): print('FT',i,p,{s_:(round(PB['foot'+s_].head.z,3),round(PB['toe'+s_].head.z,3),round(PB['toe'+s_].tail.z,3)) for s_ in 'LR'})      # ankle, ball, toe-tip heights: feet lifting off the floor
     if OPT.get('jdbg')==2:
         upd(); M=rig.matrix_world

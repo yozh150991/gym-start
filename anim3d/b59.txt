@@ -1,0 +1,10 @@
+push_press_behind_the_neck|Швунг жимовий із-за голови|ps41.txt|pull
+double_kettlebell_jerk|Поштовх двох гир|ps96c.txt|cycle1
+power_jerk|Швунг штовховий|ps96c.txt|cycle1
+bent_press|Bent press з гирею|ps41.txt|pull
+spider_crawl|Повзання павука|ps64c.txt|cycle2
+looking_at_ceiling|Погляд на стелю|ps41.txt|pull
+chair_upper_body_stretch|Розтяжка верхньої частини тіла на стільці|ps41.txt|pull
+on_your_side_quad_stretch|Розтягування квадрицепса лежачи на боці|ps41.txt|pull
+standing_elevated_quad_stretch|Розтягування квадрицепса стоячи з опорою ноги|ps41.txt|pull
+side_wrist_pull|Бокова розтяжка із тягою за запястя|ps41.txt|pull
