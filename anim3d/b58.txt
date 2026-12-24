@@ -1,0 +1,10 @@
+leg_up_hamstring_stretch|Розтягування задньої поверхні стегна з піднятою ногою|ps41.txt|pull
+it_band_and_glute_stretch|Розтяжка здухвинно-великогомілкового тракту та сідниць|ps41.txt|pull
+seated_hamstring_and_calf_stretch|Розтягування задньої поверхні стегна та литки сидячи|ps41.txt|pull
+standing_hamstring_and_calf_stretch|Розтягування задньої поверхні стегна та литки стоячи|ps41.txt|pull
+peroneals_stretch|Розтягування малогомілкових мязів|ps41.txt|pull
+posterior_tibialis_stretch|Розтягування заднього великогомілкового мяза|ps41.txt|pull
+snatch_pull|Ривкова тяга|ps41.txt|pull
+crossover_reverse_lunge|Зворотний випад з поворотом корпуса|ps41.txt|pull
+seated_overhead_stretch|Розтягування над головою сидячи|ps41.txt|pull
+chest_and_front_of_shoulder_stretch|Розтяжка грудей і передньої частини плечей|ps41.txt|pull

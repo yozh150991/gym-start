@@ -502,3 +502,7 @@ tricep_side_stretch, one_arm_against_wall, standing_biceps_stretch.
 ## 24.12 — партія 58 (anim-v88, 578 відео)
 wrist_circles, ankle_circles, iron_crosses_stretch (cycle2), standing_gastrocnemius_calf_stretch, dancers_stretch, olympic_squat, chair_lower_back_stretch,
 chair_leg_extended_stretch (`_seat_chair`), kneeling_forearm_stretch, intermediate_groin_stretch (`_tube` навколо стопи).
+
+## 24.12 — партія 59 (anim-v89, 588 відео)
+leg_up_hamstring_stretch, it_band_and_glute_stretch, seated/standing_hamstring_and_calf_stretch, peroneals_stretch, posterior_tibialis_stretch (`_band_ankle`),
+snatch_pull, crossover_reverse_lunge, seated_overhead_stretch, chest_and_front_of_shoulder_stretch (палиця).
