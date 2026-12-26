@@ -623,6 +623,7 @@ for _bf in sorted(_glob.glob(sys.argv[1].rsplit('/',1)[0]+'/ex_b[0-9]*.py')): ex
 # ================================================================== run
 MODEL_DIR=sys.argv[1].rsplit('/',1)[0]
 if OPT.get('check'): exec(open(MODEL_DIR+'/collide.py').read())
+CALF={}
 def calf_weights():
     """anat.blend carries a stray island of thigh weight (up to 0.25) on the calves at z 0.253..0.275: the calf tore open there whenever the knee bent. Give it back to the shin"""
     me=body.data; n=len(me.vertices); co=np.zeros(n*3,np.float32); me.vertices.foreach_get('co',co); z=co[2::3]
@@ -632,7 +633,7 @@ def calf_weights():
             t_=[g.weight for g in me.vertices[i].groups if g.group==T]
             if t_: rem.append(i); add.setdefault(round(t_[0],3),[]).append(i)
         for w_,ids in add.items(): gs.add(ids,w_,'ADD')
-        if rem: gt.remove(rem)
+        if rem: gt.remove(rem); CALF[s_]=(np.array([i for l_ in add.values() for i in l_]),np.array([w_ for w_,l_ in add.items() for _ in l_]))
 if OPT.get('calffix',1): calf_weights()
 E=EXS[EX](); _c=OPT.get('cam'); _d=OPT.get('camd')
 if 'pv' in OPT: body.modifiers['arm'].use_deform_preserve_volume=bool(OPT['pv'])      # dual-quaternion skinning on/off (test)
@@ -697,6 +698,13 @@ for i,p in enumerate(PS):
             ua=(E__-S_).normalized(); fa=(W_-E__).normalized()
             print('ELB %.2f %s elev %.0f flex %.0f elbow-sh %+.3f elbow-wrist %+.3f wrist-fwd %.3f'%(p,s_,math.degrees(ua.angle(Vector((0,0,-1)))),math.degrees(ua.angle(fa)),E__.z-S_.z,E__.z-W_.z,S_.y-W_.y))
     if OPT.get('hdbg'): print('HINGE %.2f '%p+' '.join('%s need %.0f applied %.0f'%(k,v[0],v[1]) for k,v in sorted(HG.items())))
+    if OPT.get('calfscore'):      # how visible the old calf tear was in this shot: sum of pixel shifts over the camera-facing torn vertices
+        upd(); sc=0.0
+        for s_ in 'LR':
+            i_,w_=CALF[s_]; b1=PB['thigh'+s_]; b2=PB['shin'+s_]; M1=np.array(rig.matrix_world@b1.matrix@b1.bone.matrix_local.inverted()); M2=np.array(rig.matrix_world@b2.matrix@b2.bone.matrix_local.inverted())
+            P_=np.array([tuple(body.data.vertices[int(i)].co)+(1,) for i in i_]); N_=np.array([tuple(body.data.vertices[int(i)].normal) for i in i_]); A_=P_@M1.T; B_=P_@M2.T; D_=(A_-B_)[:,:3]*w_[:,None]; n_=N_@M2[:3,:3].T
+            v_=np.array(S.camera.matrix_world.translation)-B_[:,:3]; r_=np.linalg.norm(v_,axis=1); v_=v_/r_[:,None]; f_=np.maximum(0,(n_*v_).sum(1)); t_=D_-(D_*v_).sum(1)[:,None]*v_; sc+=float((f_*np.linalg.norm(t_,axis=1)/r_*S.camera.data.lens/36*640).sum())
+        print('CALF %s %.2f %.0f'%(EX,p,sc)); continue
     if OPT.get('dry'): continue      # pose only (twist / grip diagnostics), no render, no collision pass
     if OPT.get('check'):
         hb_=body.hide_viewport; body.hide_viewport=False; upd(); collide('%s p=%.2f'%(EX,p)); OPT.get('box') and inbox(EX,*OPT['box']); OPT.get('hole') and fist_hole('%s p=%.2f'%(EX,p)); body.hide_viewport=hb_; continue      # check mode also poses with the body hidden (push-up palm solvers re-evaluate the mesh on every step) and shows it only for the collision pass

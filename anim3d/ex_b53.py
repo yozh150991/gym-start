@@ -61,7 +61,7 @@ def triceps_stretch():
         W=c-hd*0.070; arm('R',-1,W,tuple(T3@Vector((-1.0,OPT.get('ts_py',0.30),OPT.get('ts_pz',0.25)))),tuple(-out),curl=(0.35,0.50,0.30),grab=False,bar=tuple(hd.cross(out)),via=(-0.8,-0.6,0.1),hinge=1); _orient('R',hd,-out)
         if OPT.get('tsdbg'): print('TS %.2f'%p,'E',tuple(round(v,3) for v in E_),'reach R %.3f'%(W-PB['upperR'].head).length,'miss %.3f'%(W-PB['handR'].head).length)
         return {}
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('ts_cam',((1.25,Y0+2.15,1.85),(0.0,Y0,1.36),45))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('ts_cam',((1.45,Y0-2.10,1.65),(0.03,Y0,1.40),50))))
 
 @ex
 def shoulder_stretch():
