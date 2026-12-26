@@ -150,7 +150,7 @@ def rack_pull():
     def pose(p):
         e=E0+(1-E0)*smooth(p)      # deadlift kinematics from the pin height up
         pz=0.52+0.295*e; py=Y0+0.20*(1-e); reset(); zb=0.225*(1-e)+0.73*e
-        rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+OPT.get('rk_sd',0.555)-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-28*(1-e)),'X')
+        rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+OPT.get('rk_sd',0.572)-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-28*(1-e)),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.14,Y0-0.03,0.068),(sgn*0.10,-1,0.05),(sgn*0.10,-0.93,-0.36))
         z=zb; y=(Y0-0.115)*(1-e)+(Y0-0.165)*e-0.035*math.sin(math.pi*e)
         for s_ in 'LR':

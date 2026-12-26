@@ -15,15 +15,15 @@ def band_prone_lat_pulldown():
     # the torso ("into the pockets"), the band travelling over the head to shoulder level, chest up, return slowly
     OPT.setdefault('pronfix',1); YH=Y0+0.10; floor_mat(YH+0.20,2.30)
     activate(('latissimus dorsi',),('rhomboid','transverse part of&trapezius','teres major','biceps brachii','brachialis'))
-    bnd=cyl('bpl',(0,0,0),(0,0,1),0.009,BANDM)
+    OPT.setdefault('hinge',1); bnd=cyl('bpl',(0,0,0),(0,0,1),0.009,BANDM)
     def pose(p):
         e=p; _prone_lie(YH,12*e,OPT.get('bp_nk',2))
         for sgn,s in ((1,'L'),(-1,'R')): _clav(s,sgn,OPT.get('bp_ret',10)*e,-6*e)
         R3=tf('chest').to_3x3(); g={}; up=(R3@Vector((0,0,1))).normalized(); xs=(R3@Vector((1,0,0))).normalized(); bk=(R3@Vector((0,1,0))).normalized()
-        lf=OPT.get('bp_z0',0.05)+(OPT.get('bp_z1',0.22)-OPT.get('bp_z0',0.05))*smooth(min(1.0,e/0.5))
+        lf=OPT.get('bp_z0',0.05)+(OPT.get('bp_z1',0.135)-OPT.get('bp_z0',0.05))*smooth(min(1.0,e/0.5))
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); w=sh+xs*sgn*(0.12+(OPT.get('bp_x1',0.17)-0.12)*e)+up*(0.53+(OPT.get('bp_u1',0.02)-0.53)*e)+bk*lf
-            po=(xs*sgn*(1.0-0.45*e)-up*(0.2+1.5*e)-bk*(0.25-0.15*e)).normalized(); g[s]=arm(s,sgn,w,po,(-bk-up*0.2).normalized(),bar=tuple(xs),sq=0.03,tw=R(OPT.get('bp_tw',165)))
+            po=(xs*sgn*(1.0-0.30*e)-up*(0.1+1.4*e)-bk*(0.10+0.25*e)).normalized(); g[s]=arm(s,sgn,w,po,(-bk*(1-0.75*e)+up*0.9*e-up*0.2*(1-e)).normalized(),bar=tuple(xs),sq=0.03)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=lambda st_,p:_band_two_fists(bnd,st_['g']),cam=tuple(OPT.get('bp_cam',((1.95,Y0-1.85,1.65),(0.0,Y0+0.22,0.22),45))))
 
@@ -33,15 +33,15 @@ def band_prone_one_arm_lat_pulldown():
     # back, the elbow going to the waist, the torso not turning
     OPT.setdefault('pronfix',1); YH=Y0+0.10; floor_mat(YH+0.20,2.30)
     activate(('latissimus dorsi right',),('rhomboid major right','rhomboid minor right','teres major right','biceps brachii right','brachialis right','transverse part of trapezius right'))
-    bnd=cyl('bpo',(0,0,0),(0,0,1),0.009,BANDM)
+    OPT.setdefault('hinge',1); bnd=cyl('bpo',(0,0,0),(0,0,1),0.009,BANDM)
     def pose(p):
         e=p; _prone_lie(YH,OPT.get('bo_lift',9),OPT.get('bo_nk',8)); _clav('R',-1,OPT.get('bo_ret',12)*e,-6*e)
         R3=tf('chest').to_3x3(); g={}; up=(R3@Vector((0,0,1))).normalized(); xs=(R3@Vector((1,0,0))).normalized(); bk=(R3@Vector((0,1,0))).normalized()
         shL=PB['upperL'].head.copy(); wl=shL+xs*OPT.get('bo_ax',0.10)+up*OPT.get('bo_au',0.53)+bk*OPT.get('bo_ab',0.10); wl.z=max(wl.z,0.06)
-        lf=OPT.get('bo_z0',0.10)+(OPT.get('bo_z1',0.20)-OPT.get('bo_z0',0.10))*smooth(min(1.0,e/0.5)); sh=PB['upperR'].head.copy()
+        lf=OPT.get('bo_z0',0.10)+(OPT.get('bo_z1',0.135)-OPT.get('bo_z0',0.10))*smooth(min(1.0,e/0.5)); sh=PB['upperR'].head.copy()
         w=sh-xs*(0.10+(OPT.get('bo_x1',0.17)-0.10)*e)+up*(0.53+(OPT.get('bo_u1',-0.02)-0.53)*e)+bk*lf; d=(wl-w).normalized()
-        g['L']=arm('L',1,wl,tuple(xs*1.0-up*0.2-bk*0.25),tuple(-bk-up*0.2),bar=tuple(xs),sq=0.03,tw=R(OPT.get('bo_tw',165)))
-        po=(-xs*(1.0-0.45*e)-up*(0.2+1.5*e)-bk*(0.25-0.15*e)).normalized(); g['R']=arm('R',-1,w,tuple(po),tuple(-bk-up*0.2),bar=tuple(xs),sq=0.03,tw=R(OPT.get('bo_tw',165)))
+        g['L']=arm('L',1,wl,tuple(xs*1.0-up*0.2-bk*0.25),tuple(-bk-up*0.2),bar=tuple(xs),sq=0.03)
+        po=(-xs*(1.0-0.30*e)-up*(0.1+1.4*e)-bk*(0.10+0.25*e)).normalized(); g['R']=arm('R',-1,w,tuple(po),tuple(-bk*(1-0.75*e)+up*0.9*e-up*0.2*(1-e)),bar=tuple(xs),sq=0.03)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=lambda st_,p:_band_two_fists(bnd,st_['g']),cam=tuple(OPT.get('bo_cam',((-1.95,Y0-1.85,1.65),(0.0,Y0+0.22,0.22),45))))
 
@@ -138,7 +138,7 @@ def squat_with_plate_movers():
     bb=barbell(0.225,1.05,1); PH_=0.035; pc=(-0.27,Y0-0.10); cyl('spm',(pc[0],pc[1],0.0),(pc[0],pc[1],PH_),0.20,IRON); cyl('spmh',(pc[0],pc[1],0.0),(pc[0],pc[1],PH_+0.001),0.03,BOLT)
     def pose(p):
         e=smooth(p); reset(); pz=0.815-0.34*e; py=Y0+0.02+0.19*e; rot('pelvis',R(4+34*e),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-12*e),'X'); rot('head',R(-6*e),'X')
-        for sgn,s,dz in ((1,'L',0.0),(-1,'R',PH_)): an=(sgn*0.26,Y0-0.04,0.068+dz); leg(s,sgn,an,(sgn*0.65,-1,0.1),(sgn*0.38,-0.85,-0.36))
+        for sgn,s,dz in ((1,'L',0.0),(-1,'R',PH_)): an=(sgn*0.26,Y0-0.04,0.068+dz); leg(s,sgn,an,(sgn*0.65,-1,0.1),(sgn*0.38,-0.85,-0.36)); _foot_level(s)
         Tc=tf('chest'); c=Tc@Vector((0,0.045,1.395)); ax=(Tc.to_3x3()@Vector((1,0,0))).normalized(); g=_bar_back_arms(Tc,c,ax); return dict(g=g,c=c,ax=ax)
     return dict(F=0.0,pose=pose,update=lambda st_,p:place(bb,st_['c'],st_['ax']),cam=tuple(OPT.get('sm_cam',((-2.45,Y0-1.95,1.40),(0.0,Y0+0.08,0.80),36))))
 
@@ -148,16 +148,16 @@ def downward_facing_balance():
     # legs until the body balances level on the ball, lower back
     OPT.setdefault('pronfix',1)
     activate(('gluteus maximus',),('long head of biceps femoris','semitendinosus','semimembranosus','longissimus','iliocostalis','multifidus','rectus abdominis'),through=ERECT)
-    RB_=0.275; bl=_fitball(RB_); YH=Y0; C_={}
+    RB_=OPT.get('db_R',0.232); bl=_fitball(RB_); YH=Y0; C_={}
     def pose(p):
-        e=smooth(p); reset(); t_=OPT.get('db_t0',96)+(OPT.get('db_t1',99)-OPT.get('db_t0',96))*e; rot('pelvis',R(t_),'X'); move('pelvis',(0,YH+OPT.get('db_y',0.16),2*RB_+OPT.get('db_z',0.145)))
-        for b,k in (('spine1',6),('spine2',2),('spine3',-2),('chest',-4)): rot(b,R(k*(1-e)+(k-3)*e),'X')
-        rot('neck',R(-16-8*e),'X'); a=R(OPT.get('db_l0',-56)*(1-e)+OPT.get('db_l1',8)*e); kn=R(OPT.get('db_k0',34)*(1-e)+4*e)
+        e=smooth(p); reset(); t_=OPT.get('db_t0',97)+(OPT.get('db_t1',97)-OPT.get('db_t0',103))*e; rot('pelvis',R(t_),'X'); move('pelvis',(0,YH+OPT.get('db_y',0.16),2*RB_+OPT.get('db_z',0.145)))
+        for b,k in (('spine1',6),('spine2',2),('spine3',-2),('chest',-4)): rot(b,R(k*(1-e)+k*e),'X')
+        rot('neck',R(-16-8*e),'X'); a=R(OPT.get('db_l0',-47)*(1-e)+OPT.get('db_l1',8)*e); kn=R(OPT.get('db_k0',34)*(1-e)+4*e)
         for sgn,s in ((1,'L'),(-1,'R')):
             aim('thigh'+s,(sgn*0.07,math.cos(a),math.sin(a))); sa=a+(kn if e<1 else kn); aim('shin'+s,(sgn*0.02,math.cos(sa),math.sin(sa))); fa=sa-R(80*(1-e)+25*e); aim('foot'+s,(sgn*0.05,math.cos(fa),math.sin(fa))); aim('toe'+s,(0,math.cos(fa-R(0)+R(70*(1-e))),math.sin(fa+R(70*(1-e)))))
         sm=_shmid()
-        if 'HY' not in C_: C_['HY']=sm.y-0.05
-        for sgn,s in ((1,'L'),(-1,'R')): _flat_palm(s,sgn,Vector((sgn*0.24,C_['HY'],0.06)),Vector((sgn*0.10,-1,0)).normalized(),Vector((0,0,-1)),lambda q:q.z-0.022,(sgn*0.8,0.8,0.4),(0,1,0),bar=(1,0,0))
+        if 'HY' not in C_: C_['HY']=sm.y-0.02
+        for sgn,s in ((1,'L'),(-1,'R')): _flat_palm(s,sgn,Vector((sgn*0.21,C_['HY'],0.06)),Vector((sgn*0.10,-1,0)).normalized(),Vector((0,0,-1)),lambda q:q.z-0.022,(sgn*0.8,0.8,0.4),(0,1,0),bar=(1,0,0))
         if OPT.get('dbdbg'): print('DB %.2f toe'%p,[round(PB['toe'+s].tail.z,3) for s in 'LR'],'sh',round(sm.z,3))
         return {}
     def update(st_,p): bl.location=(0,YH+OPT.get('db_by',-0.06),RB_)

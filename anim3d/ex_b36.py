@@ -17,7 +17,7 @@ def deficit_deadlift():
     DH=OPT.get('dd_h',0.05); bb=barbell(0.225,1.05,1); box('dplat',(0,Y0-0.05,DH/2),(0.80,0.62,DH),PAD,None,0.004)
     def pose(p):
         e=smooth(p); pz=DH+(0.52-OPT.get('dd_dz',0.035))*(1-e)+0.815*e; py=Y0+(0.20+OPT.get('dd_dy',0.02))*(1-e); reset(); zb=0.225*(1-e)+(0.73+DH)*e
-        rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+OPT.get('dd_sd',0.555)-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-28*(1-e)),'X')
+        rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+OPT.get('dd_sd',0.572)-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-28*(1-e)),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.14,Y0-0.03,DH+0.068),(sgn*0.10,-1,0.05),(sgn*0.10,-0.93,-0.36))
         z=zb+OPT.get('dd_cz',0.0)*e; y=(Y0-0.115)*(1-e)+(Y0-0.165)*e-0.035*math.sin(math.pi*e)
         for s_ in 'LR':           # the bar slides up the front of the legs, never through them

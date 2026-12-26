@@ -6,7 +6,7 @@ def _clasp_head(pole):
     Th=tf('head'); R3=Th.to_3x3(); M=(_rest('head')+_rest('head','tail'))/2; out=(R3@Vector((0,1,0.05))).normalized()
     for sgn,s in ((1,'L'),(-1,'R')):
         hd=(R3@Vector((-sgn*0.88,0.0,0.40))); hd=(hd-hd.dot(out)*out).normalized(); c=Th@(M+Vector((sgn*OPT.get('ch_x',0.040),OPT.get('ch_y',0.128)+(0.012 if s=='R' else 0.0),OPT.get('ch_z',-0.005)))); W=c+out*0.026-hd*0.065
-        arm(s,sgn,W,tuple(R3@Vector((sgn*pole[0],pole[1],pole[2]))),tuple(-out),curl=(0.14,0.20,0.12),grab=False,bar=tuple(hd.cross(out)),via=(sgn*0.4,-1,0.2)); _orient(s,hd,-out)
+        arm(s,sgn,W,tuple(R3@Vector((sgn*pole[0],pole[1],pole[2]))),tuple(-out),curl=(0.14,0.20,0.12),grab=False,bar=tuple(hd.cross(out)),via=(sgn*0.4,-1,0.2),hinge=OPT.get('ch_hi',1)); _orient(s,hd,-out)
         if OPT.get('chdbg'): print('CHD',s,'miss %.3f'%(W-PB['hand'+s].head).length)
 
 @ex
@@ -34,6 +34,16 @@ def knee_circles():
         _waist_hand('L',1); _waist_hand('R',-1); return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('kc_cam',((1.75,Y0-2.95,1.15),(0.0,Y0,0.82),37))))
 
+def _anchor(C_,base,az):
+    """remember where the shoulders and both ankles lie before the hips roll (base = pose without the roll): only the pelvis and the working leg move after that"""
+    if 'S' not in C_:
+        base(); upd(); C_['S']=_shmid()
+        for s in 'LR': C_[s]=Vector((PB['thigh'+s].head.x+(0.05 if s=='L' else -0.05)*0.8,0,az))
+def _hold(C_,lift=0.0,sx=1):
+    """turn the trunk a little about the shoulder line (hips up by lift) and put the shoulders back on their place"""
+    if lift: rot('pelvis',lift/0.52*sx,'X')
+    upd(); P=PB['pelvis'].head.copy(); move('pelvis',P+C_['S']-_shmid()); upd()
+
 def _roll_low(sgn,w,deg):
     """lying on the back: the hips roll toward the other side (sgn = the leg that crosses), the shoulders stay on the floor"""
     a=-sgn*R(deg)*w; rot('pelvis',a,'Y')
@@ -43,14 +53,14 @@ def _roll_low(sgn,w,deg):
 def windmills():
     # Windmills: on the back, arms straight out to the sides; swing one straight leg up and across the body toward the opposite hand, back, then the other leg
     # (cyclic, 'cycle2')
-    OPT.setdefault('pronfix',1); YH=Y0+0.05; floor_mat(YH-0.02,2.15)
+    OPT.setdefault('pronfix',1); YH=Y0+0.05; floor_mat(YH-0.02,2.15); C_={}
     activate(('gluteus medius','tensor fasciae latae','gluteus minimus'),('gluteus maximus','long head of biceps femoris','semitendinosus','external oblique','longissimus'))
     def pose(p):
-        q=math.sin(2*math.pi*p); w=smooth(abs(q)); sg=1 if q>=0 else -1; supine(0.135,YH); _roll_low(sg,w,OPT.get('wm_r',62)); P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((sg*0.05*w,0,OPT.get('wm_z',0.03)*w))); upd(); aim('neck',(0,1,0.25)); aim('head',(0,1,0.25))
+        q=math.sin(2*math.pi*p); w=smooth(abs(q)); sg=1 if q>=0 else -1; _anchor(C_,lambda:supine(0.135,YH),0.095); supine(0.135,YH); _roll_low(sg,w,OPT.get('wm_r',62)); _hold(C_,OPT.get('wm_z',0.055)*w,-1); aim('neck',(0,1,0.25)); aim('head',(0,1,0.25))
         for sgn,s in ((1,'L'),(-1,'R')):
             hp=PB['thigh'+s].head.copy()
-            if sgn==sg: a=R(OPT.get('wm_a',98))*w; d=Vector((-sgn*math.sin(a),-math.cos(a),0.0)); dn=(0.10-hp.z)/0.80; d.z=dn+OPT.get('wm_l',0.62)*math.sin(math.pi*w); d.normalize()
-            else: d=Vector((sgn*0.05-0.0,-1,(0.095-hp.z)/0.80)).normalized()
+            if sgn==sg: a=R(OPT.get('wm_a',98))*w; d=Vector((-sgn*math.sin(a),-math.cos(a),0.0)); dn=(0.10-hp.z)/0.80; d.z=dn+OPT.get('wm_l',1.05)*math.sin(math.pi*w); d.normalize()
+            else: d=Vector((C_[s].x-hp.x,-0.80,C_[s].z-hp.z)).normalized()
             up=Vector((0,0,1)) if sgn!=sg else Vector((-sgn*0.0+0.0,0.75*w,1-0.55*w)); fr=(up-d*up.dot(d)).normalized(); aim('thigh'+s,d); aim('shin'+s,d); aim('foot'+s,fr*0.86+d*0.48)
         for sgn,s in ((1,'L'),(-1,'R')): sh=PB['upper'+s].head.copy(); arm(s,sgn,(sh.x+sgn*0.49,sh.y-0.02,0.045),(sgn*0.1,0.9,0.4),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(sgn*1.0,-0.05,0.0))
         return {}
@@ -68,7 +78,7 @@ def chin_to_chest_stretch():
     def pose(p):
         e=smooth(p); _sit(YH,-3,3+3*e); n=OPT.get('cc_a0',2)+OPT.get('cc_a1',40)*e; rot('neck',R(n*0.6),'X'); rot('head',R(n*0.4),'X')
         for sgn,s in ((1,'L'),(-1,'R')): h=PB['thigh'+s].head.copy(); leg(s,sgn,(sgn*0.15,h.y-0.47,0.081),(sgn*0.25,-0.3,1.0),(sgn*0.08,-0.93,-0.36))
-        _clasp_head((0.75,-1.0,-0.15))
+        _clav('L',1,0,OPT.get('ch_cl',14)); _clav('R',-1,0,OPT.get('ch_cl',14)); _clasp_head((0.75,-1.0,-0.15))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('cc_cam',((2.35,YH-1.35,1.05),(0.0,YH-0.10,0.48),39))))
 
@@ -102,7 +112,7 @@ def seated_calf_stretch():
         for sgn,s in ((1,'L'),(-1,'R')): gp=Vector((bl.x*0.6+sgn*0.085,base.y,base.z)); dr=(Vector((bl.x+sgn*0.045,bl.y,bl.z))-gp).normalized(); g[s]=arm(s,sgn,gp,(sgn*1.0,0.3,-0.4),(-sgn,0,0),bar=tuple(dr),sq=0.03)
         return dict(g=g,bl=bl,so=so)
     def update(st_,p):
-        g=st_['g']; bl=st_['bl']; so=st_['so']; X=Vector((1,0,0)); eL=bl+X*0.052-so*0.02; eR=bl-X*0.052-so*0.02; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized(); _set_tube(st,[g['L']-dL*0.10,eL,bl+X*0.040+so*0.006,bl-X*0.040+so*0.006,eR,g['R']-dR*0.10],rnd=0.03)
+        g=st_['g']; bl=st_['bl']; so=st_['so']; X=Vector((1,0,0)); eL=bl+X*0.052-so*0.02; eR=bl-X*0.052-so*0.02; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized(); _set_tube(st,[g['L']-dL*OPT.get('btail',0.045),eL,bl+X*0.040+so*0.006,bl-X*0.040+so*0.006,eR,g['R']-dR*OPT.get('btail',0.045)],rnd=0.03)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('se_cam',((-2.35,YH-1.45,1.15),(0.0,YH-0.33,0.36),38))))
 
 @ex
@@ -126,9 +136,9 @@ def groin_and_back_stretch():
     def pose(p):
         e=smooth(p); _sit(YH,-2+OPT.get('gb_h',24)*e,2+OPT.get('gb_c',13)*e,z=0.143+0.028*e); rot('neck',R(4+16*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')): h=PB['thigh'+s].head.copy(); leg(s,sgn,(sgn*0.052,h.y-OPT.get('gb_fy',0.40),0.084),(sgn*1.0,-0.25,OPT.get('gb_kz',0.42)),(-sgn*0.05,-0.92,0.05)); aim('toe'+s,(-sgn*0.03,-0.99,0.05))
-        _clasp_head((1.0-0.25*e,-0.45-0.55*e,-0.10))
+        _clav('L',1,-8*e,OPT.get('gb_cl',8)); _clav('R',-1,-8*e,OPT.get('gb_cl',8)); _clasp_head((1.0-0.20*e,-0.35-0.60*e,OPT.get('gb_pz',-0.70)+0.35*e))
         return {}
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('gb_cam',((1.75,YH-2.05,1.10),(0.0,YH-0.12,0.40),39))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('gb_cam',((2.15,YH-1.50,1.10),(0.0,YH-0.12,0.40),41))))
 
 @ex
 def one_arm_against_wall():

@@ -29,10 +29,10 @@ def romanian_deadlift_from_deficit():
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),('short head of biceps femoris','adductor magnus','longissimus','iliocostalis','multifidus'),through=ERECT)
     DH=OPT.get('rd_h',0.06); bb=barbell(0.20,1.05,1); box('dplat',(0,Y0-0.05,DH/2),(0.80,0.62,DH),PAD,None,0.004)
     def pose(p):
-        e=smooth(p); _rdl(e*OPT.get('rd_deep',1.08),DH,0.14,0.0); c=_bar_down_legs(_shmid(),OPT.get('rdl_L',0.55)); g={}
+        e=smooth(p); _rdl(e*OPT.get('rd_deep',1.08),DH,0.14,0.0); c=_bar_down_legs(_shmid(),OPT.get('rdl_L',0.592)); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.23,0,0)),(sgn*0.6,1.0,0.0),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('rd_cam',((2.55,Y0-1.65,1.30),(0.0,Y0+0.05,0.75),40))))
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('rd_cam',((2.55,Y0-1.65,1.30),(0.0,Y0+0.05,0.75),34))))
 
 @ex
 def wide_stance_stiff_legs():
@@ -42,10 +42,10 @@ def wide_stance_stiff_legs():
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),('adductor magnus','gracilis','longissimus','iliocostalis','multifidus'),through=ERECT)
     bb=barbell(0.225,1.05,1)
     def pose(p):
-        e=smooth(p); _rdl(e,0.0,OPT.get('ws_w',0.27),1.0); c=_bar_down_legs(_shmid(),OPT.get('rdl_L',0.55)); g={}
+        e=smooth(p); _rdl(e,0.0,OPT.get('ws_w',0.27),1.0); c=_bar_down_legs(_shmid(),OPT.get('rdl_L',0.594)); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.21,0,0)),(sgn*0.6,1.0,0.0),(0,1,0),sq=0.05,bar=(1,0,0))      # hands inside the knees
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('ws_cam',((2.55,Y0-1.85,1.30),(0.0,Y0+0.05,0.75),40))))
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('ws_cam',((2.55,Y0-1.85,1.30),(0.0,Y0+0.05,0.75),35))))
 
 @ex
 def snatch_deadlift():
@@ -55,7 +55,7 @@ def snatch_deadlift():
     activate(('gluteus maximus','rectus femoris','vastus','long head of biceps femoris','semitendinosus'),('adductor magnus','longissimus','iliocostalis','descending part of&trapezius','rhomboid','latissimus dorsi'),through=ERECT)
     GX=OPT.get('sd_gx',0.52); bb=barbell(0.225,1.05,1)
     def pose(p):
-        e=smooth(p); reset(); dx=GX-0.18; SD=math.sqrt(max(0.05,0.555**2-dx*dx-0.03**2))      # vertical reach left with the hands this wide
+        e=smooth(p); reset(); dx=GX-0.18; SD=math.sqrt(max(0.05,0.583**2-dx*dx-0.03**2))      # vertical reach left with the hands this wide
         zb=0.225*(1-e)+(1.33-SD)*e; pz=OPT.get('sd_pz0',0.47)*(1-e)+0.815*e; py=Y0+0.17*(1-e)
         rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+SD-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-24*(1-e)),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03,0.068),(sgn*0.25,-1,0.05),(sgn*0.12,-0.93,-0.36))
@@ -129,7 +129,7 @@ def one_arm_side_deadlift():
         shL=PB['upperL'].head.copy(); arm('L',1,shL+Vector((OPT.get('oa_fx',0.24),-0.06,-OPT.get('oa_fz',0.46))),(1.0,0.3,0.0),(-1,0,0),grab=False,curl=(0.25,0.35,0.25))      # free arm out to the side for balance (on the hip it sank into the thigh at the bottom)
         return dict(g=g)
     def update(st_,p): place(bb,st_['g']['R'],Vector((0,1,0)))
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('oa_cam',((-2.75,Y0-1.16,1.30),(-0.15,Y0+0.04,0.65),36))))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('oa_cam',((-2.75,Y0-1.16,1.30),(-0.15,Y0+0.04,0.65),32))))
 
 @ex
 def snatch_shrug():
@@ -144,7 +144,7 @@ def snatch_shrug():
         hd=Vector((0,-OPT.get('ss2_fy',0.62),-0.78))      # heels lift: the foot points down toward the ball; only as far as the heels actually rise (clean_shrug has no rise and its toes went 6 cm into the floor; user)
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-0.03-0.35*rise,0.068+rise*1.25),(sgn*0.25,-1,0.05),tuple(Vector((sgn*0.10,-0.93,-0.36)).lerp(Vector((sgn*0.05,hd.y,hd.z)),e*min(1.0,OPT.get('ss2_rise',0.06)/0.06))))
         for sgn,s in ((1,'L'),(-1,'R')): rot('clav'+s,R(-sgn*OPT.get('ss2_sh',22)*e),'Y')      # the shrug
-        upd(); sm=_shmid(); dx=GX-0.18; Lv=math.sqrt(max(0.05,0.555**2-dx*dx)); c=_bar_down_legs(sm,Lv); g={}
+        upd(); sm=_shmid(); dx=GX-0.18; Lv=math.sqrt(max(0.05,OPT.get('ss2_L',0.583)**2-dx*dx)); c=_bar_down_legs(sm,Lv); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,Vector((sgn*GX,c.y,c.z)),(sgn*0.8,1.0,0.0),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('ss2_cam',((2.55,Y0-1.95,1.35),(0.0,Y0+0.05,0.85),38))))

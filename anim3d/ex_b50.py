@@ -89,11 +89,12 @@ def weighted_ball_side_bend():
         for sgn,s,dx,dy in ((1,'L',-0.26,-0.62),(-1,'R',0.12,-0.70)):
             hip=PB['thigh'+s].head.copy()
             if s not in C_: h_=hip.z-0.072; C_[s]=Vector((hip.x+dx,hip.y-math.sqrt(OPT.get('ws_L',0.765)**2-dx*dx-h_*h_),0.072))
-            leg(s,sgn,C_[s],(-1,0,0.15),(-0.80,-0.48,-0.36))      # feet flat, toes to the front of the body, one ahead of the other
+            leg(s,sgn,C_[s],(-1,0,0.15),(-0.80,-0.48,-0.36)); _foot_level(s)      # feet flat, toes to the front of the body, one ahead of the other
         Th=tf('head'); R3=Th.to_3x3(); M=(_rest('head')+_rest('head','tail'))/2; n=(R3@Vector((1,0.0,0.05))).normalized(); zc=(R3@Vector((0,0,1))).normalized(); zc=(zc-zc.dot(n)*n).normalized(); yc=zc.cross(n)
         c=Th@(M+Vector((OPT.get('ws_px',0.108),0.01,0.015))); hd=(zc*1.0).normalized()
-        _flat_palm('L',1,c-hd*0.06+n*0.035,hd,-n,lambda q:(q-c).dot(n)-0.0125-0.018,tuple(R3@Vector((0.9,OPT.get('ws_ey',-0.5),-0.5))),tuple(-n),bar=tuple(hd.cross(n)))
-        Tc=tf('chest'); Rc=Tc.to_3x3(); w=tf('spine1')@Vector((OPT.get('ws_wx',0.02),-OPT.get('ws_wy',0.165),1.06)); arm('R',-1,w,Rc@Vector((-0.6,-1.0,-0.2)),Rc@Vector((0,1,0)),curl=FLAT,grab=False,tw=R(OPT.get('ws_tw',20))); flat_hand('R',Rc@Vector((1,0.1,0.0)))
+        rim=c+hd*(PR-0.030)      # the finger roots at the upper rim: the fingers hook over it, the palm presses the plate to the head
+        _flat_palm('L',1,rim-hd*0.095+n*0.035,hd,-n,lambda q:(q-c).dot(n)-0.0125-0.018,tuple(R3@Vector((0.9,OPT.get('ws_ey',-0.5),-0.5))),tuple(-n),bar=tuple(hd.cross(n))); _hook('L',OPT.get('ws_ck',(0.75,0.75,0.35)))
+        _belly_hand('R',-1,x=OPT.get('ws_bx',0.05),z=OPT.get('ws_bz',1.10))
         if 'B' not in C_: C_['B']=Vector((0.0,YH+OPT.get('ws_by',0.20),RB_))
         return dict(c=c,n=n)
     def update(st_,p):
@@ -107,7 +108,7 @@ def lying_machine_squat():
     OPT.setdefault('pronfix',1)
     activate(('rectus femoris','vastus'),('gluteus maximus','adductor magnus','soleus','gastrocnemius'),through=ERECT)
     BT=OPT.get('lm_bt',0.50); PZ=BT+0.122; YF=Y0-0.78      # platform plane
-    y0,y1=YF+OPT.get('lm_a',0.36),YF+OPT.get('lm_b',0.875)
+    y0,y1=YF+OPT.get('lm_a',0.36),YF+OPT.get('lm_b',0.838)
     box('lmpl',(0,YF-0.02,PZ+0.10),(0.66,0.04,0.62),GREY); [beam('lmps',(sx*0.24,YF-0.06,0.03),(sx*0.24,YF-0.06,PZ+0.38),0.05,STEEL) for sx in (1,-1)]; box('lmpb',(0,YF-0.06,0.03),(0.70,0.10,0.06),STEEL)
     for sx in (1,-1): beam('lmr',(sx*0.13,YF-0.05,BT-0.16),(sx*0.13,YF+1.75,BT-0.16),0.045,STEEL)
     box('lmre',(0,YF+1.72,(BT-0.16)/2),(0.34,0.05,BT-0.16),STEEL); box('lmrf',(0,YF+1.72,0.03),(0.60,0.10,0.06),STEEL); box('lmrs',(0,YF+0.20,(BT-0.18)/2),(0.05,0.05,BT-0.18),STEEL)
@@ -115,7 +116,7 @@ def lying_machine_squat():
     sp={s:cyl('lms'+s,(0,0,0),(0,0,0.13),0.045,PAD) for s in 'LR'}; sb={s:box('lmsb'+s,(0,0,0),(0.03,0.03,0.16),STEEL) for s in 'LR'}; hg={s:cyl('lmh'+s,(0,0,0),(0,0,0.12),RB,PAD) for s in 'LR'}; hb_={s:cyl('lmk'+s,(0,0,0),(0,0,0.12),0.011,STEEL) for s in 'LR'}
     def pose(p):
         e=smooth(p); y=y0+(y1-y0)*e; supine(PZ,y); rot('neck',R(5),'X'); g={}
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.17,YF+0.072,PZ+OPT.get('lm_fz',0.09)),(sgn*0.45,-0.2,1.0),(sgn*0.22,-0.36,0.91))      # soles flat on the upright platform
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.17,YF+0.072,PZ+OPT.get('lm_fz',0.09)),(sgn*0.45,-0.2,1.0),(sgn*0.22,-0.36,0.91)); _foot_level(s,(0,1,0))      # soles flat on the upright platform
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,sh+Vector((sgn*OPT.get('lm_hx',0.12),OPT.get('lm_hy',-0.16),OPT.get('lm_hz',0.27))),(sgn*0.9,-0.6,-0.4),(-sgn,0,0),bar=(0,1,0.25),sq=0.03)
         return dict(g=g,y=y,sh={s:PB['upper'+s].head.copy() for s in 'LR'})
@@ -133,16 +134,16 @@ def jefferson_squats():
     # each other, back straight; squat until the thighs are parallel, stand back up driving through the heels
     OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50)
     activate(('rectus femoris','vastus','gluteus maximus'),('adductor magnus','soleus','long head of biceps femoris','descending part of&trapezius'),through=ERECT)
-    bb=barbell(0.20,1.0,1)
+    bb=barbell(0.20,1.0,1); _tuck_shorts(OPT.get('js_sz',0.80),OPT.get('js_sk',0.40))
     def pose(p):
-        e=smooth(p); reset(); pz=0.80-OPT.get('js_dz',0.33)*e; py=Y0+0.02+OPT.get('js_dy',0.07)*e; rot('pelvis',R(2+OPT.get('js_hip',7)*e),'X'); move('pelvis',(0,py,pz)); rot('spine3',R(-5*e),'X'); rot('neck',R(-8*e),'X')
-        tw=R(OPT.get('js_tw',14))      # small turn of the shoulders: the right one toward the front hand
+        e=smooth(p); reset(); pz=0.80-OPT.get('js_dz',0.33)*e; py=Y0+0.02+OPT.get('js_dy',0.0)*e; rot('pelvis',R(2+OPT.get('js_hip',0)*e),'X'); move('pelvis',(0,py,pz)); rot('spine3',R(-5*e),'X'); rot('neck',R(-8*e),'X')
+        tw=R(OPT.get('js_tw',34)); rot('pelvis',R(OPT.get('js_ln',9)),'X')      # small turn of the shoulders: the right one toward the front hand
         for b in ('spine2','spine3','chest'): rot(b,tw/3,(PB[b].tail-PB[b].head).normalized())
         rot('neck',-tw*0.9,(PB['neck'].tail-PB['neck'].head).normalized())
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*OPT.get('js_fx',0.27),Y0-0.02,0.068),(sgn*0.75,-1,0.1),(sgn*0.50,-0.79,-0.36))
-        g={}; Rr=OPT.get('js_r',0.572); yF,yB=Y0-OPT.get('js_yf',0.19),Y0+OPT.get('js_yb',0.22); z=[]
-        for s,y in (('R',yF),('L',yB)): sh=PB['upper'+s].head; z.append(sh.z-math.sqrt(max(0.01,Rr*Rr-sh.x**2-(y-sh.y)**2)))
-        zb=max(z)      # level bar: the higher of the two reaches, the other arm keeps a slight bend
+        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*OPT.get('js_fx',0.27),Y0-0.02,0.068),(sgn*0.75,-1,0.1),(sgn*0.50,-0.79,-0.36)); _foot_level(s)
+        _clav('L',1,0,OPT.get('js_cl',-17)); _clav('R',-1,0,OPT.get('js_cl',-17)); upd(); g={}; Rr=OPT.get('js_r',0.596); yF,yB=Y0-OPT.get('js_yf',0.25),Y0+OPT.get('js_yb',0.15); z=[]
+        for s,y in (('R',yF),('L',yB)): sh=PB['upper'+s].head; z.append(sh.z-math.sqrt(max(0.01,Rr*Rr-(sh.x-0)**2-(y-sh.y)**2)))
+        zb=max(z)-OPT.get('js_dn',0.0)      # level bar: the higher of the two reaches, the other arm keeps a slight bend
         g['R']=arm('R',-1,Vector((0,yF,zb)),(-0.8,-0.3,0.3),(1,0,0),bar=(0,1,0),sq=0.04); g['L']=arm('L',1,Vector((0,yB,zb)),(0.8,0.4,0.3),(-1,0,0),bar=(0,1,0),sq=0.04)
         if OPT.get('jsdbg'): print('JS %.2f'%p,[round(v,3) for v in z])
         return dict(g=g)
@@ -163,8 +164,7 @@ def one_arm_incline_lateral_raise():
         sh=PB['upperL'].head.copy(); Tc=tf('chest').to_3x3(); cr=(Tc@Vector((0,0,1))).normalized(); lat=(Tc@Vector((1,0,0))).normalized(); fr=(Tc@Vector((0,-1,0))).normalized()
         q=R(OPT.get('oi_q0',-6)+(OPT.get('oi_q1',80)-OPT.get('oi_q0',-6))*e); f=(fr*math.cos(q)+lat*math.sin(q)-cr*OPT.get('oi_dn',0.42)*(1-0.7*e)).normalized(); pd=(fr*math.sin(q)-lat*math.cos(q))      # in front of the body -> up; palm toward the floor, then forward
         g={'L':arm('L',1,sh+f*OPT.get('oi_r',0.55),tuple(-pd*0.6-cr*0.6),tuple(pd),bar=tuple(cr),sq=0.03)}
-        rot('neck',R(0),'X'); sR=PB['upperR'].head.copy(); w=tf('spine2')@Vector((OPT.get('oi_wx',-0.02),-OPT.get('oi_wf',0.175),1.10))
-        arm('R',-1,w,tuple(fr*1.0-cr*0.5),tuple(-fr),curl=FLAT,grab=False,tw=R(OPT.get('oi_tw',20))); flat_hand('R',tuple(lat*1.0-cr*0.15))
+        _belly_hand('R',-1,x=OPT.get('oi_bx',0.04),z=OPT.get('oi_bz',1.10))
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=lambda st_,p:place(db,st_['g']['L'],KA['L']),cam=tuple(OPT.get('oi_cam',((-2.75,Y0-1.75,1.70),(-0.08,Y0-0.02,0.76),35))))
 
@@ -177,15 +177,15 @@ def cable_russian_twists():
     RB_=0.275; bl=_fitball(RB_); YH=Y0+0.25; S0=Vector((0,YH+0.30,2*RB_+0.13)); TX=OPT.get('cr_tx',-1.15); ty=S0.y+0.12; st=Stack(ty,0.0,2.0,x0=TX); PP=Vector((TX+0.14,ty-0.12,OPT.get('cr_pz',1.12))); pulley(tuple(PP)); beam('crb',(TX+0.04,ty-0.12,PP.z),PP+Vector((-0.06,0,0)),0.03,STEEL)
     hd=cyl('crh',(0,0,0),(0,0,0.13),RB,PAD); fr=[cyl('crf%d'%i,(0,0,0),(0,0,0.1),0.006,STEEL) for i in (0,1)]; c1=cable((0,0,0),(0,0,1)); L0=[None]
     def pose(p):
-        e=smooth(p); supine(0.5,YH,2); tw=R(OPT.get('cr_tw',46))*e
+        e=smooth(p); supine(0.5,YH,2); tw=R(OPT.get('cr_tw',62))*e
         for b,k in (('spine1',0.2),('spine2',0.27),('spine3',0.27),('chest',0.26)): rot(b,tw*k,(PB[b].tail-PB[b].head).normalized())
-        upd(); P=PB['pelvis'].head.copy(); move('pelvis',P+(S0+Vector((0,0,OPT.get('cr_up',0.05)*e))-_shmid())); upd(); rot('neck',R(4),'X'); rot('neck',-tw*0.35,(PB['neck'].tail-PB['neck'].head).normalized())
+        upd(); P=PB['pelvis'].head.copy(); move('pelvis',P+(S0+Vector((0,0,OPT.get('cr_up',0.072)*e))-_shmid())); upd(); rot('neck',R(4),'X'); rot('neck',-tw*0.35,(PB['neck'].tail-PB['neck'].head).normalized())
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.19,S0.y-0.89,0.072),(sgn*0.25,-0.3,1.0),(sgn*0.08,-0.93,-0.36))
-        a=R(OPT.get('cr_a0',-4)+OPT.get('cr_a1',70)*e); f=Vector((math.sin(a),OPT.get('cr_fy',-0.10),math.cos(a))).normalized(); m=_shmid()+f*OPT.get('cr_r',0.50); lat=Vector((math.cos(a),0,-math.sin(a))); g={}
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,m+Vector((0,-sgn*0.043,0)),tuple(lat*sgn*1.0-f*0.3),tuple(-lat*sgn),bar=(0,1,0),sq=0.03)      # both fists on one handle, one in front of the other
-        return dict(g=g,m=m,f=f,lat=lat)
+        T3=tf('chest').to_3x3(); f=(T3@Vector((0,-1,OPT.get('cr_f',0.05)))).normalized(); lat=(T3@Vector((1,0,0))).normalized(); hy=(T3@Vector((0,0,1))).normalized(); m=_shmid()+f*OPT.get('cr_r',0.525); g={}      # the arms move with the chest as one piece: elbows and grip stay the same all the way
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,m-hy*sgn*0.043,tuple(lat*sgn*1.0-hy*0.35),tuple(-lat*sgn),bar=tuple(hy),sq=0.03)
+        return dict(g=g,m=m,f=f,lat=lat,hy=hy)
     def update(st_,p):
-        bl.location=(0,S0.y+0.03,RB_); g=st_['g']; m=(g['L']+g['R'])/2; y=Vector((0,1,0)); d=(PP-m).normalized(); k=m+d*0.13
+        bl.location=(0,S0.y+0.03,RB_); g=st_['g']; m=(g['L']+g['R'])/2; y=st_['hy']; d=(PP-m).normalized(); k=m+d*0.13
         setcyl(hd,m-y*0.09,m+y*0.09); setcyl(fr[0],m-y*0.085,k); setcyl(fr[1],m+y*0.085,k); setcyl(c1,k,PP); L=(PP-k).length
         if L0[0] is None: L0[0]=L
         st.set(max(0.0,0.10+L-L0[0]))
@@ -219,7 +219,7 @@ def chain_handle_extension():
     BT=0.44; PZ=BT+0.122; YH=Y0-0.05; flat_bench(YH+0.30,BT,L=1.30); hs={s:(cyl('chg'+s,(0,0,0),(0,0,0.12),RB,PAD),[cyl('chf%s%d'%(s,i),(0,0,0),(0,0,0.1),0.005,STEEL) for i in (0,1)]) for s in 'LR'}
     NL=OPT.get('ce_n',46); PT=0.040; lk={s:[_torus('lnk',(0,0,0),(0,0,1),0.017,0.0055,STEEL) for _ in range(NL)] for s in 'LR'}
     def pose(p):
-        e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); lu,lf=_arm_len(); g={}; th=R(OPT.get('ce_t0',112)*(1-e)+OPT.get('ce_t1',6)*e)
+        e=smooth(p); supine(PZ,YH); rot('neck',R(4),'X'); feet_floor(YH); lu,lf=_arm_len(); g={}; th=R(OPT.get('ce_t0',112)*(1-e)+OPT.get('ce_t1',17)*e)
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); u=Vector((sgn*OPT.get('ce_ux',0.10),OPT.get('ce_uy',0.16),1)).normalized(); E_=sh+u*lu; bk=Vector((sgn*OPT.get('ce_bx',0.18),1,0)); bk=(bk-bk.dot(u)*u).normalized()
             f=u*math.cos(th)+bk*math.sin(th); g[s]=_pin_arm(s,sgn,E_,f,lf,tuple(u*math.sin(th)*1.0-bk*math.cos(th)),bar=(1,0,0),bend=bk,sq=0.03)      # pronated grip, forearm swings back past the ear

@@ -510,3 +510,6 @@ snatch_pull, crossover_reverse_lunge, seated_overhead_stretch, chest_and_front_o
 ## 24.12 — партія 60 (anim-v90, 598 відео)
 push_press_behind_the_neck, double_kettlebell_jerk і power_jerk (cycle1, 96 кадрів, `_keys`), bent_press, spider_crawl (cycle2), looking_at_ceiling,
 chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stretch, side_wrist_pull.
+
+## 26.12 — виправлення литки і двох оглядів
+Черги `barm.txt` (21 вправа, прямі руки) і `brev.txt` (28 вправ, огляди 24.12 + leg_up_hamstring_stretch). Причини й рішення у RULES.md, розділ «Огляди 24.12».

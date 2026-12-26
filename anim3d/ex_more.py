@@ -395,7 +395,7 @@ def romanian_deadlift():
         e=smooth(p); reset(); pz=0.81-0.06*e; py=Y0+0.24*e
         rot('pelvis',R(2+66*e),'X'); move('pelvis',(0,py,pz)); rot('spine3',R(-3*e),'X'); rot('neck',R(-30*e),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.14,Y0-0.03,0.068),(sgn*0.15,-1,0.05),(sgn*0.10,-0.93,-0.36))
-        sm=_shmid(); Lh=OPT.get('rdl_L',0.55); y=sm.y; z=sm.z-Lh      # the bar hangs from the shoulders at arm's length (a fixed bar path left it up to 7 cm out of reach)
+        sm=_shmid(); Lh=OPT.get('rdl_L',0.592); y=sm.y; z=sm.z-Lh      # the bar hangs from the shoulders at arm's length (a fixed bar path left it up to 7 cm out of reach)
         for _ in range(3):
             for s_ in 'LR':           # ... and slides down the front of the legs, never through them
                 for b_,r_ in (('thigh',0.09),('shin',0.095)):
@@ -405,7 +405,7 @@ def romanian_deadlift():
         c=Vector((0,y,z)); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.23,0,0)),(sgn*0.6,1.0,0.0),(0,1,0),sq=0.05,bar=(1,0,0))
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.55,Y0-1.65,1.30),(0.0,Y0+0.05,0.75),40))
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((2.55,Y0-1.65,1.30),(0.0,Y0+0.05,0.75),35))
 
 @ex
 def db_lunge():
@@ -414,9 +414,9 @@ def db_lunge():
     def pose(p):
         e=smooth(p); reset(); pz=0.72-0.27*e; move('pelvis',(0,Y0+0.03,pz)); rot('pelvis',R(-3),'X'); g={}
         leg('L',1,(0.12,Y0-0.40,0.068),(0.1,-1,0.2),(0.06,-0.93,-0.36))
-        leg('R',-1,(-0.12,Y0+0.55,0.105),(0,-1,-0.6),(0,-0.55,-0.83)); aim('toeR',(0,-1,0.02))
+        leg('R',-1,(-0.12,Y0+0.55,0.152),(0,-1,-0.6),(0,-0.55,-0.83)); aim('toeR',(0,-1,0.02))
         for sgn,s in ((1,'L'),(-1,'R')):
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.0,sh.z-OPT.get('dl2_drop',0.555)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.0,sh.z-OPT.get('dl2_drop',0.590)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.85,Y0-1.40,1.30),(0.0,Y0+0.05,0.82),35))
 
@@ -431,9 +431,9 @@ def calf_raise():
         move('pelvis',(0,ank.y+0.03,ank.z+0.745)); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             leg(s,sgn,(sgn*0.13,ank.y,ank.z),(sgn*0.2,-1,0.1),(sgn*0.08,-math.cos(a),-math.sin(a))); aim('toe'+s,(sgn*0.05,-1,0.02))
-            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.01,sh.z-OPT.get('cr_drop',0.555)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
+            sh=PB['upper'+s].head.copy(); g[s]=arm(s,sgn,(sgn*0.25,sh.y+0.01,sh.z-OPT.get('cr_drop',0.590)),(sgn*0.3,1,0),(-sgn,0,0),sq=0.04)
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.45,Y0-2.05,1.15),(0.0,Y0-0.02,0.78),36))
+    return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.45,Y0-2.05,1.15),(0.0,Y0-0.02,0.78),33))
 
 # ======================= batch 3
 def bench_x(xc,yc,BT,L=1.20,W=0.30):
@@ -468,7 +468,7 @@ def deadlift():
     bb=barbell(0.225,1.05,1)
     def pose(p):
         e=smooth(p); pz=0.52+0.295*e; py=Y0+0.20*(1-e); reset(); zb=0.225*(1-e)+0.73*e
-        rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+OPT.get('dl_sd',0.555)-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-28*(1-e)),'X')
+        rot('pelvis',math.acos(max(-1.0,min(1.0,(zb+OPT.get('dl_sd',0.572)-pz)/0.507))),'X'); move('pelvis',(0,py,pz)); rot('neck',R(-28*(1-e)),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.14,Y0-0.03,0.068),(sgn*0.10,-1,0.05),(sgn*0.10,-0.93,-0.36))
         z=0.225*(1-e)+0.73*e; y=(Y0-0.115)*(1-e)+(Y0-0.165)*e-0.035*math.sin(math.pi*e)
         for s_ in 'LR':           # the bar slides up the front of the legs, never through them
@@ -509,7 +509,7 @@ def db_shrug():
         e=smooth(p); reset(); stand_legs(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(-sgn*24*e),'Y'); sh=PB['upper'+s].head.copy()
-            g[s]=arm(s,sgn,sh+Vector((sgn*0.11,0.0,-OPT.get('ds_drop',0.545))),(sgn*0.3,1,0),(-sgn,0,0),sq=0.05)
+            g[s]=arm(s,sgn,sh+Vector((sgn*0.11,0.0,-OPT.get('ds_drop',0.583))),(sgn*0.3,1,0),(-sgn,0,0),sq=0.05)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_db(dbs),cam=((2.05,Y0+2.55,1.75),(0.0,Y0,1.15),40))
 
@@ -655,8 +655,8 @@ def _bisect(f,lo,hi,target,n=22):
     f((lo+hi)/2)
 def _shmid(): return (PB['upperL'].head+PB['upperR'].head)/2
 def _hang_z(sh,x,y,L=None):
-    """height of a hanging hand's grip point at (x, y) for a straight arm from shoulder sh (reach 0.555: 0.60 left the hands short)"""
-    L=OPT.get('hangL',0.555) if L is None else L; return sh.z-math.sqrt(max(0.01,L*L-(x-sh.x)**2-(y-sh.y)**2))
+    """height of a hanging hand's grip point at (x, y) for a straight arm from shoulder sh (reach 0.594 = elbow 172 deg; 0.555 left it bent to 140)"""
+    L=OPT.get('hangL',0.594) if L is None else L; return sh.z-math.sqrt(max(0.01,L*L-(x-sh.x)**2-(y-sh.y)**2))
 
 @ex
 def push_up():
@@ -982,11 +982,11 @@ def sumo_deadlift():
             for sgn,s in ((1,'L'),(-1,'R')):
                 an_=(sgn*sw_,Y0-0.06,0.068); leg(s,sgn,an_,knee_over_toes(s,sgn,an_,math.degrees(ta_)),(sgn*math.sin(ta_)*0.93,-math.cos(ta_)*0.93,-0.36))
             return -(_shmid()-Vector((0,bar_y(zb,y0),zb))).length
-        _bisect(at,R(0),R(75),-0.570)
-        z=min(zb,_shmid().z-0.570); c=Vector((0,bar_y(z,y0),z)); g={}
+        _bisect(at,R(0),R(75),-0.590)
+        z=min(zb,_shmid().z-0.590); c=Vector((0,bar_y(z,y0),z)); g={}
         for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*0.19,0,0)),(sgn*0.4,1.0,0.0),(0,1,0),bar=(1,0,0))
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((1.50,Y0-2.83,1.25),(0.0,Y0+0.0,0.62),36))      # front three-quarter: from the old side camera the near thigh pointed at the lens and the quads read as a shapeless blob
+    return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=((1.50,Y0-2.83,1.25),(0.0,Y0+0.0,0.62),34))      # front three-quarter: from the old side camera the near thigh pointed at the lens and the quads read as a shapeless blob
 
 @ex
 def russian_twist():

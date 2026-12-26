@@ -4,7 +4,7 @@
 def _foot_band(st,g,bl,so,X,w=0.045):
     """band from the left fist round the ball of the foot (bl, sole normal so, width axis X) to the right fist"""
     eL=bl+X*(w+0.007)-so*0.02; eR=bl-X*(w+0.007)-so*0.02; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized()
-    _set_tube(st,[g['L']-dL*0.10,eL,bl+X*(w-0.005)+so*0.006,bl-X*(w-0.005)+so*0.006,eR,g['R']-dR*0.10],rnd=0.03)
+    _set_tube(st,[g['L']-dL*OPT.get('btail',0.045),eL,bl+X*(w-0.005)+so*0.006,bl-X*(w-0.005)+so*0.006,eR,g['R']-dR*OPT.get('btail',0.045)],rnd=0.03)
 
 def _fists_to(bl,r,dx=0.085,pole=(1.0,0.3,-0.4),k=0.6):
     """both fists on the way from the shoulders to the foot, r metres from the shoulder line"""
@@ -29,10 +29,10 @@ def leg_up_hamstring_stretch():
 def it_band_and_glute_stretch():
     # IT_Band_and_Glute_Stretch: on the back with a band round the left foot; the straight left leg goes across the body to the right side, the foot off the floor, the right
     # hand pulls the band
-    OPT.setdefault('pronfix',1); YH=Y0+0.05; floor_mat(YH-0.02,2.15); st=_tube('itst',0.008,BANDM)
+    OPT.setdefault('pronfix',1); YH=Y0+0.05; floor_mat(YH-0.02,2.15); st=_tube('itst',0.008,BANDM); C_={}
     activate(('tensor fasciae latae left','gluteus medius left','gluteus minimus left'),('gluteus maximus&left','long head of biceps femoris left','vastus lateralis left'))
     def pose(p):
-        e=smooth(p); supine(0.135,YH); _roll_low(1,e,OPT.get('it_r',34)); P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0.03*e,0,0.02*e))); upd(); aim('neck',(0,1,0.25)); aim('head',(0,1,0.25)); hR=PB['thighR'].head.copy(); d=Vector((-0.02,-1,(0.095-hR.z)/0.80)).normalized(); aim('thighR',d); aim('shinR',d); aim('footR',(-0.05,-0.42,0.90))
+        e=smooth(p); _anchor(C_,lambda:supine(0.135,YH),0.095); supine(0.135,YH); _roll_low(1,e,OPT.get('it_r',34)); _hold(C_,OPT.get('it_z',0.02)*e,-1); aim('neck',(0,1,0.25)); aim('head',(0,1,0.25)); hR=PB['thighR'].head.copy(); d=Vector((C_['R'].x+0.024-hR.x,-0.80,C_['R'].z-hR.z)).normalized(); aim('thighR',d); aim('shinR',d); aim('footR',(-0.05,-0.42,0.90))
         a=R(OPT.get('it_a0',12)+OPT.get('it_a1',40)*e); el=OPT.get('it_z0',0.85)-OPT.get('it_z1',0.20)*e; d=Vector((-math.sin(a),-math.cos(a),el)).normalized(); y_=Vector((0,0.75,0.65)); up=(y_-d*y_.dot(d)).normalized(); fo=(up*0.985-d*0.05-d*0.10*e).normalized(); aim('thighL',d); aim('shinL',d); aim('footL',fo); aim('toeL',fo); upd(); so=(d-fo*d.dot(fo)).normalized(); bl=PB['toeL'].head+so*0.034
         sR=PB['upperR'].head.copy(); v=(bl-sR).normalized(); gp=sR+v*(OPT.get('it_g0',0.46)-OPT.get('it_g1',0.13)*e); g=arm('R',-1,gp,(-0.9,0.3,-0.7),(0.5,0,-0.8),bar=tuple(v),sq=0.03); sL=PB['upperL'].head.copy(); arm('L',1,(sL.x+0.46,sL.y-0.15,0.045),(0.1,0.9,0.4),(0,0,-1),curl=FLAT,grab=False); flat_hand('L',(1.0,-0.3,0.0))
         return dict(g=g,bl=bl,so=so,fo=fo)

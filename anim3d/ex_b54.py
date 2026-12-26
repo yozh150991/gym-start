@@ -10,8 +10,8 @@ def upward_stretch():
     OPT.setdefault('pronfix',1)
     activate(('acromial part of&deltoid','scapular spinal part of deltoid','clavicular part of&deltoid'),('pectoralis major','latissimus dorsi','teres major','serratus anterior'))
     def pose(p):
-        e=smooth(p); _tall(); _clav('L',1,0,12+10*e); _clav('R',-1,0,12+10*e); sm=_shmid(); H=sm+Vector((0,-0.05+OPT.get('us_b',0.13)*e,0.35+(OPT.get('us_z1',0.475)-0.35)*e)); up=Vector((0,0.10*e-0.03,1)).normalized()
-        for sgn,s in ((1,'L'),(-1,'R')): arm(s,sgn,H+Vector((sgn*0.021,0,0)),(sgn*1.0,-0.25+0.2*e,0.0),(-sgn,0,0),curl=FLAT,grab=False,bar=(0,1,0),via=(sgn*0.35,-1,0.1)); _orient(s,up,Vector((-sgn,0,0)))
+        e=smooth(p); _tall(); _clav('L',1,0,OPT.get('us_c0',20)+OPT.get('us_c1',16)*e); _clav('R',-1,0,OPT.get('us_c0',20)+OPT.get('us_c1',16)*e); upd(); sm=_shmid(); H=sm+Vector((0,-0.05+OPT.get('us_b',0.13)*e,0.35+(OPT.get('us_z1',0.475)-0.35)*e)); up=Vector((0,0.10*e-0.03,1)).normalized()
+        for sgn,s in ((1,'L'),(-1,'R')): arm(s,sgn,H+Vector((sgn*0.021,0,0)),(sgn*1.0,-0.25+0.2*e,0.0),(-sgn,0,0),curl=FLAT,grab=False,bar=(0,1,0),via=(sgn*OPT.get('us_vx',0.35),OPT.get('us_vy',-1),0.1),roll=OPT.get('us_ro',0.0),hinge=OPT.get('us_h',1)); _orient(s,up,Vector((-sgn,0,0)))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('us_cam',((1.65,Y0-2.65,1.65),(0.0,Y0,1.32),38))))
 
@@ -27,13 +27,13 @@ def shoulder_raise():
 @ex
 def elbows_back():
     # Elbows_Back: standing, both hands on the lower back with the fingers down, elbows out; pull the elbows back as if to touch them together, chest opening
-    OPT.setdefault('pronfix',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1)
     activate(('pectoralis major',),('clavicular part of&deltoid','pectoralis minor','biceps brachii'))
     def pose(p):
-        e=smooth(p); _tall(); rot('spine3',R(-4*e),'X'); rot('chest',R(-3*e),'X'); _clav('L',1,OPT.get('eb_r',26)*e,0); _clav('R',-1,OPT.get('eb_r',26)*e,0); TP=tf('pelvis')
+        e=smooth(p); _tall(); rot('spine3',R(-4*e),'X'); rot('chest',R(-3*e),'X'); _clav('L',1,OPT.get('eb_r',22)*e,0); _clav('R',-1,OPT.get('eb_r',22)*e,0); TP=tf('pelvis')
         for sgn,s in ((1,'L'),(-1,'R')):
-            hd=Vector((-sgn*0.30,0.10,-0.95)).normalized(); W=TP@Vector((sgn*OPT.get('eb_x',0.115),OPT.get('eb_y',0.075),OPT.get('eb_z',1.04)))
-            _flat_palm(s,sgn,W,hd,Vector((-sgn*0.15,-1,0)).normalized(),lambda q:-(TP@Vector((0,OPT.get('eb_w',0.052),1.0))).y+q.y-0.022,(sgn*(1.0-0.55*e),0.45+0.65*e,-0.55),(0,-1,0),bar=(1,0,0))
+            hd=Vector((-sgn*OPT.get('eb_i',0.50),0.05,-0.86)).normalized(); W=TP@Vector((sgn*OPT.get('eb_x',0.125),OPT.get('eb_y',0.075),OPT.get('eb_z',1.095)))
+            _flat_palm(s,sgn,W,hd,Vector((-sgn*0.15,-1,0)).normalized(),lambda q:-(TP@Vector((0,OPT.get('eb_w',0.006),1.0))).y+q.y-0.022,(sgn*(1.0-0.45*e),0.40+0.60*e,-0.10),(0,-1,0),bar=(1,0,0))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('eb_cam',((2.05,Y0-1.55,1.65),(0.0,Y0+0.02,1.22),44))))
 
@@ -107,7 +107,7 @@ def hamstring_stretch():
         return dict(g=g,bl=bl,so=so,fo=fo)
     def update(st_,p):
         g=st_['g']; bl=st_['bl']; so=st_['so']; X=Vector((1,0,0)); P=[]
-        eL=bl+X*0.052-so*0.02; eR=bl-X*0.052-so*0.02; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized(); P=[g['L']-dL*0.10,eL,bl+X*0.040+so*0.006,bl-X*0.040+so*0.006,eR,g['R']-dR*0.10]; _set_tube(st,P,rnd=0.03)
+        eL=bl+X*0.052-so*0.02; eR=bl-X*0.052-so*0.02; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized(); P=[g['L']-dL*OPT.get('btail',0.045),eL,bl+X*0.040+so*0.006,bl-X*0.040+so*0.006,eR,g['R']-dR*OPT.get('btail',0.045)]; _set_tube(st,P,rnd=0.03)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('hs_cam',((2.55,YH-1.45,1.35),(0.0,YH-0.02,0.44),36))))
 
 @ex
@@ -118,10 +118,10 @@ def runners_stretch():
     activate(('long head of biceps femoris right','short head of biceps femoris right','semitendinosus right','semimembranosus right'),('gastrocnemius&right','medial head of gastrocnemius right','lateral head of gastrocnemius right','iliacus left','rectus femoris left'))
     HY=Y0-OPT.get('rs_hy',0.33); FY=Y0-OPT.get('rs_fy',0.20)
     def pose(p):
-        e=smooth(p); reset(); rot('pelvis',R(OPT.get('rs_p0',75)+OPT.get('rs_p1',19)*e),'X'); move('pelvis',(0,Y0+0.08+OPT.get('rs_dy',0.09)*e,OPT.get('rs_z0',0.385)+OPT.get('rs_dz',0.255)*e))
-        for b,k in (('spine1',1.0),('spine2',1.0),('spine3',0.8),('chest',0.6)): rot(b,R(OPT.get('rs_c',9)*k*e),'X')
-        rot('neck',R(-22+24*e),'X'); leg('R',-1,(-0.10,FY,0.081),(-0.12,-1,0.4),(-0.05,-0.93,-0.36)); ft=Vector((0.0,-0.30,-0.95)); an=Vector((0.10,Y0+OPT.get('rs_by',0.68),0.180)); leg('L',1,tuple(an),(0.05,-0.4,-1.0),tuple(ft)); aim('toeL',(0,-1,0.12))
-        for sgn,s in ((1,'L'),(-1,'R')): _palms_mat(s,sgn,(sgn*0.255 if s=='L' else -0.285,HY,0.06),(sgn*0.05,-1,0),(0.7,0.7,0.4))
+        e=smooth(p); reset(); rot('pelvis',R(OPT.get('rs_p0',62)+OPT.get('rs_p1',26)*e),'X'); move('pelvis',(0,Y0+0.08+OPT.get('rs_dy',0.09)*e,OPT.get('rs_z0',0.385)+OPT.get('rs_dz',0.255)*e))
+        for b,k in (('spine1',1.0),('spine2',1.0),('spine3',0.8),('chest',0.6)): rot(b,R(OPT.get('rs_c',7)*k*e),'X')
+        rot('neck',R(-22+24*e),'X'); leg('R',-1,(OPT.get('rs_fx',-0.17),FY,0.081),(OPT.get('rs_px',-0.22),-1,0.4),(-0.12,-0.92,-0.36)); _foot_level('R'); ft=Vector((0.0,-0.30,-0.95)); an=Vector((0.10,Y0+OPT.get('rs_by',0.68),0.180)); leg('L',1,tuple(an),(0.05,-0.4,-1.0),tuple(ft)); aim('toeL',(0,-1,0.12))
+        for sgn,s in ((1,'L'),(-1,'R')): _palms_mat(s,sgn,(sgn*0.255 if s=='L' else -0.365,HY,0.06),(sgn*0.05,-1,0),(0.7,0.7,0.4))
         if OPT.get('rsdbg'): print('RS %.2f'%p,'reach',round((PB['handL'].head-PB['upperL'].head).length,3),'handz',round(PB['handL'].head.z,3),'footL',tuple(round(v,3) for v in PB['footL'].head),'footR',tuple(round(v,3) for v in PB['footR'].head))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('rs_cam',((-2.65,Y0-1.35,1.15),(0.0,Y0+0.10,0.40),39))))

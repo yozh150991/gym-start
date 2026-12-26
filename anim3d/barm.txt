@@ -1,0 +1,21 @@
+romanian_deadlift|Румунська тяга|ps41.txt|pull
+deadlift|Станова тяга|ps41.txt|pull
+db_shrug|Шраги з гантелями|ps41.txt|pull
+db_lunge|Випади з гантелями|ps41.txt|pull
+db_squat|Присідання з гантелями|ps41.txt|pull
+sumo_deadlift|Станова тяга сумо|ps41.txt|pull
+split_squat_db|Болгарські присідання з гантелями|ps41.txt|pull
+db_rear_lunge|Випади назад з гантелями|ps41.txt|pull
+farmers_walk|Прогулянка фермера|pswalk.txt|cycle3
+calf_raise|Підйоми на носки|ps41.txt|pull
+kb_sl_deadlift|Станова тяга на одній нозі з гирею|ps41.txt|pull
+romanian_deadlift_from_deficit|Румунська станова тяга з підвищення|ps41.txt|pull
+wide_stance_stiff_legs|Станова тяга на прямих ногах з широкою постановкою|ps41.txt|pull
+rack_pull|Тяга з плінтів|ps41.txt|pull
+deficit_deadlift|Станова тяга з подиуму|ps41.txt|pull
+clean_shrug|Шрагі хватом для взяття на груди|ps41.txt|pull
+kb_sumo_high_pull|Сумо-тяга гирі до підборіддя|ps41.txt|pull
+clean_pull|Тяга для взяття на груди|ps41.txt|pull
+one_arm_side_deadlift|Станова тяга збоку на одній руці|ps41.txt|pull
+snatch_deadlift|Станова тяга ривковим хватом|ps41.txt|pull
+snatch_shrug|Шрагі ривковим хватом|ps41.txt|pull

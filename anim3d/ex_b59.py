@@ -10,13 +10,13 @@ def _keys(K,t):
 @ex
 def push_press_behind_the_neck():
     # Push_Press_-_Behind_the_Neck: bar on the back of the shoulders; short dip of the knees, drive with the legs and press the bar overhead behind the head, lower it back
-    OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50); bb=barbell(0.20,1.05,1); GX=OPT.get('bn_gx',0.42); OPT.setdefault('hinge',1)
+    OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50); bb=barbell(0.20,1.05,1); GX=OPT.get('bn_gx',0.46); OPT.setdefault('hinge',1)
     activate(('clavicular part of&deltoid','acromial part of&deltoid','triceps brachii'),('rectus femoris','vastus','gluteus maximus','gastrocnemius','descending part of&trapezius','serratus anterior'))
     def pose(p):
         dip=math.sin(math.pi*min(1.0,p/0.45)) if p<0.45 else 0.0; reset(); move('pelvis',(0,Y0+0.01+0.01*dip,ZH-0.004-0.085*dip)); stand_legs(wx=0.15); rot('neck',R(12),'X'); rot('head',R(-6),'X'); k=smooth(max(0.0,min(1.0,(p-0.20)/0.80)))
         for sgn,s in ((1,'L'),(-1,'R')): rot('clav'+s,R(sgn*-10*(1-k)),'Z'); rot('clav'+s,R(-sgn*12*k),'Y')
         upd(); Tc=tf('chest'); c0=Tc@Vector((0,0.058,1.392)); sm=_shmid(); dx=GX-0.18; c1=Vector((0,sm.y+0.03,sm.z+math.sqrt(0.565**2-dx*dx))); c=c0.lerp(c1,k)+Vector((0,OPT.get('bn_b',0.115)*math.sin(math.pi*min(1.0,k*1.15)) if k<0.87 else 0.0,0)); g={}
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*GX,0,0)),Vector((sgn*0.6,0.5,-1.0)).lerp(Vector((sgn*1.0,0.3,-0.4)),k),Vector((0,-1,0.6)).lerp(Vector((0,-0.7,0.7)),k),bar=(1,0,0),sq=0.03)
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+Vector((sgn*GX,0,0)),Vector((sgn*1.0,OPT.get('bn_py',0.25),-0.7)).lerp(Vector((sgn*1.0,0.3,-0.5)),k),Vector((0,-1,0.6)).lerp(Vector((0,-0.7,0.7)),k),bar=(1,0,0),sq=0.03)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('bn_cam',((2.35,Y0-2.65,1.55),(0.0,Y0,1.08),34))))
 
@@ -80,7 +80,7 @@ def spider_crawl():
         _bisect(body,R(45),R(89),OPT.get('sc_z',0.36)); s='L' if sg>0 else 'R'; piv=PB['chest'].head.copy()
         if w>0:
             fx=(PB['foot'+('R' if sg>0 else 'L')].head.copy()); d0=(PB['thigh'+s].tail-PB['thigh'+s].head).normalized(); d1=Vector((sg*0.93,-0.36,OPT.get('sc_tz',0.02))).normalized(); th=d0.angle(d1); ax=Vector((0,0,1)); a0=math.atan2(d0.x,d0.y); a1=math.atan2(d1.x,d1.y); a=a0+(a1-a0)*w; z=d0.z*(1-w)+d1.z*w+0.10*math.sin(math.pi*w); d=Vector((math.sin(a),math.cos(a),z)).normalized(); aim('thigh'+s,d)
-            k=R(OPT.get('sc_k',100))*smooth(min(1.0,abs(q)*1.3)); back=Vector((math.sin(a+sg*-0.0),math.cos(a),0)); r=Vector((-sg*math.cos(a)*sg*0-0.0,1,0)); r=(Vector((0,1,0.10))-d*Vector((0,1,0.10)).dot(d)); r=r.normalized() if r.length>0.05 else Vector((0,0,1)); r=(r*w+Vector((0,0,1))*(1-w)); r=(r-d*r.dot(d)).normalized(); sd=d*math.cos(k)+r*math.sin(k); aim('shin'+s,sd); dn=(d*math.sin(k)*1.0-r*math.cos(k)); fd=(sd*0.45+dn*0.6+Vector((sg*0.35*w,0,-0.35*(1-w)))).normalized(); aim('foot'+s,Vector((0,-0.30,-0.95)).lerp(fd,min(1.0,w*1.6)).normalized()); aim('toe'+s,Vector((0,-1,0.15)).lerp(fd,min(1.0,w*1.6)).normalized())
+            sh_=Vector((sg*OPT.get('sc_sx',0.15)*w,1,OPT.get('sc_su',0.10)*math.sin(math.pi*w)+0.02*w)).normalized(); sd=(d0.lerp(sh_,smooth(min(1.0,abs(q)*1.4)))).normalized(); hp=PB['thigh'+s].head.copy(); ank=hp+d*PB['thigh'+s].bone.length+sd*PB['shin'+s].bone.length; ft=Vector((0,-0.30,-0.95)).lerp((sd*0.80+Vector((sg*0.45,0,-0.35))).normalized(),min(1.0,w*1.6)).normalized(); leg(s,sg,tuple(ank),tuple(d),tuple(ft)); aim('toe'+s,Vector((0,-1,0.15)).lerp((sd*0.95+Vector((sg*0.20,0,-0.2))),min(1.0,w*1.6)).normalized());
             if OPT.get('scdbg'): print('SC %.2f'%p,s,'knee',tuple(round(v,3) for v in PB['shin'+s].head),'ank',tuple(round(v,3) for v in PB['foot'+s].head),'toe %.3f'%PB['toe'+s].tail.z,'elb',tuple(round(v,3) for v in PB['fore1'+s].head))
         for sgn,s_ in ((1,'L'),(-1,'R')): _flat_palm(s_,sgn,Vector((sgn*OPT.get('sc_hx',0.27),C_['HY'],0.06)),Vector((sgn*0.10,-1,0)).normalized(),Vector((0,0,-1)),lambda r_:r_.z-0.012-0.022,(sgn*0.75,1.0,0.5),(0,1,0),bar=(1,0,0))
         return {}
@@ -92,12 +92,16 @@ def looking_at_ceiling():
     OPT.setdefault('pronfix',1); floor_mat(Y0+0.20,1.45); KY=Y0+0.02
     activate(('rectus femoris','vastus'),('iliacus','psoas','rectus abdominis','pectoralis major','clavicular part of&deltoid'))
     def pose(p):
-        e=smooth(p); reset(); a=R(OPT.get('lc_a0',45)-OPT.get('lc_a1',39)*e); rot('pelvis',R(OPT.get('lc_p0',-24)-OPT.get('lc_p1',4)*e),'X'); move('pelvis',(0,KY,0.5))
-        for b,k in (('spine1',0.8),('spine2',1.0),('spine3',1.2),('chest',0.9)): rot(b,R(OPT.get('lc_c0',3)-OPT.get('lc_c1',15)*e)*k,'X')
-        rot('neck',R(-4-26*e),'X'); rot('head',R(-2-18*e),'X'); upd(); L1=PB['thighL'].bone.length; hm=(PB['thighL'].head+PB['thighR'].head)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,KY+L1*math.sin(a)-hm.y,0.062+L1*math.cos(a)-hm.z))); upd()
-        for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,Vector((sgn*0.11,KY,0.062))-PB['thigh'+s].head); aim('shin'+s,(0,1,OPT.get('lc_sh',0.345))); aim('foot'+s,(0,-0.12,-1)); aim('toe'+s,(0,-1,0.0)); _clav(s,sgn,16,-4)
+        e=smooth(p); a=R(OPT.get('lc_a0',36)-OPT.get('lc_a1',28)*e)
+        def trunk(b):      # pelvis tilt; the hands stay on the heels, so the shoulder-heel distance is the same in every frame
+            reset(); rot('pelvis',b,'X'); move('pelvis',(0,KY,0.5))
+            for b,k in (('spine1',0.8),('spine2',1.0),('spine3',1.2),('chest',0.9)): rot(b,R(OPT.get('lc_c0',3)-OPT.get('lc_c1',15)*e)*k,'X')
+            rot('neck',R(-4-26*e),'X'); rot('head',R(-2-18*e),'X'); upd(); L1=PB['thighL'].bone.length; hm=(PB['thighL'].head+PB['thighR'].head)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,KY+L1*math.sin(a)-hm.y,0.062+L1*math.cos(a)-hm.z))); upd()
+            for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,Vector((sgn*0.11,KY,0.062))-PB['thigh'+s].head); aim('shin'+s,(0,1,OPT.get('lc_sh',0.345))); aim('foot'+s,(0,-0.12,-1)); aim('toe'+s,(0,-1,0.0)); _clav(s,sgn,16,-4)
+            upd(); return (PB['upperR'].head-PB['footR'].head-Vector((-0.030,OPT.get('lc_wy',0.0),OPT.get('lc_wz',0.095)))).length
+        _bisect(trunk,R(-75),R(30),OPT.get('lc_L',0.492)); upd()
         for sgn,s in ((1,'L'),(-1,'R')): h=PB['foot'+s].head.copy(); W=h+Vector((sgn*0.030,OPT.get('lc_wy',0.0),OPT.get('lc_wz',0.095))); arm(s,sgn,W,(sgn*0.7,1.0,0.2),(0,0.1,-1),curl=(0.35,0.55,0.35),grab=False,via=(sgn*0.4,0.6,-0.6)); _orient(s,Vector((sgn*0.05,0.75,-0.60)).normalized(),Vector((0,-0.5,-0.85)))
-        if OPT.get('lcdbg'): print('LC %.2f'%p,'reach %.3f'%(W-PB['upperR'].head).length,'miss %.3f'%(W-PB['handR'].head).length,'sh',tuple(round(v,3) for v in PB['upperR'].head),'heel',tuple(round(v,3) for v in h),'toe',tuple(round(v,3) for v in PB['toeR'].tail))
+        if OPT.get('lcdbg'): print('LC %.2f'%p,'pel %.0f'%math.degrees(math.asin(max(-1,min(1,(PB['pelvis'].tail-PB['pelvis'].head).normalized().y)))),'reach %.3f'%(W-PB['upperR'].head).length,'miss %.3f'%(W-PB['handR'].head).length,'sh',tuple(round(v,3) for v in PB['upperR'].head),'heel',tuple(round(v,3) for v in h),'toe',tuple(round(v,3) for v in PB['toeR'].tail))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('lc_cam',((2.55,Y0-1.05,0.95),(0.0,Y0+0.20,0.52),35))))
 
@@ -145,9 +149,9 @@ def side_wrist_pull():
     OPT.setdefault('pronfix',1)
     activate(('scapular spinal part of deltoid left','acromial part of&deltoid left'),('extensor digitorum left','extensor carpi','latissimus dorsi left','teres major left','infraspinatus left','rhomboid','transverse part of&trapezius left'))
     def pose(p):
-        e=smooth(p); _tall(dz=0.02); tw=R(-10*e); rot('spine2',tw*0.5,'Z'); rot('spine3',tw*0.5,'Z'); _clav('L',1,-6-12*e,2*e); upd(); sL=PB['upperL'].head.copy(); sR=PB['upperR'].head.copy(); el=R(OPT.get('sw_z0',-60)+OPT.get('sw_z1',54)*e); az=R(OPT.get('sw_a0',40)+OPT.get('sw_a1',14)*e); u=Vector((-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); W=sL+u*(OPT.get('sw_r0',0.44)+OPT.get('sw_r1',0.065)*e)
+        e=smooth(p); _tall(dz=0.02); tw=R(-10*e); rot('spine2',tw*0.5,'Z'); rot('spine3',tw*0.5,'Z'); _clav('L',1,-6-12*e,2*e); upd(); sL=PB['upperL'].head.copy(); sR=PB['upperR'].head.copy(); el=R(OPT.get('sw_z0',-49)+OPT.get('sw_z1',43)*e); az=R(OPT.get('sw_a0',38)+OPT.get('sw_a1',16)*e); u=Vector((-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); W=sL+u*(OPT.get('sw_r0',0.47)+OPT.get('sw_r1',0.035)*e)
         arm('L',1,W,(0.9,-0.1,-0.6),(0,0.4,-1),curl=(0.25,0.35,0.25),grab=False,via=(0,-1,0)); fd=(PB['handL'].head-PB['fore1L'].head).normalized(); _orient('L',fd,Vector((-0.1,0.5,-1))); c=PB['handL'].head-fd*0.045
-        n=Vector((0.25,0.80,-0.35)); n=(n-fd*n.dot(fd)).normalized(); hd=fd.cross(n).normalized(); hd=hd if hd.z>0 else -hd; hd=(hd*0.9+Vector((0.4,0,0))); hd=(hd-n*hd.dot(n)).normalized(); V=c-n*0.052-hd*0.07; arm('R',-1,V,(-0.9,0.2,-0.7),tuple(n),curl=(0.85,1.05,0.65),grab=False,bar=tuple(hd.cross(n))); _orient('R',hd,n)
+        n=Vector((0.25,0.80,-0.35)); n=(n-fd*n.dot(fd)).normalized(); hd=fd.cross(n).normalized(); hd=hd if hd.z>0 else -hd; hd=(hd*0.9+Vector((0.4,0,0))); hd=(hd-n*hd.dot(n)).normalized(); V=c-n*0.052-hd*0.07; arm('R',-1,V,(-0.9,0.2,-0.7),tuple(n),curl=(0.85,1.05,0.65),grab=False,bar=tuple(hd.cross(n))); _orient('R',hd,n); _hook('R',(OPT.get('sw_h0',0.95),1.05,0.60)); _hook('L',(0.25,0.35,0.25))
         if OPT.get('swdbg'): print('SW %.2f'%p,'missL %.3f missR %.3f'%((W-PB['handL'].head).length,(V-PB['handR'].head).length),'W',tuple(round(v,3) for v in W))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('sw_cam',((0.95,Y0-2.55,1.55),(0.0,Y0-0.10,1.16),41))))

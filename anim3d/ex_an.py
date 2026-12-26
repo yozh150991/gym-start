@@ -623,6 +623,17 @@ for _bf in sorted(_glob.glob(sys.argv[1].rsplit('/',1)[0]+'/ex_b[0-9]*.py')): ex
 # ================================================================== run
 MODEL_DIR=sys.argv[1].rsplit('/',1)[0]
 if OPT.get('check'): exec(open(MODEL_DIR+'/collide.py').read())
+def calf_weights():
+    """anat.blend carries a stray island of thigh weight (up to 0.25) on the calves at z 0.253..0.275: the calf tore open there whenever the knee bent. Give it back to the shin"""
+    me=body.data; n=len(me.vertices); co=np.zeros(n*3,np.float32); me.vertices.foreach_get('co',co); z=co[2::3]
+    for s_ in 'LR':
+        gt=body.vertex_groups['thigh'+s_]; gs=body.vertex_groups['shin'+s_]; T=gt.index; add={}; rem=[]
+        for i in np.nonzero((z>0.24)&(z<0.30))[0].tolist():
+            t_=[g.weight for g in me.vertices[i].groups if g.group==T]
+            if t_: rem.append(i); add.setdefault(round(t_[0],3),[]).append(i)
+        for w_,ids in add.items(): gs.add(ids,w_,'ADD')
+        if rem: gt.remove(rem)
+if OPT.get('calffix',1): calf_weights()
 E=EXS[EX](); _c=OPT.get('cam'); _d=OPT.get('camd')
 if 'pv' in OPT: body.modifiers['arm'].use_deform_preserve_volume=bool(OPT['pv'])      # dual-quaternion skinning on/off (test)
 def shoulder_lbs(r0=0.09,r1=0.20):

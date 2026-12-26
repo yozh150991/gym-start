@@ -31,13 +31,13 @@ def ankle_circles():
 def iron_crosses_stretch():
     # Iron_Crosses_(stretch): face down, arms straight out to the sides with the palms on the floor; bend one knee and take the leg across the back of the body to the
     # floor near the opposite hand, return, then the other leg (cyclic, 'cycle2')
-    OPT.setdefault('pronfix',1); YH=Y0-0.45; floor_mat(YH+0.55,2.2)
+    OPT.setdefault('pronfix',1); YH=Y0-0.45; floor_mat(YH+0.55,2.2); C_={}
     activate(('rectus femoris','vastus','iliacus','psoas'),('gluteus maximus','external oblique','rectus abdominis','longissimus','pectoralis major'))
     def pose(p):
-        q=math.sin(2*math.pi*p); w=smooth(abs(q)); sg=1 if q>=0 else -1; _prone_lie(YH,0,OPT.get('ic_nk',-12)); _roll_low(sg,w,OPT.get('ic_r',58)); P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,0,OPT.get('ic_z',0.052)*w))); upd()
+        q=math.sin(2*math.pi*p); w=smooth(abs(q)); sg=1 if q>=0 else -1; _anchor(C_,lambda:_prone_lie(YH,0,OPT.get('ic_nk',-12)),0.105); _prone_lie(YH,0,OPT.get('ic_nk',-12)); _roll_low(sg,w,OPT.get('ic_r',64)); _hold(C_,OPT.get('ic_z',0.052)*w,1)
         for sgn,s in ((1,'L'),(-1,'R')):
             hp=PB['thigh'+s].head.copy()
-            if sgn!=sg: d=Vector((sgn*0.05,1,(0.105-hp.z)/0.80)).normalized(); aim('thigh'+s,d); aim('shin'+s,d); aim('foot'+s,(0,0.97,-0.20)); aim('toe'+s,(0,1,-0.05)); continue
+            if sgn!=sg: d=Vector((C_[s].x-hp.x,0.80,C_[s].z-hp.z)).normalized(); aim('thigh'+s,d); aim('shin'+s,d); aim('foot'+s,(0,0.97,-0.20)); aim('toe'+s,(0,1,-0.05)); continue
             d0=Vector((sgn*0.05,1,(0.105-hp.z)/0.80)).normalized(); d1=Vector((-sgn*OPT.get('ic_tx',0.52),0.80,OPT.get('ic_tz',0.30))).normalized(); d=d0.lerp(d1,w).normalized(); aim('thigh'+s,d)
             k=R(OPT.get('ic_k',105))*smooth(min(1.0,abs(q)*1.25)); up=Vector((0,0,1)).lerp(Vector((-sgn*0.80,0,-0.40)),w); up=(up-d*up.dot(d)).normalized(); sd=(d*math.cos(k)+up*math.sin(k)).normalized(); aim('shin'+s,sd); bk=(up*math.cos(k)-d*math.sin(k)).normalized(); aim('foot'+s,sd*0.90-bk*0.42); aim('toe'+s,sd)
             if OPT.get('icdbg'): print('IC %.3f'%p,s,'knee',tuple(round(v,3) for v in PB['shin'+s].head),'ank',tuple(round(v,3) for v in PB['foot'+s].head),'toe',tuple(round(v,3) for v in PB['toe'+s].tail))
@@ -136,7 +136,10 @@ def kneeling_forearm_stretch():
     OPT.setdefault('pronfix',1); floor_mat(Y0+0.10,1.60); KY=Y0+0.24
     activate(('flexor carpi','flexor digitorum superficialis','palmaris longus','flexor digitorum profundus'),('pronator teres','biceps brachii','brachialis')); HY=KY-OPT.get('kf_h',0.36)
     def pose(p):
-        e=smooth(p); reset(); a=R(OPT.get('kf_a0',4)+OPT.get('kf_a1',26)*e); b=OPT.get('kf_b0',86)-OPT.get('kf_b1',2)*e; rot('pelvis',R(b),'X'); move('pelvis',(0,KY,0.5)); rot('neck',R(-16),'X'); upd(); L1=PB['thighL'].bone.length; hm=(PB['thighL'].head+PB['thighR'].head)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,KY+L1*math.sin(a)-hm.y,0.062+L1*math.cos(a)-hm.z))); upd()
+        e=smooth(p); reset(); a=R(OPT.get('kf_a0',4)+OPT.get('kf_a1',26)*e); L1=PB['thighL'].bone.length; W=Vector((0.17,HY+OPT.get('kf_wy',0.0),OPT.get('kf_wz',0.06)))
+        def trunk(b):      # torso pitch; the shoulder-wrist distance falls as the torso leans further down
+            reset(); rot('pelvis',b,'X'); move('pelvis',(0,KY,0.5)); rot('neck',R(-16),'X'); upd(); hm=(PB['thighL'].head+PB['thighR'].head)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,KY+L1*math.sin(a)-hm.y,0.062+L1*math.cos(a)-hm.z))); upd(); return (PB['upperL'].head-W).length
+        _bisect(trunk,R(55),R(108),OPT.get('kf_L',0.503)); upd()
         for sgn,s in ((1,'L'),(-1,'R')): _kneel_shin(s,sgn,sgn*0.11,KY)
         for sgn,s in ((1,'L'),(-1,'R')): _palms_mat(s,sgn,(sgn*0.17,HY,0.06),(sgn*0.10,1,0),pole=(0.5,0.9,0.1)) if not OPT.get('kf_alt') else None
         if OPT.get('kfdbg'): print('KF %.2f'%p,'reach %.3f'%(PB['handL'].head-PB['upperL'].head).length,'z %.3f'%PB['handL'].head.z,'y %.3f'%(PB['handL'].head.y-HY),'sh',tuple(round(v,3) for v in PB['upperL'].head))

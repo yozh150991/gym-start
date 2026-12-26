@@ -35,6 +35,27 @@ def _rest_z(co,c,half,wy):
     if not m.any(): return None
     dy=co[m,1]-c.y; return float((co[m,2]+_np.sqrt(_np.maximum(wy*wy-dy*dy,0.0))).max())
 def _surf_top(c,half,wy=0.02): return _rest_z(_skin_co(),c,half,wy)
+def _belly_hand(s,sgn,x=0.02,z=1.09,pole=None,hd=None,bone='spine1'):
+    """relaxed hand lying ON the abdomen (never through it): the palm stops at the skin, the forearm runs in front of the belly, elbow bent"""
+    T=tf(bone); R3=T.to_3x3(); n=(R3@Vector((0,-1,0))).normalized(); P=T@Vector((x,-0.222,z)); hd=(R3@Vector(hd or (-sgn*0.97,0.0,-0.20))).normalized(); hd=(hd-n*hd.dot(n)).normalized()
+    _flat_palm(s,sgn,P-hd*0.075+n*0.05,hd,-n,lambda q:(q-P).dot(n)-0.024,tuple(R3@Vector(pole or (sgn*0.75,-0.75,-0.75))),tuple(-n),bar=tuple(hd.cross(n)))
+
+def _hook(s,curl):
+    """fingers bent toward the palm by curl (radians per joint), the hand itself staying where it is"""
+    upd(); sg=1 if s=='L' else -1; ka=(PB['index0'+s].head-PB['little0'+s].head).normalized()
+    for f in FING:
+        for k in range(3): rot('%s%d%s'%(f,k,s),-sg*curl[k],ka)
+    upd()
+
+def _tuck_shorts(z0,k,xw=0.03):
+    """pull the cloth between the legs up (rest pose): the hem in the middle hung 5 cm below the crotch, right where a bar between the legs runs"""
+    me=body.data; n=len(me.vertices); co=np.empty(n*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3); pid=np.zeros(n,np.int32); me.attributes['pid'].data.foreach_get('value',pid)
+    sh=np.array([p=='shorts' for p in meta['parts']])[pid]; w=np.clip((OPT.get('js_xw',xw)-np.abs(co[:,0]))/(OPT.get('js_xw',xw)*0.6),0,1); w=w*w*(3-2*w); d=np.maximum(0,z0-co[:,2]); m=sh&(d>0); co[m,2]=z0-d[m]*(1-w[m]*(1-k)); me.vertices.foreach_set('co',co.ravel()); me.update()
+
+def _foot_level(s,up=(0,0,1)):
+    """roll the foot about its own axis so the sole is square to `up`: with a wide stance the shin leans and one edge of the sole left the floor"""
+    b=PB['foot'+s]; upd(); loc=b.bone.matrix_local.to_3x3().inverted()@Vector((0,0,1)); ax=(b.tail-b.head).normalized(); c=(b.matrix.to_3x3()@loc); c=(c-ax*c.dot(ax)).normalized(); t=Vector(up); t=(t-ax*t.dot(ax)).normalized(); rot('foot'+s,math.atan2(ax.dot(c.cross(t)),c.dot(t)),ax); upd()
+
 def _arm_len(s='L'):
     return PB['upper'+s].bone.length,(PB['fore3'+s].bone.tail_local-PB['fore1'+s].bone.head_local).length
 def _thumb_round(s,A,ZU,rh=0.015,phi=75.0,zlo=0.012):
@@ -315,7 +336,7 @@ def kb_sl_deadlift():
     def update(st_,p):
         gp=st_['g']['L']; _place_axes(kb,gp-Vector((0,0,0.128)),KA['L'],(0,0,1))
         if OPT.get('kddbg'): print('KD p=%.2f handle z %.3f'%(p,gp.z))
-    return dict(F=0.0,pose=pose,update=update,cam=((2.65,Y0-1.75,1.30),(0.0,Y0+0.12,0.68),38))
+    return dict(F=0.0,pose=pose,update=update,cam=((2.65,Y0-1.75,1.30),(0.0,Y0+0.12,0.68),34))
 
 @ex
 def db_side_bend():
