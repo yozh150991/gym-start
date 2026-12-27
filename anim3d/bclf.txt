@@ -1,0 +1,20 @@
+ball_leg_curl|Згинання ніг на фітболі|ps41.txt|pull
+bodyweight_mid_row|Підтягування під перекладиною з підібраними ногами|ps41.txt|pull
+box_jump|Стрибок на тумбу|psbox.txt|seq33x2
+cable_reverse_crunch|Зворотні скручування на блоці|ps41.txt|pull
+calf_press_lp|Підйом на литки в тренажері для жиму ногами|ps41.txt|pull
+glute_kickback|Відведення ноги назад для сідниць|ps41.txt|pull
+hamstring_90_90|Розтягування задньої поверхні стегна 90 на 90|ps41.txt|pull
+hip_circles_prone|Кола стегном у упорі на колінах|ps64c.txt|cycle2
+hug_knees_to_chest|Притягування колін до грудей|ps41.txt|pull
+leg_lift|Підйом ноги назад стоячи|ps41.txt|pull
+leg_press|Жим ногами|ps41.txt|pull
+natural_glute_ham_raise|Натуральне підняття для сідниць і задньої поверхні стегна|ps41.txt|pull
+one_knee_to_chest|Коліно до грудей по черзі|ps41.txt|pull
+reverse_crunch|Зворотні скручування|ps41.txt|pull
+single_leg_glute_bridge|Сідничний місток на одній нозі|ps41.txt|pull
+smith_machine_leg_press|Жим ногами в тренажері Сміта|ps41.txt|pull
+standing_leg_curl|Згинання ноги в тренажері стоячи|ps41.txt|pull
+standing_pelvic_tilt|Нахил таза стоячи|ps41.txt|pull
+tuck_crunch|Скручування з підтягнутими колінами|ps41.txt|pull
+back_extension|Гіперекстензія|ps41.txt|pull
