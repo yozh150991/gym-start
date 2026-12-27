@@ -1,0 +1,10 @@
+muscle_snatch|Ривок штанги мязовий|ps41.txt|pull
+rocky_pull_ups|Підтягування Роккі|ps41.txt|pull
+one_handed_hang|Вис на одній руці|ps41.txt|pull
+side_lying_groin_stretch|Розтяжка пахових мязів лежачи на боці|ps41.txt|pull
+one_half_locust|Напівсаранча|ps41.txt|pull
+side_lying_floor_stretch|Розтягування лежачи на боці на підлозі|ps41.txt|pull
+upper_back_leg_grab|Розтяжка верхньої частини спини з обхопленням ніг|ps41.txt|pull
+round_the_world_shoulder_stretch|Розтяжка плечей з кийком по колу|ps41.txt|pull
+calf_stretch_elbows_against_wall|Розтягування литок з упором ліктями в стіну|ps41.txt|pull
+chest_stretch_on_stability_ball|Розтяжка грудей на фітболі|ps41.txt|pull
