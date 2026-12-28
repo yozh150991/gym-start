@@ -1,0 +1,10 @@
+bodyweight_walking_lunge|Випади в ході з власною вагою|ps80c.txt|cycle2
+monster_walk|Хода монстра зі стрічками|ps36c.txt|cycle4
+trail_running_walking|Біг і ходьба стежками|ps20c.txt|cycle6
+bicycling|Їзда на велосипеді|ps24c.txt|cycle5
+inchworm|Гусениця|ps96c.txt|cycle1
+wind_sprints|Віндспринти|ps32c.txt|cycle4
+frog_hops|Стрибки жаби|ps40c.txt|cycle3
+yoke_walk|Хода з йоком|ps24c.txt|cycle5
+rickshaw_carry|Ношення рикші|ps24c.txt|cycle5
+fast_skipping|Швидкий скіпінг|ps32c.txt|cycle4
