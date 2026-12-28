@@ -5,10 +5,17 @@ def _cone(h=0.23):
     e=group('cone'); bpy.ops.mesh.primitive_cone_add(radius1=0.075,radius2=0.018,depth=h,location=(0,0,h/2+0.012),vertices=32); o=bpy.context.object; o.name='cn'; o.data.materials.append(CONE); bpy.ops.object.shade_smooth(); attach(o,e); attach(box('cnb',(0,0,0.007),(0.19,0.19,0.014),CONE,bev=0.004),e)
     r=0.075-0.057*0.55; bpy.ops.mesh.primitive_cone_add(radius1=r+0.0085,radius2=r-0.0045,depth=h*0.20,location=(0,0,h*0.50+0.012),vertices=32); o=bpy.context.object; o.name='cnr'; o.data.materials.append(CONEB); bpy.ops.object.shade_smooth(); attach(o,e); return e
 
+def _pput(o,d,x,y0,back=-1.70,front=2.60):
+    """a prop d metres in front of the athlete: it enters the picture from outside the frame and shrinks away over the last 0.35 m of the track (nothing pops in or out)"""
+    k=smooth(max(0.0,min(1.0,(d-back)/0.35))); o.location=(x,y0-d,TZ if back<d<front and k>0.01 else -3); o.scale=(max(k,0.01),)*3
+
 def _hurdle(h=0.30,w=0.80):
     e=group('hurdle'); attach(cyl('hdb',(-w/2,0,h),(w/2,0,h),0.016,CONE),e)
     for sx in (1,-1): attach(cyl('hdp',(sx*w/2,0,h+0.004),(sx*w/2,0,0.02),0.014,CONEB),e); attach(cyl('hdf',(sx*w/2,-0.14,0.014),(sx*w/2,0.14,0.014),0.013,CONEB),e)
     return e
+
+def _pput_x(o,d,lim=1.75):
+    k=smooth(max(0.0,min(1.0,(lim-abs(d))/0.30))); o.location=(d,Y0-0.12,TZ if k>0.01 else -3); o.scale=(max(k,0.01),)*3
 
 def _bench_prop(h=0.36):
     e=group('benchp'); attach(box('bpt',(0,0,h-0.035),(1.05,0.28,0.07),PAD,bev=0.02),e)
@@ -36,7 +43,7 @@ def _jumparms(a,elb=34,out=0.40):
 
 def _two_foot(S,H,tuck,lateral=False,long=False,xw=0.135,props=None,gap=0.45):
     """both feet jump forward (or sideways) by S metres per cycle over obstacles that scroll past; long = one full standing jump with a pause, otherwise continuous rebounds (t = 0 is the landing)"""
-    OPT.setdefault('hinge',1); scr=_track(S,gap=gap,w=1.15) if not lateral else _track_x(S,gap=gap); T0,T1=(0.40,0.64) if long else (0.38,1.0); obs=[props() for _ in range(6)] if props else []
+    OPT.setdefault('hinge',1); scr=_track(S,gap=gap,w=1.15) if not lateral else _track_x(S,gap=gap); T0,T1=(0.40,0.64) if long else (0.38,1.0); obs=[props() for _ in range(8)] if props else []
     def pose(p):
         t=p%1.0
         if long: q=_keys(LJQ,t); b=_keys(LJB,t); hl=_keys(LJL,t); a=_keys(LJA,t); W=S*_keys([(0.0,0.0),(0.16,0.0),(0.84,1.0),(1.0,1.0)],t)
@@ -52,7 +59,7 @@ def _two_foot(S,H,tuck,lateral=False,long=False,xw=0.135,props=None,gap=0.45):
         return dict(W=W)
     def update(st_,p):
         W=st_['W']; scr(W/S)
-        for i,o in enumerate(obs): d=(i-2.5)*S-W; o.location=(0,Y0-0.10-d,TZ if -1.35<d<1.60 else -2) if not lateral else (d,Y0-0.12,TZ if -1.7<d<1.7 else -2); o.rotation_euler=(0,0,0)
+        for i,o in enumerate(obs): d=(i-3.5)*S-W; _pput(o,d,0,Y0-0.10,back=-1.35) if not lateral else _pput_x(o,d)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('tf_cam',((2.85,Y0-1.90,1.35),(0.0,Y0-0.05,0.92),33) if not lateral else ((0.85,Y0-3.45,1.35),(0.0,Y0-0.05,0.92),33))))
 JP=('rectus femoris','vastus'); JS=('gluteus maximus','long head of biceps femoris','semitendinosus','semimembranosus','gastrocnemius','soleus'); JA=('adductor magnus','adductor longus','adductor brevis','gracilis')
 

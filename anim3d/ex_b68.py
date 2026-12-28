@@ -36,7 +36,7 @@ def _plyo(body,feet,arms,lean,S=0.0,props=(),scr=None,carry=None,elb=46,tilt=Non
         return dict(W=W)
     def update(st_,p):
         if scr: scr(st_['W']/S)
-        for o,w,x in props: d=w-st_['W']; o.location=(x,Y0-0.145-d,TZ if -1.7<d<1.75 else -2)
+        for o,w,x in props: d=w-st_['W']; _pput(o,d,x,Y0-0.145)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('pl_cam',cam or ((2.95,Y0-1.95,1.45),(0.0,Y0-0.10,0.98),32))))
 SIDE=((0.95,Y0-3.75,1.45),(0.0,Y0-0.05,0.98),33); BOTH=lambda K:{'L':K,'R':K}
 def _same(E,x=0.13): return {'L':[(a,b,w,x,z,c,q) for a,b,w,z,c,q in E],'R':[(a,b,w,-x,z,c,q) for a,b,w,z,c,q in E]}
@@ -101,7 +101,7 @@ def linear_depth_jump():
 @ex
 def box_skip():
     # Box_Skip: a row of boxes; bound onto a box, drive the other knee up and leap off it, land between the boxes on the same leg, step and bound onto the next box
-    activate(('long head of biceps femoris','semitendinosus','semimembranosus'),JP+('gluteus maximus','gluteus medius','adductor magnus','gastrocnemius','soleus')); S=2.50; H=0.30; scr=_track(S,gap=0.50,w=1.15); bx=[(_pbox(H,0.62,0.50),1.02+S*k,0.0) for k in (-2,-1,0,1)]; X=0.085
+    activate(('long head of biceps femoris','semitendinosus','semimembranosus'),JP+('gluteus maximus','gluteus medius','adductor magnus','gastrocnemius','soleus')); S=2.50; H=0.30; scr=_track(S,gap=0.50,w=1.15); bx=[(_pbox(H,0.62,0.50),1.02+S*k,0.0) for k in (-2,-1,0,1,2)]; X=0.085
     return _plyo([(0.0,0.0,0,0.800),(0.08,0.24,0,0.855),(0.19,0.56,0,1.09),(0.31,0.90,0,1.045),(0.36,1.04,0,1.040),(0.43,1.20,0,1.150),(0.545,1.52,0,1.20),(0.67,1.84,0,0.790),(0.73,1.98,0,0.750),(0.84,2.18,0,0.790)],{'L':[(-0.15,0.31,1.00,X,H,0.10,-34),(0.43,0.67,1.92,X,0.0,0.20,-26)],'R':[(0.08,0.80,2.42,-X,0.0,0.52,-34)]},{'L':[(0.0,30),(0.10,-20),(0.30,-34),(0.45,42),(0.56,64),(0.70,20),(0.86,-14)],'R':[(0.0,-24),(0.10,38),(0.30,40),(0.45,-26),(0.56,-38),(0.70,-4),(0.86,18)]},[(0.0,12),(0.20,7),(0.36,14),(0.55,5),(0.72,17),(0.86,14)],S=S,scr=scr,props=bx,elb=78,cam=((3.10,Y0-2.05,1.55),(0.0,Y0-0.10,1.03),30))
 
 @ex

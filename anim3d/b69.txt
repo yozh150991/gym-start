@@ -1,0 +1,10 @@
+side_hop_sprint|Боковий стрибок зі спринтом|ps96c.txt|cycle1
+depth_jump_leap|Глибинний стрибок із виштовхуванням на вищий бокс|ps96c.txt|cycle1
+dumbbell_seated_box_jump|Застрибування на бокс із гантеллю з положення сидячи|ps96c.txt|cycle1
+carioca_quick_step|Каріока з швидким кроком|ps48c.txt|cycle3
+moving_claw_series|Серія «пазур» у русі|ps28c.txt|cycle5
+skating|Катання на роликах|ps64c.txt|cycle2
+wall_acceleration_drill|Лінійна вправа на прискорення біля стіни|ps96c.txt|cycle1
+balance_board|Балансувальна дошка|ps96c.txt|cycle1
+conans_wheel|Колесо Конана|ps28c.txt|cycle5
+kneeling_jump_squat|Присідання зі стрибком з колін|ps96c.txt|cycle1

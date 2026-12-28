@@ -1,0 +1,7 @@
+box_skip|Скіпінг через тумби|ps48c.txt|cycle3
+linear_depth_jump|Лінійний глибинний стрибок|ps64c.txt|cycle2
+quick_leap|Швидкий стрибок на тумбу|ps64c.txt|cycle2
+hurdle_hops|Стрибки через барєри|ps28c.txt|cycle4
+front_cone_hops|Стрибки через конуси вперед|ps24c.txt|cycle5
+lateral_cone_hops|Бокові стрибки через конуси|ps24c.txt|cycle5
+bench_jump|Стрибки через лаву|ps64c.txt|cycle2
