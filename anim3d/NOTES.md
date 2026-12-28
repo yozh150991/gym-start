@@ -523,3 +523,5 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 66 (anim-v101, 638 відео), `ex_b65.py` / `b65.txt`: bodyweight_walking_lunge, monster_walk, trail_running_walking, bicycling, inchworm, wind_sprints, frog_hops, yoke_walk, rickshaw_carry, fast_skipping.
 63 інтегровано (anim-v102, 648 відео).
 67, `ex_b66.py` / `b66.txt`: сани — sled_push, prowler_sprint, sled_drag_harness, sled_overhead_backward_walk, backward_drag, forward_drag_with_press, sled_row, sled_reverse_flye, sled_overhead_triceps_extension, bear_crawl_sled_drags. Помічники: `_sled`, `_drive`, `_belt` (пояс за контуром тіла), `_put_handles`.
+67 інтегровано (anim-v103, 658 відео).
+68, `ex_b67.py` / `b67.txt`: стрибки — hurdle_hops, front_cone_hops, lateral_cone_hops, lateral_bound, alternate_leg_diagonal_bound, single_leg_lateral_hop, standing_long_jump, side_standing_long_jump, bench_jump, lateral_box_jump. `_two_foot(S,H,tuck,lateral,long,props)` покриває всі стрибки на двох ногах; `_track_x` — смуга для руху вбік.

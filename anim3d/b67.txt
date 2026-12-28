@@ -1,0 +1,10 @@
+hurdle_hops|Стрибки через барєри|ps28c.txt|cycle4
+front_cone_hops|Стрибки через конуси вперед|ps24c.txt|cycle5
+lateral_cone_hops|Бокові стрибки через конуси|ps24c.txt|cycle5
+lateral_bound|Бокові стрибки з ноги на ногу|ps40c.txt|cycle3
+alternate_leg_diagonal_bound|Почергові діагональні стрибки з ноги на ногу|ps32c.txt|cycle4
+single_leg_lateral_hop|Бічні стрибки через конус на одній нозі|ps36c.txt|cycle4
+standing_long_jump|Стрибок у довжину з місця|ps64c.txt|cycle2
+side_standing_long_jump|Боковий стрибок у довжину з місця|ps64c.txt|cycle2
+bench_jump|Стрибки через лаву|ps64c.txt|cycle2
+lateral_box_jump|Боковий стрибок на бокс|ps80c.txt|cycle2
