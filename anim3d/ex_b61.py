@@ -1,6 +1,6 @@
 # batch 62: the snatch family (floor / blocks / hang / below the knees, full squat or power catch), snatch balance, split jerk, squat jerk, jerk balance.  All cycle1, 96 frames
 
-def _snatch(e0,q1,blocks=False,note=''):
+def _snatch(e0,q1,blocks=False,note='',split=False):
     """one full lift: e0 = start of the pull (0 floor .. 1 standing), q1 = catch depth (1 = overhead squat at parallel, 0.35 = power catch)"""
     OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50); OPT.setdefault('hinge',1); GX=OPT.get('sn_gx',0.50); bb=barbell(0.225,1.05,1); FX=0.17; SD0=math.sqrt(0.583**2-(GX-0.18)**2-0.03**2)
     activate(('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus','rectus femoris','vastus') if q1>0.6 else ('long head of biceps femoris','semitendinosus','semimembranosus','gluteus maximus'),(('rectus femoris','vastus') if q1<=0.6 else ())+('descending part of&trapezius','longissimus','iliocostalis','clavicular part of&deltoid','acromial part of&deltoid','triceps brachii','gastrocnemius','soleus'),through=ERECT)
@@ -8,11 +8,18 @@ def _snatch(e0,q1,blocks=False,note=''):
         zb=0.225*(1-e0)+(1.33-SD0)*e0-0.225
         for sx in (1,-1): box('blk',(sx*0.935,Y0-0.19,zb/2),(0.20,0.62,zb),mat('blkw',(0.42,0.27,0.15),0.6))
     EK=[(0.0,e0),(0.05,e0),(0.25,1.0),(0.82,1.0),(0.96,e0),(1.0,e0)]; HK=[(0.0,0.0),(0.19,0.0),(0.27,1.0),(0.35,0.0),(1.0,0.0)]; KK=[(0.0,0.0),(0.225,0.0),(0.385,1.0),(0.70,1.0),(0.86,0.0),(1.0,0.0)]; QK=[(0.0,0.0),(0.27,0.0),(0.40,q1),(0.46,q1),(0.60,0.0),(0.72,0.0),(0.79,0.12),(0.86,0.0),(1.0,0.0)]
+    FK=BK=[(0.0,0.0),(1.0,0.0)]
+    if split: FK=[(0.0,0.0),(0.265,0.0),(0.375,1.0),(0.47,1.0),(0.545,0.0),(1.0,0.0)]; BK=[(0.0,0.0),(0.265,0.0),(0.375,1.0),(0.54,1.0),(0.615,0.0),(1.0,0.0)]
+    def stp(Q,t): return _keys(Q,t),min(1.0,abs(_keys(Q,min(1.0,t+0.008))-_keys(Q,max(0.0,t-0.008)))*4.0)
     def pose(p):
-        t=p%1.0; e=_keys(EK,t); h=_keys(HK,t); k=_keys(KK,t); q=_keys(QK,t); reset(); rise=0.060*h; zb=0.225*(1-e)+(1.33-SD0)*e; pz=0.47*(1-e)+OPT.get('sn_top',0.805)*e; py=Y0+0.17*(1-e)
+        t=p%1.0; e=_keys(EK,t); h=_keys(HK,t); k=_keys(KK,t); q=_keys(QK,t); f,fl=stp(FK,t); b,bl=stp(BK,t); drop=(0.5*(f+b))**1.25*0.185; reset(); rise=0.060*h; zb=0.225*(1-e)+(1.33-SD0)*e; pz=0.47*(1-e)+OPT.get('sn_top',0.805)*e; py=Y0+0.17*(1-e)
         ln=math.degrees(math.acos(max(-1.0,min(1.0,(zb+SD0-pz)/0.507))))*(1-smooth(max(0.0,(e-0.80)/0.20)))+3*smooth(max(0.0,(e-0.80)/0.20)); ln=ln*(1-h)-3*h
-        rot('pelvis',R(ln+OPT.get('sn_hip',26)*q),'X'); move('pelvis',(0,py+0.14*q,pz+rise+0.005*q-0.345*q)); rot('spine3',R(-10*q),'X'); rot('chest',R(-6*q),'X'); rot('neck',R(-24*(1-e)-4*q),'X')
-        for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*FX,Y0-0.035-0.35*rise,0.068+rise*1.5),(sgn*(0.25+0.20*min(1,q)),-1,0.08),tuple(Vector((sgn*0.24,-0.90,-0.36)).lerp(Vector((sgn*0.10,-0.62,-0.78)),h)))
+        rot('pelvis',R(ln+OPT.get('sn_hip',26)*q),'X'); move('pelvis',(0,py+0.14*q+(b*0.41-f*0.35)*0.4,pz+rise+0.005*q-0.345*q-drop)); rot('spine3',R(-10*q),'X'); rot('chest',R(-6*q),'X'); rot('neck',R(-24*(1-e)-4*q),'X')
+        if not split:
+          for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*FX,Y0-0.035-0.35*rise,0.068+rise*1.5),(sgn*(0.25+0.20*min(1,q)),-1,0.08),tuple(Vector((sgn*0.24,-0.90,-0.36)).lerp(Vector((sgn*0.10,-0.62,-0.78)),h)))
+        else:
+            w=min(1.0,b*1.1); leg('L',1,(FX,Y0-0.035-0.35*f-0.022*h,0.069+0.007*f+0.086*h+0.045*fl),(0.25,-1,0.08),tuple(Vector((0.22,-0.90,-0.36)).lerp(Vector((0.08,-0.62,-0.78)),h))); leg('R',-1,(-FX,Y0-0.035+0.41*b-0.022*h,0.069+max(0.086*h,0.085*w)+0.035*bl),(-0.25,-1,0.08-0.18*w),tuple(Vector((-0.22,-0.90,-0.36)).lerp(Vector((-0.06,-0.55,-0.83)),max(h,w))))
+            if w>0: aim('toeR',Vector((-0.10,-1,-0.1)).lerp(Vector((-0.03,-1,0.02)),w))
         for sgn,s in ((1,'L'),(-1,'R')): rot('clav'+s,R(-sgn*(20*h*(1-k)+12*k)),'Y')
         upd(); sm=_shmid(); low=_bar_down_legs(sm,math.sqrt(SD0*SD0+0.0009),sm.y-0.03); low.z=max(low.z,0.225); by=(Y0-0.04)*0.45+sm.y*0.55; dx=GX-0.18; top=Vector((0,by,sm.z+math.sqrt(max(0.01,0.572**2-dx*dx-(by-sm.y)**2))))
         r=0.46; z=low.z+(top.z-low.z)*k; w=k; bul=OPT.get('sn_f',0.150)*math.sin(math.pi*w)**0.8 if 0<w<1 else 0.0; c=Vector((0,low.y+(top.y-low.y)*w-bul,z)); u=max(-1.0,min(1.0,(z-sm.z)/r)); g={}

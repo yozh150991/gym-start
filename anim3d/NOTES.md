@@ -513,3 +513,8 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 
 ## 26.12 — виправлення литки і двох оглядів
 Черги `barm.txt` (21 вправа, прямі руки) і `brev.txt` (28 вправ, огляди 24.12 + leg_up_hamstring_stretch). Причини й рішення у RULES.md, розділ «Огляди 24.12».
+
+## 27–28.12 — партії 62–64
+62 (anim-v97, 618 відео), `ex_b61.py` / `b61.txt`: snatch, snatch_from_blocks, hang_snatch, hang_snatch_below_knees, power_snatch, power_snatch_from_blocks, snatch_balance, split_jerk, squat_jerk, jerk_balance.
+63, `ex_b62.py` / `b62.txt`: `_clean(e0,q1,blocks,after,db,split,smith)` — clean, clean_from_blocks, hang_clean, hang_clean_below_knees, power_clean, power_clean_from_blocks, clean_and_jerk, clean_and_press, dumbbell_clean, rack_delivery.
+64, `ex_b63.py` / `b63.txt`: split_clean, split_snatch, smith_hang_power_clean, `_kb_snatch` (одна, дві гирі, розніжка), `_kb_cj` (взяття й поштовх, поштовх у розніжку), bottoms_up_clean, vertical_swing.
