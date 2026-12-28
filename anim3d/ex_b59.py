@@ -149,9 +149,12 @@ def side_wrist_pull():
     OPT.setdefault('pronfix',1)
     activate(('scapular spinal part of deltoid left','acromial part of&deltoid left'),('extensor digitorum left','extensor carpi','latissimus dorsi left','teres major left','infraspinatus left','rhomboid','transverse part of&trapezius left'))
     def pose(p):
-        e=smooth(p); _tall(dz=0.02); tw=R(-10*e); rot('spine2',tw*0.5,'Z'); rot('spine3',tw*0.5,'Z'); _clav('L',1,-6-12*e,2*e); upd(); sL=PB['upperL'].head.copy(); sR=PB['upperR'].head.copy(); el=R(OPT.get('sw_z0',-49)+OPT.get('sw_z1',43)*e); az=R(OPT.get('sw_a0',38)+OPT.get('sw_a1',16)*e); u=Vector((-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); W=sL+u*(OPT.get('sw_r0',0.47)+OPT.get('sw_r1',0.035)*e)
+        e=smooth(p); _tall(dz=0.02); tw=R(-10*e); rot('spine2',tw*0.5,'Z'); rot('spine3',tw*0.5,'Z'); _clav('L',1,-6-12*e,2*e); upd(); sL=PB['upperL'].head.copy(); sR=PB['upperR'].head.copy(); el=R(OPT.get('sw_z0',-44)+OPT.get('sw_z1',38)*e); az=R(OPT.get('sw_a0',34)+OPT.get('sw_a1',20)*e); u=Vector((-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); W=sL+u*(OPT.get('sw_r0',0.52)+OPT.get('sw_r1',-0.01)*e)
         arm('L',1,W,(0.9,-0.1,-0.6),(0,0.4,-1),curl=(0.25,0.35,0.25),grab=False,via=(0,-1,0)); fd=(PB['handL'].head-PB['fore1L'].head).normalized(); _orient('L',fd,Vector((-0.1,0.5,-1))); c=PB['handL'].head-fd*0.045
-        n=Vector((0.25,0.80,-0.35)); n=(n-fd*n.dot(fd)).normalized(); hd=fd.cross(n).normalized(); hd=hd if hd.z>0 else -hd; hd=(hd*0.9+Vector((0.4,0,0))); hd=(hd-n*hd.dot(n)).normalized(); V=c-n*0.052-hd*0.07; arm('R',-1,V,(-0.9,0.2,-0.7),tuple(n),curl=(0.85,1.05,0.65),grab=False,bar=tuple(hd.cross(n))); _orient('R',hd,n); _hook('R',(OPT.get('sw_h0',0.95),1.05,0.60)); _hook('L',(0.25,0.35,0.25))
+        hd=Vector((0.25,-0.9,0.1)); pr=Vector((-1.0,0.25,-0.8))      # the right hand comes from below and behind and holds the wrist from underneath: it stays in line with its own forearm (two passes), the fingers close over the front of the wrist
+        for _ in range(3):
+            hd=(hd-fd*hd.dot(fd)).normalized(); n=fd.cross(hd).normalized(); V=c-n*OPT.get('sw_gr',0.047)-hd*OPT.get('sw_gb',0.072); arm('R',-1,V,tuple(pr),tuple(n),curl=(0.6,0.7,0.4),grab=False,bar=tuple(fd)); upd(); hd=(PB['handR'].head-PB['fore1R'].head).normalized()
+        hd=(hd-fd*hd.dot(fd)).normalized(); n=fd.cross(hd).normalized(); _orient('R',hd,n); _hook('R',tuple(OPT.get('sw_h',(0.55,0.75,0.55)))); _hook('L',(0.25,0.35,0.25))
         if OPT.get('swdbg'): print('SW %.2f'%p,'missL %.3f missR %.3f'%((W-PB['handL'].head).length,(V-PB['handR'].head).length),'W',tuple(round(v,3) for v in W))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('sw_cam',((0.95,Y0-2.55,1.55),(0.0,Y0-0.10,1.16),41))))

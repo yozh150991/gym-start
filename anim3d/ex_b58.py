@@ -1,16 +1,18 @@
 # batch 59: leg-up hamstring stretch, IT band stretch, seated and standing hamstring + calf stretch with a band, peroneals and tibialis posterior stretch, snatch pull,
 # crossover reverse lunge, seated overhead stretch, chest and front shoulder stretch with a stick
 
-def _foot_band(st,g,bl,so,X,w=0.045):
+def _foot_band(st,g,bl,so,X,w=0.045,eo=(0.007,0.007),eh=(0.02,0.02),bx=0):
     """band from the left fist round the ball of the foot (bl, sole normal so, width axis X) to the right fist"""
-    eL=bl+X*(w+0.007)-so*0.02; eR=bl-X*(w+0.007)-so*0.02; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized()
+    eL=bl+X*(w+eo[0])-so*eh[0]; eR=bl-X*(w+eo[1])-so*eh[1]; dL=(eL-g['L']).normalized(); dR=(eR-g['R']).normalized()
+    if bx:
+        ax={s:(PB['index0'+s].head-PB['little0'+s].head).normalized() for s in 'LR'}; _set_tube(st,[g['L']+ax['L']*0.065,g['L']-ax['L']*0.055,eL,bl+X*(w-0.005)+so*0.006,bl-X*(w-0.005)+so*0.006,eR,g['R']-ax['R']*0.055,g['R']+ax['R']*0.065],rnd=0.03); return
     _set_tube(st,[g['L']-dL*OPT.get('btail',0.045),eL,bl+X*(w-0.005)+so*0.006,bl-X*(w-0.005)+so*0.006,eR,g['R']-dR*OPT.get('btail',0.045)],rnd=0.03)
 
-def _fists_to(bl,r,dx=0.085,pole=(1.0,0.3,-0.4),k=0.6):
+def _fists_to(bl,r,dx=0.085,pole=(1.0,0.3,-0.4),k=0.6,bx=0):
     """both fists on the way from the shoulders to the foot, r metres from the shoulder line"""
     sm=_shmid(); base=sm+(bl-sm).normalized()*r; g={}
     for sgn,s in ((1,'L'),(-1,'R')):
-        gp=Vector((base.x*k+sgn*dx,base.y,base.z)); dr=(Vector((bl.x+sgn*0.045,bl.y,bl.z))-gp).normalized(); g[s]=arm(s,sgn,gp,(sgn*pole[0],pole[1],pole[2]),(-sgn,0,0),bar=tuple(dr),sq=0.03)
+        gp=Vector((base.x*k+sgn*dx,base.y,base.z)); dr=(Vector((bl.x+sgn*0.045,bl.y,bl.z))-gp).normalized(); g[s]=arm(s,sgn,gp,(sgn*pole[0],pole[1],pole[2]),(-sgn,0,0),bar=tuple(dr) if not bx else (sgn*0.25,-0.35,-1.0),sq=0.03)      # bx: thumb-up fists, the band leaves at the little-finger side; with the band almost in line with the forearm the first form flips
     return g
 
 @ex
@@ -73,10 +75,10 @@ def _band_ankle(inv):
         d=Vector((-0.03,-1,OPT.get('ba_z',0.06))).normalized(); aim('thighR',d); aim('shinR',d); f=R(OPT.get('ba_f',66)); fo=Vector((-0.02,-math.cos(f),math.sin(f))).normalized(); aim('footR',fo); aim('toeR',fo); upd(); q=R(OPT.get('ba_q0',2)+OPT.get('ba_q1',40)*e)*(1 if inv else -1)
         Y=fo; rot('footR',q*OPT.get('ba_sg',1),Y); sw=(Vector((1,0,0)) if inv else Vector((-1,0,0)))*math.sin(abs(q))*0.62; f2=(fo+sw).normalized(); upd(); ax=fo.cross(f2)
         if ax.length>1e-5: rot('footR',fo.angle(f2),ax.normalized()); upd()
-        so0=Vector((0,-math.sin(f),-math.cos(f))); X0=Vector((1,0,0)); Q=Matrix.Rotation(q*OPT.get('ba_sg',1),3,Y); so=(Q@so0).normalized(); X=(Q@X0).normalized(); bl=PB['toeR'].head.copy()+so*0.034; g=_fists_to(bl,OPT.get('ba_r0',0.46)-OPT.get('ba_r1',0.03)*e,k=0.9)
+        so0=Vector((0,-math.sin(f),-math.cos(f))); X0=Vector((1,0,0)); Q=Matrix.Rotation(q*OPT.get('ba_sg',1),3,Y); so=(Q@so0).normalized(); X=(Q@X0).normalized(); f3=(PB['footR'].tail-PB['footR'].head).normalized(); f3=(f3-so*f3.dot(so)).normalized(); bl=PB['toeR'].head.copy()+so*0.036-f3*OPT.get('ba_bk',0.022); g=_fists_to(bl,OPT.get('ba_r0',0.46)-OPT.get('ba_r1',0.03)*e,dx=OPT.get('ba_dx',0.115),k=0.9,bx=1)      # the band lies behind the toes, on the ball of the foot, and the fists are wider than the foot: at the toe joints the turned foot pushed the little toe through it (user)
         if OPT.get('badbg'): print('BA %.2f'%p,'sole',tuple(round(v,2) for v in so),'bl',tuple(round(v,3) for v in bl))
         return dict(g=g,bl=bl,so=so,X=X)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:_foot_band(st,st_['g'],st_['bl'],st_['so'],st_['X']),cam=tuple(OPT.get('ba_cam',((-0.95,YH-2.55,1.00),(0.0,YH-0.36,0.36),42) if inv else ((0.55,YH-2.70,0.95),(0.02,YH-0.36,0.36),42))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:_foot_band(st,st_['g'],st_['bl'],st_['so'],st_['X'],w=OPT.get('ba_w',0.050),eo=(0.001,0.007) if inv else (0.007,0.001),eh=(0.008,0.02) if inv else (0.02,0.008),bx=1),cam=tuple(OPT.get('ba_cam',((-0.95,YH-2.55,1.00),(0.0,YH-0.36,0.36),42) if inv else ((0.55,YH-2.70,0.95),(0.02,YH-0.36,0.36),42))))
 
 @ex
 def peroneals_stretch():

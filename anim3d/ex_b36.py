@@ -119,8 +119,8 @@ def smith_machine_leg_press():
         e=smooth(p); reset(); rot('pelvis',R(-90),'X'); move('pelvis',(0,YH,PZ)); rot('neck',R(8),'X'); upd()
         hm=(PB['thighL'].head+PB['thighR'].head)/2
         if 'by' not in built:
-            built['by']=hm.y-OPT.get('sl_by',0.02); _smith_frame(built['by'])
-        by=built['by']; bz=OPT.get('sl_z0',0.50)+OPT.get('sl_dz',0.43)*e      # the smith bar runs straight up and down only
+            built['by']=hm.y+OPT.get('sl_by',0.10); _smith_frame(built['by'])
+        by=built['by']; bz=OPT.get('sl_z0',0.645)+OPT.get('sl_dz',0.295)*e      # the smith bar runs straight up and down only
         for sgn,s in ((1,'L'),(-1,'R')):      # mid-foot on the bar: soles up under it, toes toward the head
             leg(s,sgn,(sgn*OPT.get('sl_fx',0.13),by-0.05,bz-0.0145-0.075),(sgn*OPT.get('sl_kx',0.04),1.0,0.6),(0,0.97,0.10))      # knees track straight over the feet: the knees pushed out (pole x 0.25) needed a 30 deg thigh roll and the shins looked twisted (user)
         for sgn,s in ((1,'L'),(-1,'R')):
@@ -130,7 +130,7 @@ def smith_machine_leg_press():
     def update(st_,p):
         c=st_['c']; place(bb,c,Vector((1,0,0)))
         for sx in (1,-1): sl[sx].location=(sx*0.66,c.y,c.z)
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sl_cam',((1.45,Y0-2.46,1.25),(0.0,Y0+0.14,0.50),36))))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sl_cam',((1.60,Y0-2.36,1.10),(0.0,Y0+0.20,0.50),38))))
 
 @ex
 def wide_grip_decline_bb_pullover():

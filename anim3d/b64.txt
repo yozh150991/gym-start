@@ -1,0 +1,10 @@
+walking_treadmill|Ходьба на біговій доріжці|ps28c.txt|cycle5
+jogging_treadmill|Біг підтюпцем на біговій доріжці|ps20c.txt|cycle6
+running_treadmill|Біг на біговій доріжці|ps18c.txt|cycle7
+bicycling_stationary|Велотренажер|ps24c.txt|cycle5
+recumbent_bike|Горизонтальний велотренажер|ps24c.txt|cycle5
+elliptical_trainer|Орбітрек|ps32c.txt|cycle4
+rowing_stationary|Веслування на гребному тренажері|ps41.txt|pull
+stairmaster|Степер|ps32c.txt|cycle4
+step_mill|Степмілл|ps40c.txt|cycle3
+rope_jumping|Стрибки на скакалці|ps18c.txt|cycle7

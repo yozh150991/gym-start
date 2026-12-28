@@ -1,0 +1,4 @@
+peroneals_stretch|Розтягування малогомілкових мязів|ps41.txt|pull
+side_wrist_pull|Бокова розтяжка із тягою за запястя|ps41.txt|pull
+smith_machine_leg_press|Жим ногами в тренажері Сміта|ps41.txt|pull
+posterior_tibialis_stretch|Розтягування заднього великогомілкового мяза|ps41.txt|pull

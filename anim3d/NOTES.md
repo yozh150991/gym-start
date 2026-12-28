@@ -518,3 +518,5 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 62 (anim-v97, 618 відео), `ex_b61.py` / `b61.txt`: snatch, snatch_from_blocks, hang_snatch, hang_snatch_below_knees, power_snatch, power_snatch_from_blocks, snatch_balance, split_jerk, squat_jerk, jerk_balance.
 63, `ex_b62.py` / `b62.txt`: `_clean(e0,q1,blocks,after,db,split,smith)` — clean, clean_from_blocks, hang_clean, hang_clean_below_knees, power_clean, power_clean_from_blocks, clean_and_jerk, clean_and_press, dumbbell_clean, rack_delivery.
 64, `ex_b63.py` / `b63.txt`: split_clean, split_snatch, smith_hang_power_clean, `_kb_snatch` (одна, дві гирі, розніжка), `_kb_cj` (взяття й поштовх, поштовх у розніжку), bottoms_up_clean, vertical_swing.
+65, `ex_b64.py` / `b64.txt`: walking / jogging / running_treadmill, bicycling_stationary, recumbent_bike, elliptical_trainer, rowing_stationary, stairmaster, step_mill, rope_jumping. Рендериться раніше за 63 і 64.
+Огляд 28.12: `brv3.txt` (anim-v98).
