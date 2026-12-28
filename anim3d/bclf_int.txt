@@ -1,0 +1,10 @@
+ball_leg_curl
+bodyweight_mid_row
+box_jump
+cable_reverse_crunch
+calf_press_lp
+glute_kickback
+hamstring_90_90
+hip_circles_prone
+hug_knees_to_chest
+leg_lift
