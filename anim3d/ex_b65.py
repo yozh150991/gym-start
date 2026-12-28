@@ -107,7 +107,7 @@ def bicycling():
 @ex
 def inchworm():
     # Inchworm: legs straight, hands on the floor in front of the feet; walk the hands out to a push-up position, then walk the feet up to the hands in small steps
-    OPT.setdefault('pronfix',1); activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gastrocnemius','soleus','gluteus maximus','longissimus','iliocostalis','rectus abdominis','clavicular part of&deltoid')); D0=0.36; D1=1.24; S=D1-D0; NH=8; NF=10; T1=0.49; T2=0.52; scr=_track(S,gap=0.44)
+    OPT.setdefault('pronfix',1); activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gastrocnemius','soleus','gluteus maximus','longissimus','iliocostalis','rectus abdominis','clavicular part of&deltoid')); D0=0.36; D1=1.24; S=D1-D0; NH=8; NF=12; T1=0.43; T2=0.45; scr=_track(S,gap=0.44)
     def slot(u,n,k0):      # moves of one limb: it owns every second slot; returns (share of the way done, lift)
         x=u*n; d=0.0; l=0.0
         for k in range(k0,n,2):
@@ -116,14 +116,14 @@ def inchworm():
     def pose(p):
         t=p%1.0; uh=min(1.0,t/T1); uf=max(0.0,min(1.0,(t-T2)/(1-T2-0.02))); h={s:slot(uh,NH,k) for k,s in ((0,'L'),(1,'R'))}; f={s:slot(uf,NF,k) for k,s in ((0,'R'),(1,'L'))}; mh=(h['L'][0]+h['R'][0])/2; mf=(f['L'][0]+f['R'][0])/2; W=S*t; D=D0+S*(mh-mf); k=max(0.0,min(1.0,(D-0.62)/0.60)); k=smooth(k); ft=-3-62*k
         yv=lambda w: Y0+0.42-(w-W)      # world distance -> view y
-        lf=PB['footL'].bone.length; fv=Vector(_foot_vec(1,ft,0.0)).normalized(); A=Vector((0,yv(S*mf),TZ+BZ0))-fv*lf; be=R(12*(1-(D-D0)/S)); Hn=Vector((0,yv(D0+S*mh),TZ+0.035)); Sh=Hn+Vector((0,math.sin(be),math.cos(be)))*OPT.get('iw_a',0.545); L1=OPT.get('iw_l',0.722); L2=0.507
+        lf=PB['footL'].bone.length; fv=Vector(_foot_vec(1,ft,0.0)).normalized(); dfe=f['L'][0]-f['R'][0]; mr=mf-0.5*math.sqrt(dfe*dfe+0.0016)+0.02; A=Vector((0,yv(S*mr),TZ+BZ0))-fv*lf; be=R(12*(1-(D-D0)/S)); Hn=Vector((0,yv(D0+S*mh),TZ+0.035)); Sh=Hn+Vector((0,math.sin(be),math.cos(be)))*OPT.get('iw_a',0.545); L1=OPT.get('iw_l',0.738); L2=0.507
         d=Sh-A; dl=min(d.length,L1+L2-0.004); x=(L1*L1-L2*L2+dl*dl)/(2*dl); hh=math.sqrt(max(0.0,L1*L1-x*x)); e1=d.normalized(); e2=Vector((0,e1.z,-e1.y)); e2=e2 if e2.z>0 else -e2; Hp=A+e1*x+e2*hh; tr=(Sh-Hp).normalized(); th=math.atan2(-tr.y,tr.z)
         reset(); rot('pelvis',th,'X'); move('pelvis',Hp); upd(); hm=(PB['thighL'].head+PB['thighR'].head)/2; move('pelvis',PB['pelvis'].head+Vector((0,Hp.y-hm.y,Hp.z-hm.z))); upd(); rot('neck',R(-28+10*k),'X')
         for sgn,s in ((1,'L'),(-1,'R')):
-            fz=0.035*f[s][1]; _ball_leg(s,sgn,(sgn*0.075,yv(S*f[s][0]),TZ+BZ0+0.005+fz),ft-10*f[s][1],x_out=0.03,pole=(0.05,-1,0.3),toe=(sgn*0.03,-1,0.0))
+            fz=0.026*f[s][1]; _ball_leg(s,sgn,(sgn*0.075,yv(S*f[s][0]),TZ+BZ0+0.005+fz),ft-6*f[s][1],x_out=0.03,pole=(0.05,-1,0.3),toe=(sgn*0.03,-1,0.0))
         upd(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            w=Vector((sgn*0.20,yv(D0+S*h[s][0])+0.055,TZ+0.048+0.055*h[s][1])); g[s]=arm(s,sgn,w,(sgn*0.7,0.9,0.1),(0,0,-1),curl=FLAT,grab=False); flat_hand(s,(-sgn*0.05,-1,-0.03-0.35*h[s][1]))
+            w=Vector((sgn*0.20,yv(D0+S*h[s][0])+0.055,TZ+0.026+0.060*h[s][1])); g[s]=arm(s,sgn,w,(sgn*0.7,0.9,0.1),(0,1,0),curl=FLAT,grab=False); _orient(s,Vector((-sgn*0.05,-1,-0.05-0.35*h[s][1])),Vector((0,0,-1)))
         if OPT.get('gdbg'): print('IW %.3f D %.2f th %.0f'%(t,D,math.degrees(th)),'hip',round(Hp.z,2),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3),round((PB['fore3'+s].tail-PB['upper'+s].head).length,3)) for s in 'LR'])
         return dict(t=t)
     return dict(F=0.0,pose=pose,update=lambda st_,p: scr(st_['t']),cam=tuple(OPT.get('iw_cam',((2.95,Y0-1.75,1.25),(0.0,Y0-0.12,0.42),37))))
