@@ -521,3 +521,5 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 65, `ex_b64.py` / `b64.txt`: walking / jogging / running_treadmill, bicycling_stationary, recumbent_bike, elliptical_trainer, rowing_stationary, stairmaster, step_mill, rope_jumping. Рендериться раніше за 63 і 64.
 Огляд 28.12: `brv3.txt` (anim-v98).
 66 (anim-v101, 638 відео), `ex_b65.py` / `b65.txt`: bodyweight_walking_lunge, monster_walk, trail_running_walking, bicycling, inchworm, wind_sprints, frog_hops, yoke_walk, rickshaw_carry, fast_skipping.
+63 інтегровано (anim-v102, 648 відео).
+67, `ex_b66.py` / `b66.txt`: сани — sled_push, prowler_sprint, sled_drag_harness, sled_overhead_backward_walk, backward_drag, forward_drag_with_press, sled_row, sled_reverse_flye, sled_overhead_triceps_extension, bear_crawl_sled_drags. Помічники: `_sled`, `_drive`, `_belt` (пояс за контуром тіла), `_put_handles`.
