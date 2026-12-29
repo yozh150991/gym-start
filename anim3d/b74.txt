@@ -1,0 +1,10 @@
+atlas_stones|Атлаські камені|ps64p.txt|pull
+atlas_stone_trainer|Тренажер для атлаських каменів|ps64p.txt|pull
+keg_load|Завантаження бочок|ps64p.txt|pull
+sandbag_load|Завантаження мішків з піском|ps64p.txt|pull
+log_lift|Підйом колоди|ps64p.txt|pull
+circus_bell|Циркова гантель|ps64p.txt|pull
+sledgehammer_swings|Удари кувалдою|ps80c.txt|cycle1
+lunge_sprint|Спринтерський випад у тренажері Сміта|ps64c.txt|cycle2
+cable_judo_flip|Кидок джудо на блоці|ps41.txt|pull
+power_stairs|Силові сходи|ps48p.txt|pull
