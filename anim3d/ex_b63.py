@@ -92,7 +92,7 @@ def one_arm_kettlebell_split_jerk():
 @ex
 def bottoms_up_clean():
     # Bottoms-Up_Clean_From_The_Hang_Position: bell swings back between the legs, then up to the shoulder with the ball standing above the squeezed handle, forearm vertical; lower back
-    OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50); OPT.setdefault('hinge',1); kb=kettlebell(0.075); activate(('flexor carpi','flexor digitorum superficialis','flexor digitorum profundus','extensor carpi','brachioradialis'),('biceps brachii','brachialis','clavicular part of&deltoid','acromial part of&deltoid'))
+    OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50); OPT.setdefault('hinge',1); kb=kettlebell(0.075); activate(('flexor carpi&left','flexor digitorum superficialis&left','flexor digitorum profundus&left','extensor carpi&left','brachioradialis&left'),('biceps brachii&left','brachialis&left','clavicular part of&deltoid','acromial part of&deltoid'))
     def pose(p):
         e=smooth(p); h=1-smooth(min(1.0,e/0.75)); reset(); rot('pelvis',R(52*h),'X'); move('pelvis',(0,Y0+0.01+0.14*h,0.810-0.11*h)); rot('neck',R(-22*h),'X'); _kb_legs(0.27); upd(); sh=PB['upperL'].head.copy()
         a=R(-10); lo=sh+Vector((-0.178,math.sin(-a)*0.565,-math.cos(a)*0.565)); hi=sh+Vector((0.085,-0.235,0.055)); m=sh+Vector((0.03,-0.45,-0.28)); P1=m*2-(lo+hi)*0.5; w=lo*(1-e)**2+P1*2*e*(1-e)+hi*e*e; pl=Vector((0.6,0.9,0.0)).lerp(Vector((0.35,0.2,-1.0)),smooth(e)); g={}
