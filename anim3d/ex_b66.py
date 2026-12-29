@@ -13,6 +13,22 @@ def _sled(push=None):
         attach(cyl('spx',(-0.25,0.40,0.62 if push=='high' else 0.70),(0.25,0.40,0.62 if push=='high' else 0.70),0.020 if push=='high' else 0.0245,STEEL if push=='high' else GRIPM),e)
     return e
 
+def _hitch(sl,xs=(0.0,),belt=False):
+    """how the strap is fixed to the sled: a cross bar between the raised skid tips, a steel ring round it (held by two collars) and a carabiner; every strap ends in a sewn sleeve on the carabiner.
+    hook(i, far points, sled y, side of the front) places the parts of ring i and returns the strap end points"""
+    attach(cyl('htb',(-0.25,-0.555,0.098),(0.25,-0.555,0.098),0.018,SLED),sl); n=len(xs); RG=[_torus('hrg',(0,0,0),(1,0,0),0.033,0.0065,STEEL) for _ in xs]; CB=[_tube('hcb',0.0052,STEEL) for _ in xs]; SL=[[cyl('hsl',(0,0,0),(0,0,0.05),0.0125,GRIPM) for _ in range(2)] for _ in xs]
+    for x in xs:
+        for e in (0.018,-0.018): attach(cyl('hcl',(x+e-0.005,-0.555,0.098),(x+e+0.005,-0.555,0.098),0.026,STEEL),sl)
+    DR=_torus('hdr',(0,0,0),(1,0,0),0.018,0.004,STEEL) if belt else None
+    def hook(i,far,y,sg):
+        B=Vector((xs[i],y+sg*0.555,TZ+0.098)); m=sum((Vector(f) for f in far),Vector((0,0,0)))/len(far); d=(m-B).normalized(); q=d.cross(Vector((0,0,1)).cross(d)).normalized(); q=d.cross(q).normalized(); RG[i].location=B+d*0.0085; u=B+d*0.030; v=B+d*0.112; w=0.017
+        dy=Vector((0,d.y,d.z)).normalized(); RG[i].location=B+dy*0.0085; _set_tube(CB[i],[u+q*w,v+q*w,v-q*w,u-q*w],closed=True,rnd=0.016); E=v-d*0.006
+        for j in (0,1):
+            f=Vector(far[min(j,len(far)-1)]); e=(f-E).normalized(); setcyl(SL[i][j],E-e*0.008,E+e*0.060)
+        if DR: DR.location=Vector(far[0])+(E-Vector(far[0])).normalized()*0.012
+        return E
+    return hook
+
 def _lean_walk(t,go,lean,neck,spi=0.0):
     """walking pose of _walk with an extra forward lean of the trunk about the hips and the head kept up"""
     w=go(t); rot('pelvis',R(lean),'X'); 
@@ -72,12 +88,12 @@ def _belt(z0=0.955):
 @ex
 def sled_drag_harness():
     # Sled_Drag_-_Harness: a belt with a strap to the sled behind; lean in the direction of travel, push the floor away through the hips and knees, arms work as in walking
-    OPT.setdefault('hinge',1); activate(CARDP,CARDS); G=(-0.16,0.42,0.62,0.105,1.0,2,40); SP=G[1]/G[2]; scr=_track(SP,gap=0.48,w=0.95,y0=-1.05,y1=2.55); sl=_sled(); sl.rotation_euler=(0,0,0); st=_tube('sdr',0.009,STRP); put=_belt()
+    OPT.setdefault('hinge',1); activate(CARDP,CARDS); G=(-0.16,0.42,0.62,0.105,1.0,2,40); SP=G[1]/G[2]; scr=_track(SP,gap=0.48,w=0.95,y0=-1.05,y1=2.55); sl=_sled(); hk=_hitch(sl,belt=True); sl.rotation_euler=(0,0,0); st=_tube('sdr',0.009,STRP); put=_belt()
     def pose(p):
         t=p%1.0; w=_drive(t,0.765,-0.03,24,14,0.009,G=G)
         for sgn,s in ((1,'L'),(-1,'R')): _swing_arm(s,sgn,6-sgn*30*math.cos(2*math.pi*(t-0.02)),66-sgn*8*w,inw=0.0,out=0.24)
         return dict(t=t)
-    def update(st_,p): scr(st_['t']); a=put(); sl.location=(0,Y0+1.95,TZ); _set_tube(st,[a,(0,Y0+1.95-0.50,TZ+0.075)])
+    def update(st_,p): scr(st_['t']); a=put(); sl.location=(0,Y0+1.95,TZ); _set_tube(st,[a,hk(0,[a],Y0+1.95,-1)])
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sh_cam',((3.55,Y0-0.95,1.40),(0.0,Y0+0.62,0.76),31))))
 
 def _handles():
@@ -91,7 +107,7 @@ def _back_walk(mode):
     OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); over=mode=='over'
     if over: activate(('clavicular part of&deltoid','acromial part of&deltoid'),('gastrocnemius','rhomboid','transverse part of&trapezius','rectus femoris','vastus','triceps brachii'))
     else: activate(CARDP,CARDS+('flexor digitorum superficialis','flexor carpi','longissimus','iliocostalis'),through=ERECT)
-    G=(-0.33,0.34,0.62,0.105,0.8,6,30) if over else (-0.46,0.36,0.62,0.120,0.75,4,26); SP=G[1]/G[2]; scr=_track(SP,gap=0.48,w=0.95,y0=-2.75,y1=0.95); sl=_sled(); H,S=_handles(); SY=Y0-2.15
+    G=(-0.33,0.34,0.62,0.105,0.8,6,30) if over else (-0.46,0.36,0.62,0.120,0.75,4,26); SP=G[1]/G[2]; scr=_track(SP,gap=0.48,w=0.95,y0=-2.75,y1=0.95); sl=_sled(); hk=_hitch(sl); H,S=_handles(); SY=Y0-2.15
     def pose(p):
         t=p%1.0; tb=(1-t)%1.0
         if over: _drive(tb,0.790,-0.02,2,0,0.007,turn=2,G=G)
@@ -105,7 +121,7 @@ def _back_walk(mode):
             else: d=Vector((-sgn*0.10,-0.82,-0.56)).normalized(); g[s]=arm(s,sgn,sh+d*0.572,(sgn*0.8,0.3,-0.5),(-sgn,0,0),bar=(0,0.5,1),sq=0.03)
             ax[s]=PB['index0'+s].head-PB['little0'+s].head
         return dict(t=t,g=g,ax=ax)
-    def update(st_,p): scr(-st_['t']); sl.location=(0,SY,TZ); sl.rotation_euler=(0,0,math.pi); _put_handles(H,S,st_['g'],st_['ax'],{'L':(0.03,SY+0.50,TZ+0.075),'R':(-0.03,SY+0.50,TZ+0.075)})
+    def update(st_,p): scr(-st_['t']); sl.location=(0,SY,TZ); sl.rotation_euler=(0,0,math.pi); E=hk(0,[st_['g']['L'],st_['g']['R']],SY,1); _put_handles(H,S,st_['g'],st_['ax'],{'L':E,'R':E})
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('bw_cam',((3.55,Y0-1.75,1.50),(0.0,Y0-0.85,0.98),30) if over else ((3.45,Y0-1.75,1.35),(0.0,Y0-0.88,0.76),32))))
 @ex
 def sled_overhead_backward_walk():
@@ -119,7 +135,7 @@ def backward_drag():
 @ex
 def forward_drag_with_press():
     # Forward_Drag_with_Press: back to the sled, a handle in each hand; walk forward leaning in and press the handles forward with every step
-    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); activate(('sternocostal head of pectoralis major','clavicular head of pectoralis major'),('triceps brachii','clavicular part of&deltoid','serratus anterior')+CARDP+CARDS[:4]); G=(-0.20,0.38,0.64,0.110,0.95,4,38); SP=G[1]/G[2]; scr=_track(SP,gap=0.46,w=0.95,y0=-1.25,y1=2.35); sl=_sled(); H,S=_handles(); SY=Y0+1.80
+    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); activate(('sternocostal head of pectoralis major','clavicular head of pectoralis major'),('triceps brachii','clavicular part of&deltoid','serratus anterior')+CARDP+CARDS[:4]); G=(-0.20,0.38,0.64,0.110,0.95,4,38); SP=G[1]/G[2]; scr=_track(SP,gap=0.46,w=0.95,y0=-1.25,y1=2.35); sl=_sled(); hk=_hitch(sl,(0.185,-0.185)); H,S=_handles(); SY=Y0+1.80
     def pose(p):
         t=p%1.0; k=(1-math.cos(4*math.pi*(t-0.06)))/2; k=k*k*(3-2*k)*0.6+k*0.4; _drive(t,0.770,-0.03,22,14,0.008,turn=2,G=G); T3=tf('chest').to_3x3(); g={}; ax={}
         for sgn,s in ((1,'L'),(-1,'R')): rot('clav'+s,R(-sgn*14*k),'Z')
@@ -127,12 +143,12 @@ def forward_drag_with_press():
         for sgn,s in ((1,'L'),(-1,'R')):
             sh=PB['upper'+s].head.copy(); a=sh+T3@Vector((sgn*0.12,-0.13,-0.10)); b=sh+T3@Vector((-sgn*0.01,-0.565,0.03)); w=a.lerp(b,k); g[s]=arm(s,sgn,w,T3@Vector((sgn*1.0,0.35,-0.25)),T3@Vector((0,-0.25,-1)),bar=(1,0,0),sq=0.03); ax[s]=PB['index0'+s].head-PB['little0'+s].head
         return dict(t=t,g=g,ax=ax)
-    def update(st_,p): scr(st_['t']); sl.location=(0,SY,TZ); _put_handles(H,S,st_['g'],st_['ax'],{'L':(0.25,SY-0.56,TZ+0.12),'R':(-0.25,SY-0.56,TZ+0.12)})
+    def update(st_,p): scr(st_['t']); sl.location=(0,SY,TZ); _put_handles(H,S,st_['g'],st_['ax'],{'L':hk(0,[st_['g']['L']],SY,-1),'R':hk(1,[st_['g']['R']],SY,-1)})
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('fp_cam',((3.55,Y0-1.05,1.45),(0.0,Y0+0.45,0.80),31))))
 
 def _sled_pull(mode):
     """standing work on the sled: pull it by D (row / reverse fly, facing it) or draw it with a triceps extension (facing away), then let the arms return while stepping away by D to tighten the strap"""
-    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); tri=mode=='tri'; D={'row':0.34,'fly':0.26,'tri':0.30}[mode]; di=-1 if tri else 1; H,S=_handles(); sl=_sled(); SD=2.20 if not tri else 1.95; scr=_track(D,gap=D,w=0.95,y0=-2.85 if not tri else -0.95,y1=0.85 if not tri else 2.60)
+    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); tri=mode=='tri'; D={'row':0.34,'fly':0.26,'tri':0.30}[mode]; di=-1 if tri else 1; H,S=_handles(); sl=_sled(); hk=_hitch(sl); SD=2.20 if not tri else 1.95; scr=_track(D,gap=D,w=0.95,y0=-2.85 if not tri else -0.95,y1=0.85 if not tri else 2.60)
     activate(*{'row':(('rhomboid','transverse part of&trapezius','latissimus dorsi'),('biceps brachii','brachialis','teres major','scapular spinal part of deltoid','brachioradialis')),'fly':(('scapular spinal part of deltoid',),('rhomboid','transverse part of&trapezius','infraspinatus','teres minor')),'tri':(('triceps brachii',),('anconeus','rectus abdominis'))}[mode])
     AK=[(0.0,0.0),(0.04,0.0),(0.30,1.0),(0.40,1.0),(0.62,0.0),(1.0,0.0)]; BK=[(0.0,0.0),(0.47,0.0),(0.93,1.0),(1.0,1.0)]; F1=[(0.0,0.0),(0.45,0.0),(0.67,1.0),(1.0,1.0)]; L1=[(0.0,0.0),(0.45,0.0),(0.56,1.0),(0.67,0.0),(1.0,0.0)]; F2=[(0.0,0.0),(0.70,0.0),(0.93,1.0),(1.0,1.0)]; L2=[(0.0,0.0),(0.70,0.0),(0.815,1.0),(0.93,0.0),(1.0,0.0)]; st0={'L':0.11 if mode!='row' else 0.0,'R':-0.11 if mode!='row' else 0.0}
     if tri: st0={'L':-0.17,'R':0.17}
@@ -147,14 +163,14 @@ def _sled_pull(mode):
             sh=PB['upper'+s].head.copy()
             if mode=='row': a=sh+Vector((-sgn*0.06,-0.545,-0.17)); c=Vector((sgn*0.215,sh.y-0.075,sh.z-0.285)); w=a.lerp(c,k)-Vector((0,0,0.03*math.sin(math.pi*k))); g[s]=arm(s,sgn,w,(sgn*0.45,0.9,-0.5),(-sgn,0,0),bar=(0,-0.25,1),sq=0.03)
             elif mode=='fly': th=R(4+84*k); el=R(-24+30*k); d=Vector((sgn*math.sin(th)*math.cos(el),-math.cos(th)*math.cos(el),math.sin(el))); g[s]=arm(s,sgn,sh+d*0.560,(sgn*0.3*(1-k)+0.0,0.5+0.3*k,-0.9),tuple(Vector((-sgn,0,0)).lerp(Vector((0,-1,0)),smooth(k))),bar=(0,-0.1,1),sq=0.03)
-            else: u=Vector((-sgn*0.10,-0.16+0.10*k,1.0)).normalized(); lu=PB['upper'+s].bone.length; e=sh+u*lu; ph=R(118*(1-k)+4); f=Vector((-sgn*0.12,math.sin(ph),math.cos(ph))).normalized(); w=e+f*0.285; g[s]=arm(s,sgn,w,tuple(e-(sh+w)/2) if k<0.93 else (sgn*0.3,-1.0,0.0),(-sgn,0,0),bar=tuple(Vector((0,math.cos(ph),-math.sin(ph)))),sq=0.03)
+            else: u=Vector((-sgn*0.10,-0.16+0.10*k,1.0)).normalized(); lu=PB['upper'+s].bone.length; e=sh+u*lu; ph=R(118*(1-k)+4); f=Vector((-sgn*0.12,math.sin(ph),math.cos(ph))).normalized(); w=e+f*0.285; g[s]=arm(s,sgn,w,tuple(e-(sh+w)/2),(-sgn,0,0),bar=tuple(Vector((0,math.cos(ph),-math.sin(ph)))),sq=0.03)
             ax[s]=PB['index0'+s].head-PB['little0'+s].head
         if OPT.get('gdbg'): print('SL %.3f k %.2f'%(t,k),[(s,tuple(round(x,3) for x in g[s])) for s in 'LR'],[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
         return dict(t=t,g=g,ax=ax,b=b)
     L0=[None]
     def update(st_,p):
-        g=st_['g']; m=(g['L']+g['R'])/2; ends=lambda sy:{'L':(0.03,sy,TZ+0.075),'R':(-0.03,sy,TZ+0.075)}; t=st_['t']; k=_keys([(0.0,0.0),(0.04,0.0),(0.30,1.0),(1.0,1.0)],t)      # the sled only ever moves toward the lifter, during the pull
-        y=(Y0-SD)+D*k-D*st_['b'] if not tri else (Y0+SD)-D*k+D*st_['b']; sl.location=(0,y,TZ); sl.rotation_euler=(0,0,math.pi if not tri else 0); scr(-di*st_['b']); _put_handles(H,S,g,st_['ax'],ends(y+0.50 if not tri else y-0.50))
+        g=st_['g']; t=st_['t']; k=_keys([(0.0,0.0),(0.04,0.0),(0.30,1.0),(1.0,1.0)],t)      # the sled only ever moves toward the lifter, during the pull
+        y=(Y0-SD)+D*k-D*st_['b'] if not tri else (Y0+SD)-D*k+D*st_['b']; sl.location=(0,y,TZ); sl.rotation_euler=(0,0,math.pi if not tri else 0); scr(-di*st_['b']); E=hk(0,[g['L'],g['R']],y,1 if not tri else -1); _put_handles(H,S,g,st_['ax'],{'L':E,'R':E})
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sl_cam',((3.35,Y0-1.75,1.55),(0.0,Y0-0.80,0.86),31) if not tri else ((3.35,Y0-1.05,1.55),(0.0,Y0+0.62,1.00),30))))
 @ex
 def sled_row():
@@ -172,7 +188,7 @@ def sled_overhead_triceps_extension():
 @ex
 def bear_crawl_sled_drags():
     # Bear_Crawl_Sled_Drags: strap on a belt, hands and feet on the floor, back flat, knees bent and off the floor, opposite hand and foot step together
-    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); activate(CARDP,CARDS+('clavicular part of&deltoid','triceps brachii')); G=(0.05,0.32,0.62,0.120,0.9,-24,48); SP=G[1]/G[2]; scr=_track(SP,gap=0.46,w=0.95,y0=-1.25,y1=2.50); sl=_sled(); st=_tube('sdr',0.009,STRP); put=_belt(); HF=-0.66; sw=1-G[2]; yT=HF+G[1]
+    OPT.setdefault('hinge',1); OPT.setdefault('pronfix',1); activate(CARDP,CARDS+('clavicular part of&deltoid','triceps brachii')); G=(0.05,0.32,0.62,0.120,0.9,-24,48); SP=G[1]/G[2]; scr=_track(SP,gap=0.46,w=0.95,y0=-1.25,y1=2.50); sl=_sled(); hk=_hitch(sl,belt=True); st=_tube('sdr',0.009,STRP); put=_belt(); HF=-0.66; sw=1-G[2]; yT=HF+G[1]
     YK=[(i*G[2]/6,HF+G[1]*i/6) for i in range(7)]+[(G[2]+sw*0.30,yT-0.36*G[1]),(G[2]+sw*0.60,yT-0.84*G[1]),(G[2]+sw*0.85,yT-1.03*G[1])]; ZK=[(0.0,0.0),(G[2]*0.3,0.0),(G[2]*0.65,0.0),(G[2],0.0),(G[2]+sw*0.28,0.055),(G[2]+sw*0.60,0.065),(G[2]+sw*0.88,0.018)]
     def pose(p):
         t=p%1.0; _drive(t,0.515,0.02,97,46,0.005,turn=3,G=G); g={}
@@ -180,5 +196,5 @@ def bear_crawl_sled_drags():
             u=(t+ph)%1.0; z=max(0.0,_per(ZK,u)); g[s]=arm(s,sgn,(sgn*0.19,Y0+_per(YK,u)+0.05,TZ+0.039+z),(sgn*0.8,0.8,0.1),(0,1,0),curl=FLAT,grab=False); _orient(s,Vector((-sgn*0.05,-1,-0.05-3.5*z)),Vector((0,0,-1)))
         if OPT.get('gdbg'): print('BC %.3f'%t,[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3),'arm',round((PB['fore3'+s].tail-PB['upper'+s].head).length,3),'kn',round(PB['shin'+s].head.z,3)) for s in 'LR'],'sh',round(_shmid().z,3))
         return dict(t=t)
-    def update(st_,p): scr(st_['t']); a=put(); sl.location=(0,Y0+1.90,TZ); _set_tube(st,[a,(0,Y0+1.40,TZ+0.075)])
+    def update(st_,p): scr(st_['t']); a=put(); sl.location=(0,Y0+1.90,TZ); _set_tube(st,[a,hk(0,[a],Y0+1.90,-1)])
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('bc_cam',((3.45,Y0-1.05,1.45),(0.0,Y0+0.45,0.50),33))))

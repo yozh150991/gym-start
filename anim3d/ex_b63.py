@@ -62,8 +62,18 @@ def double_kettlebell_snatch():
     return _kb_snatch(two=True)
 @ex
 def one_arm_kettlebell_split_snatch():
-    # One-Arm_Kettlebell_Split_Snatch: received in a lunge, feet back together under the locked arm
-    return _kb_snatch(split=True)
+    # One-Arm_Kettlebell_Split_Snatch (reference photos): stand with the bell hanging in front, squat with it between the feet, extend hips-knees-ankles, elbow high with the bell close to the body, drop into a deep lunge under the locked arm, front foot back, rear foot up, lower along the body
+    OPT.setdefault('pronfix',1); OPT.setdefault('devmax',50); OPT.setdefault('hinge',1); OPT.setdefault('kt_lo',0.62); kbs={'L':kettlebell(0.075)}; activate(KSNP,KSNS+('rectus femoris','vastus'),through=ERECT); WX=0.25
+    SQ=[(0.0,0.0),(0.06,0.10),(0.17,0.95),(0.205,1.0),(0.25,0.72),(0.32,0.02),(0.36,0.0),(0.90,0.0)]; H1=[(0.0,0.0),(0.265,0.0),(0.325,1.0),(0.375,0.0),(0.9,0.0)]; FK=[(0.0,0.0),(0.335,0.0),(0.425,1.0),(0.53,1.0),(0.605,0.0),(1.0,0.0)]; BK=[(0.0,0.0),(0.335,0.0),(0.420,1.0),(0.615,1.0),(0.695,0.0),(1.0,0.0)]
+    HP=[(0.0,-0.075,-0.175,-0.535),(0.06,-0.080,-0.180,-0.532),(0.17,-0.155,-0.110,-0.538),(0.205,-0.155,-0.110,-0.538),(0.265,-0.120,-0.180,-0.530),(0.32,-0.050,-0.245,-0.310),(0.355,-0.010,-0.265,-0.030),(0.39,0.020,-0.225,0.300),(0.425,0.045,-0.035,0.565),(0.46,0.050,0.015,0.570),(0.74,0.050,0.015,0.570),(0.785,0.025,-0.215,0.310),(0.825,-0.005,-0.270,0.010),(0.87,-0.040,-0.255,-0.290),(0.92,-0.072,-0.190,-0.520),(0.96,-0.075,-0.175,-0.535)]
+    PO=[(0.0,0.75,0.70,0.10),(0.265,0.75,0.70,0.15),(0.32,1.0,0.45,0.40),(0.355,1.0,0.35,0.30),(0.39,1.0,0.20,-0.25),(0.425,1.0,0.15,0.0),(0.74,1.0,0.15,0.0),(0.785,1.0,0.20,-0.25),(0.825,1.0,0.35,0.30),(0.87,1.0,0.45,0.35),(0.92,0.75,0.70,0.10)]; QK=[(0.0,0.0),(0.365,0.0),(0.428,1.0),(0.745,1.0),(0.805,0.0),(0.95,0.0)]
+    def pose(p):
+        t=p%1.0; h=max(0.0,_wrapk(SQ,t)); h1=_keys(H1,t); f,fl=_stp(FK,t); b,bl=_stp(BK,t); drop=(0.5*(f+b))**1.25*0.270; k=max(0.0,min(1.0,(_wrapk([(a,z) for a,x,y,z in HP],t)+0.54)/1.11))
+        reset(); rot('pelvis',R(36*h+4*max(f,b)),'X'); move('pelvis',(0,Y0+0.01+0.13*h+(b*0.41-f*0.35)*0.4,0.806-0.300*h+0.055*h1-drop)); rot('neck',R(-20*h),'X'); _kb_legs(WX+0.02*h,f,b,fl,bl,h1); rot('clavL',R(-13*smooth(max(0.0,(k-0.45)/0.55))),'Y'); upd()
+        sh=PB['upperL'].head.copy(); w=sh+Vector([_wrapk([(q[0],q[i]) for q in HP],t) for i in (1,2,3)]); d=w-sh; w=sh+d*min(1.0,0.578/d.length); pl=Vector([_wrapk([(q[0],q[i]) for q in PO],t) for i in (1,2,3)]); th=math.atan2(-d.y,-d.z); pd0=(0,math.cos(th),-math.sin(th)); arm('L',1,w,pl,pd0,sq=0.03,bar=(1,0,0)); fd=(w-PB['fore1L'].head).normalized(); v=Vector((0,-fd.z,fd.y)); g=arm('L',1,w,pl,tuple(v.normalized()) if v.length>1e-3 else pd0,sq=0.03,bar=(1,0,0)); _free_arm(max(h,k))
+        if OPT.get('kcdbg'): print('SS %.3f'%t,'hand',tuple(round(x,3) for x in w),'el',tuple(round(x,3) for x in PB['fore1L'].head),'pel',round(PB['pelvis'].head.z,3),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
+        return dict(g={'L':g},q={'L':_keys(QK,t)})
+    return dict(F=0.0,pose=pose,update=_kc_upd(kbs),cam=tuple(OPT.get('ks_cam',((2.65,Y0-2.35,1.45),(0.0,Y0-0.02,0.98),32))))
 
 def _kb_cj(split):
     """split False: clean from the hang, then dip, drive and jerk with a small rebend; split True: from the rack, dip, drive, split under the bell"""
@@ -104,13 +114,14 @@ def bottoms_up_clean():
 @ex
 def vertical_swing():
     # Vertical_Swing: one dumbbell held in both hands swings back between the legs, then the hips, knees and ankles extend into a small jump while it swings overhead; soft landing, back down
-    OPT.setdefault('hinge',1); HR=0.055; HL=0.088; HH=0.075; db=dumbbell(HR,HL,HH); activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gluteus maximus','rectus femoris','vastus','clavicular part of&deltoid','acromial part of&deltoid','gastrocnemius','soleus'),through=ERECT)
+    OPT.setdefault('hinge',1); HR=0.062; HL=0.088; HH=0.050; db=dumbbell(HR,HL,HH); activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gluteus maximus','rectus femoris','vastus','clavicular part of&deltoid','acromial part of&deltoid','gastrocnemius','soleus'),through=ERECT)
     HG=[(0.0,1.0),(0.12,1.0),(0.31,0.0),(0.47,0.0),(0.55,0.16),(0.68,0.10),(0.95,1.0),(1.0,1.0)]; H1=[(0.0,0.0),(0.23,0.0),(0.32,1.0),(0.44,1.0),(0.50,0.0),(1.0,0.0)]; LK=[(0.0,0.0),(0.31,0.0),(0.385,0.10),(0.46,0.0),(1.0,0.0)]; AK=[(0.0,0.0),(0.13,0.0),(0.42,1.0),(0.56,1.0),(0.93,0.0),(1.0,0.0)]
     def pose(p):
-        t=p%1.0; h=_keys(HG,t); h1=_keys(H1,t); lf=_keys(LK,t); k=_keys(AK,t); reset(); rot('pelvis',R(58*h),'X'); move('pelvis',(0,Y0+0.01+0.15*h,0.806-0.16*h+0.055*h1+lf)); rot('neck',R(-26*h),'X'); _kb_legs(0.29,h1=h1,lift=lf)
+        t=p%1.0; h=_keys(HG,t); h1=_keys(H1,t); lf=_keys(LK,t); k=_keys(AK,t); reset(); rot('pelvis',R(58*h),'X'); move('pelvis',(0,Y0+0.01+0.15*h,0.790-0.145*h+0.055*h1+lf)); rot('neck',R(-26*h),'X'); _kb_legs(0.345,h1=h1,lift=lf)
         for sgn,s in ((1,'L'),(-1,'R')): rot('clav'+s,R(-sgn*10*k),'Y')
-        upd(); sm=_shmid(); th=R(-24+(170+24)*k); a=Vector((0,-math.sin(th),-math.cos(th))); c=sm+a*0.535; g={}
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,c+a*(sgn*0.043)+Vector((sgn*0.012,0,0)),tuple(Vector((sgn*1.0,0,0))+Vector((0,math.cos(th),-math.sin(th)))*0.7),(-sgn,0,0),sq=0.03)
-        return dict(g=g,c=c,a=a)
+        upd(); sm=_shmid(); th=R(-20+(168+20)*k); a=Vector((0,-math.sin(th),-math.cos(th))); c=sm+a*0.545; g={}
+        for sgn,s in ((1,'L'),(-1,'R')):
+            pl=Vector((sgn*1.0,0,0))+Vector((0,math.cos(th),-math.sin(th)))*0.55; q=c+Vector((sgn*0.043,0,0)); arm(s,sgn,q,pl,(0,math.cos(th),-math.sin(th)),sq=0.03,bar=(1,0,0)); f=(q-PB['fore1'+s].head).normalized(); g[s]=arm(s,sgn,q,pl,tuple(Vector((0,-f.z,f.y)).normalized()),sq=0.03,bar=(1,0,0))
+        return dict(g=g,c=c,a=Vector((1,0,0)))
     def update(st_,p): place(db,st_['c'],st_['a'])
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('vs_cam',((2.80,Y0-2.05,1.40),(0.0,Y0-0.05,1.02),28))))

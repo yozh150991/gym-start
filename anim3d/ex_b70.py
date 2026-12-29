@@ -134,19 +134,19 @@ def smr_latissimus():
     OPT.setdefault('pronfix',1); box('mat',(-0.12,Y0+0.05,0.006),(0.90,2.2,0.012),MATM,None,0.003); C_={}; activate(('latissimus dorsi right','teres major right'),())
     def body(D,h): _on_side(Y0+D,0.180); rot('pelvis',R(OPT.get('lt_r',14)),'Y'); rot('pelvis',math.asin(max(-0.2,min(0.75,(h-0.18)/0.36))),'X'); rot('neck',R(OPT.get('lt_n',-6)),'X'); upd(); sh=PB['upperR'].head.copy(); u=(PB['chest'].head-PB['pelvis'].head).normalized(); arm('R',-1,sh+Vector((-0.10,0.44,0.02)),(0.3,0.1,-1),(-0.4,0,1),curl=FLAT,grab=False); _orient('R',(-0.15,0.98,-0.05),(-0.5,0,0.86))
     def free(D):
-        leg('R',-1,(-0.16,Y0-0.60,0.072),(-1,0,0.0),(-0.75,-0.62,-0.10)); aim('toeR',(-0.8,-0.5,0)); leg('L',1,(-0.34,Y0-0.38,0.080),(-0.7,0.1,1),(-0.75,-0.55,-0.36)); hp=PB['thighL'].head.copy(); u=(PB['chest'].head-PB['pelvis'].head).normalized(); arm('L',1,hp+u*0.165+Vector((-0.01,0,0.110)),(-0.25,0.35,1),(0,0,-1),curl=FLAT,grab=False); _orient('L',tuple(-u+Vector((-0.12,0,-0.12))),(0,0,-1))
+        leg('R',-1,(0.03,Y0-0.735,0.066),(-1,0,0.0),(-0.80,-0.60,-0.04)); aim('toeR',(-0.9,-0.4,0)); leg('L',1,(-0.36,Y0-0.34,0.080),(-0.8,-0.3,0.9),(-0.62,-0.70,-0.36)); hp=PB['thighL'].head.copy(); u=(PB['chest'].head-PB['pelvis'].head).normalized(); arm('L',1,hp+u*0.165+Vector((-0.01,0,0.125)),(-0.25,0.35,1),(0,0,-1),curl=FLAT,grab=False); _orient('L',tuple(-u+Vector((-0.12,0,-0.12))),(0,0,-1))
     pose,update=_smr('latissimus',body,(0.02,Y0+0.36),free,0.07,half=0.14); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((-2.35,Y0-0.95,1.20),(0.0,Y0+0.12,0.28),37))))
 
-def _back_roll(key,tilt,y,A,mus,sec,side=0.0,neck=15,fy=0.46,hug=True):
+def _back_roll(key,tilt,y,A,mus,sec,side=0.0,neck=15,fy=0.46,hug=True,soft=0.009):
     OPT.setdefault('pronfix',1); floor_mat(Y0+0.05,2.1,0.80); activate(mus,sec,through=mus)
     def body(D,h): supine(h,Y0+D,tilt); rot('pelvis',R(side),'Y'); rot('neck',R(neck),'X'); rot('head',R(6),'X'); upd(); _crossed_arms()
     def free(D):
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,Y0-fy,0.080),(sgn*0.12,-0.3,1.0),(sgn*0.10,-0.93,-0.36))
-    pose,update=_smr(key,body,(0.0,Y0+y),free,A,half=0.19); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((1.85,Y0+2.25,0.42),(0.0,Y0+0.06,0.32),38))))
+    pose,update=_smr(key,body,(0.0,Y0+y),free,A,half=0.19 if soft>0.005 else 0.24,soft=soft); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((1.85,Y0+2.25,0.42),(0.0,Y0+0.06,0.32),38))))
 @ex
 def smr_lower_back():
     # Lower_Back-SMR: the roller under the lower back, arms crossed, hips raised, the weight a little to one side of the spine; short rolls
-    return _back_roll('lower_back',24,0.17,0.07,('longissimus thoracis','iliocostalis lumborum','multifidus lumborum','quadratus lumborum'),(),side=5)
+    return _back_roll('lower_back',OPT.get('lb_t',14),OPT.get('lb_y',0.255),0.055,('longissimus thoracis','iliocostalis lumborum','multifidus lumborum','quadratus lumborum'),(),side=5,fy=0.50,soft=OPT.get('lb_s',0.0))
 @ex
 def smr_rhomboids():
     # Rhomboids-SMR: the roller under the upper back, arms crossed so the shoulder blades move apart, hips off the floor; roll the middle and upper back

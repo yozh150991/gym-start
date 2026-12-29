@@ -11,5 +11,9 @@ bad=[l for l in r.stdout.splitlines()+r.stderr.splitlines() if 'Error' in l or '
 for k,i in enumerate(miss):
     src='%s/%s_%03d.png'%(tmp,'main' if row else ex,k)
     if os.path.exists(src): shutil.move(src,'%s/%s_%03d.png'%(d,ex,i))
+if ex.startswith('smr_') and os.path.exists(B+'sym_ok/'+ex):      # rollers go there and back along the same path: frame i equals frame n-i
+    for i in range(1,len(ps)):
+        a_,b_='%s/%s_%03d.png'%(d,ex,i),'%s/%s_%03d.png'%(d,ex,len(ps)-i)
+        if os.path.exists(a_) and not os.path.exists(b_) and abs(float(ps[i])+float(ps[len(ps)-i])-1)<1e-4: shutil.copy(a_,b_)
 done=sum(os.path.exists('%s/%s_%03d.png'%(d,ex,i)) for i in range(len(ps)))
 print(ex,'done',done,'of',len(ps),'errors',bad[:3])

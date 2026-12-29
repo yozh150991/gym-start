@@ -1,0 +1,7 @@
+smr_lower_back|Само-масаж нижньої частини спини роликом|ps80c.txt|cycle2
+smr_latissimus|Самомасаж найширшого мяза спини на валику|ps80c.txt|cycle2
+side_to_side_box_shuffle|Бокові перестрибування через бокс|ps36c.txt|cycle4
+linear_depth_jump|Лінійний глибинний стрибок|ps64c.txt|cycle2
+kneeling_jump_squat|Присідання зі стрибком з колін|ps96c.txt|cycle1
+vertical_swing|Вертикальний мах гантелі|ps96c.txt|cycle1
+one_arm_kettlebell_split_snatch|Ривок гирі однією рукою з розкладкою ніг|ps96c.txt|cycle1

@@ -18,7 +18,7 @@ def _kc_upd(kbs):
     def update(st_,p):
         for s,kb in kbs.items():
             gp=st_['g'][s]; q=st_['q'][s]; ka,u_,w_=hand_frame(s); f=(gp-PB['fore1'+s].head).normalized()
-            d=(f*(1-q)+(-w_)*q); d=d.normalized() if d.length>1e-6 else -w_
+            d=(f*(1-q)+(-w_-u_*OPT.get('kt_lo',0.0))*q); d=d.normalized() if d.length>1e-6 else -w_
             _place_axes(kb,gp+d*OPT.get('kt_bo',0.135)-u_*0.04*q,ka,-d)
     return update
 
