@@ -1,0 +1,10 @@
+all_fours_quad_stretch|Розтягування квадрицепса в упорі на четвереньках|ps41.txt|pull
+groiners|Стрибки з упору лежачи до рук (груйнерс)|ps64c.txt|cycle2
+hug_a_ball|Обійми мяча|ps41.txt|pull
+pyramid|Піраміда|ps41.txt|pull
+spinal_stretch|Розтягування хребта|ps96c.txt|cycle1
+on_your_back_quad_stretch|Розтягування квадрицепса лежачи на спині|ps41.txt|pull
+stomach_vacuum|Вакуум живота|ps96c.txt|cycle1
+worlds_greatest_stretch|Найкраща розтяжка у світі|ps96c.txt|cycle1
+quad_stretch_belt|Розтягування квадрицепса|ps41.txt|pull
+hip_flexor_quad_belt|Розтягування привідних мязів стегна та квадрицепса середній рівень|ps41.txt|pull
