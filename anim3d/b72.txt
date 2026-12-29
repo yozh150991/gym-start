@@ -1,0 +1,10 @@
+smr_foot|Самомасаж стопи роликом|ps64c.txt|cycle2
+smr_anterior_tibialis|Само-масаж переднього великогомілкового мяза роликом|ps80c.txt|cycle2
+smr_neck|Само-міофасціальний масаж шиї роликом|ps80c.txt|cycle2
+smr_brachialis|Масаж плечовому мязу роликом|ps64c.txt|cycle2
+kettlebell_figure_8|Вісімка з гирею|ps80c.txt|cycle2
+kettlebell_pass_between_legs|Передача гирі між ногами|ps64c.txt|cycle2
+lunge_pass_through|Випад з передаванням гирі під ногою|ps128c.txt|cycle1
+finger_curls|Згинання пальців зі штангою|ps64c.txt|cycle2
+plate_hand_squeeze|Стискання олімпійських блінів руками стоячи|ps64c.txt|cycle2
+plate_pinch|Утримання блинів щипком|ps96c.txt|cycle1
