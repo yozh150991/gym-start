@@ -75,7 +75,7 @@ def smr_brachialis():
     def free(D):
         for sgn,s,dx,dz in ((1,'L',-0.09,0.075),(-1,'R',0.02,0.062)): h=PB['thigh'+s].head.copy(); leg(s,sgn,(dx,Y0-0.735,dz+(0.05 if s=='L' else 0.0)*0),(-1,0,0.1),(-0.85,-0.50,-0.05)); aim('toe'+s,(-0.9,-0.4,0))
         hp=PB['thighL'].head.copy(); u=(PB['chest'].head-PB['pelvis'].head).normalized(); arm('L',1,hp+u*0.085+Vector((-0.02,0,0.105)),(-0.25,0.35,1),(0,0,-1),curl=FLAT,grab=False); _orient('L',tuple(-u+Vector((-0.12,0,-0.12))),(0,0,-1))
-    pose,update=_smr('brachialis',body,(-0.21,Y0+0.30),free,0.05,half=0.17,soft=0.010); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((-2.35,Y0-1.05,1.05),(0.0,Y0+0.02,0.26),37))))
+    pose,update=_smr('brachialis',body,(OPT.get('br_x',-0.06),Y0+0.30),free,0.05,half=0.17,soft=0.010); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((-2.35,Y0-1.05,1.05),(0.0,Y0+0.02,0.26),37))))
 
 def _wide_hinge(h,dy=0.0,dz=0.0,wx=0.30,sway=0.0,lean=52):
     """wide stance, hips back, flat back"""
