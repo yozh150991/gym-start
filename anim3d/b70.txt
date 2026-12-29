@@ -1,0 +1,10 @@
+smr_quadriceps|Самомасаж квадрицепса на ролі|ps80c.txt|cycle2
+smr_adductors|Привідні мязи стегна масаж роликом|ps80c.txt|cycle2
+smr_hamstrings|Само-масаж валиком задньої поверхні стегна|ps80c.txt|cycle2
+smr_calves|Масаж литок роликом|ps80c.txt|cycle2
+smr_piriformis|Розкочування грушоподібного мяза на ролі|ps80c.txt|cycle2
+smr_iliotibial_tract|Самомасаж здухвинно-великогомілкового тракту на ролі|ps80c.txt|cycle2
+smr_peroneals|Само-масаж малогомілкових мязів на ролері|ps80c.txt|cycle2
+smr_latissimus|Самомасаж найширшого мяза спини на валику|ps80c.txt|cycle2
+smr_lower_back|Само-масаж нижньої частини спини роликом|ps80c.txt|cycle2
+smr_rhomboids|Самомасаж ромбоподібних мязів на ролі|ps80c.txt|cycle2
