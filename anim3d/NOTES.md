@@ -541,3 +541,4 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 ## 29.12 — виправлення за відгуком (anim-v110, anim-v111)
 71 партію інтегровано (708 відео). Перероблено 15 відео: 8 вправ із саньми (`_hitch`, полюс ліктя в `sled_overhead_triceps_extension`), side_to_side_box_shuffle, linear_depth_jump, one_arm_kettlebell_split_snatch (окрема поза замість `_kb_snatch(split=True)`), vertical_swing, kneeling_jump_squat, smr_latissimus, smr_lower_back. `prod.py` копіює дзеркальні кадри для вправ зі списку `sym_ok/` (рух туди й назад тим самим шляхом): удвічі менше рендеру.
 - Партія 72 інтегрована (anim-v112, 718 відео), партія 73 інтегрована (anim-v113, 728 відео). Перед рендером порівнюй превʼю з референсними фото (аркуш 2 × 10 фото на партію). `smr_brachialis`: ролик зсунуто під середину плеча (x −0.06), при −0.21 рука торкалася лише його кінця.
+- Партія 74 інтегрована (anim-v114, 738 відео): кидки медбола.
