@@ -661,6 +661,7 @@ def shoulder_lbs(r0=0.09,r1=0.20):
     while list(body.modifiers).index(m2)>i1+1: bpy.ops.object.modifier_move_up({'object':body},modifier='armDQS') if False else body.modifiers.move(list(body.modifiers).index(m2),list(body.modifiers).index(m2)-1)
 if OPT.get('hb',1) and not (OPT.get('bulge') or OPT.get('save') or OPT.get('thick')): body.hide_viewport=True      # posing reads bones only: skip evaluating the 1.1M-vertex mesh on every update (final render ignores hide_viewport)
 if OPT.get('shlbs',1): shoulder_lbs()      # default: linear skinning around the shoulders (no dual-quaternion bulge with the arm overhead)
+if PART: _partner_body()      # second figure (ex_b77.py): copies the finished modifier stack of the athlete
 if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)
     _h=np.array([any(k in n for k in OPT['hide']) for n in meta['parts']]); _cf[_h[_p]]=1.0; body.data.attributes['cuff'].data.foreach_set('value',_cf)

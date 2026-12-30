@@ -56,7 +56,7 @@ def collide(tag, tol=None):
     bm = (~C['core']) & (C['kind'] < 4.5) & (C['cuff'] < 0.9); bco = co[bm]; bi = np.where(bm)[0]
     for o in bpy.context.scene.objects:
         if o.type != 'MESH' or o is body or o.hide_render or len(o.data.polygons) < 2: continue
-        oe = o.evaluated_get(dg); om = oe.to_mesh(); M = np.array(o.matrix_world)
+        oe = o.evaluated_get(dg); om = oe.to_mesh(); M = np.array(PART['M'] if o.name == 'Body2' else o.matrix_world)
         ov = np.empty(len(om.vertices) * 3); om.vertices.foreach_get('co', ov); ov = ov.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
         om.calc_loop_triangles(); tf = np.empty(len(om.loop_triangles) * 3, np.int32); om.loop_triangles.foreach_get('vertices', tf); tf = tf.reshape(-1, 3); oe.to_mesh_clear()
         e_ = np.vstack([tf[:, [0, 1]], tf[:, [1, 2]], tf[:, [2, 0]]]); a_ = ov[e_[:, 0]]; b_ = ov[e_[:, 1]]; L_ = np.linalg.norm(b_ - a_, axis=1); sp_ = [ov]
@@ -101,7 +101,7 @@ def collide(tag, tol=None):
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o is not body and not o.hide_render and len(o.data.polygons) >= 2]
     geo = {}
     for o in objs:
-        oe = o.evaluated_get(dg); om = oe.to_mesh(); M = np.array(o.matrix_world)
+        oe = o.evaluated_get(dg); om = oe.to_mesh(); M = np.array(PART['M'] if o.name == 'Body2' else o.matrix_world)
         ov = np.empty(len(om.vertices) * 3); om.vertices.foreach_get('co', ov); ov = ov.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
         om.calc_loop_triangles(); tf = np.empty(len(om.loop_triangles) * 3, np.int32); om.loop_triangles.foreach_get('vertices', tf); oe.to_mesh_clear()
         geo[o.name] = (o, ov, tf.reshape(-1, 3))

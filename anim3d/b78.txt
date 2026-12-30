@@ -1,0 +1,8 @@
+adductor_groin_partner|Привідні мязи стегна та пах|ps48p.txt|pull
+lying_bent_leg_groin_partner|Розтягування привідних мязів лежачи з зігнутими ногами|ps48p.txt|pull
+lying_crossover_partner|Перехресний рух лежачи|ps48p.txt|pull
+lying_glute_partner|Розтягування сідниць лежачи з партнером|ps48p.txt|pull
+lying_hamstring_partner|Розтягування задньої поверхні стегна лежачи з партнером|ps48p.txt|pull
+lying_prone_quadriceps_partner|Розтягування квадріцепса лежачи на животі|ps48p.txt|pull
+prone_manual_hamstring|Згинання ніг лежачи з опором партнера|ps48p.txt|pull
+medicine_ball_full_twist|Повні скручування з медболом|ps128c.txt|cycle1
