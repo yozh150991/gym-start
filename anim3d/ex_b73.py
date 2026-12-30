@@ -119,12 +119,14 @@ def _one_ball(s,sgn,c,BR,n,f,pole):
     cup_ball(s,c,BR)
 def _snap(s):
     upd(); return PB['hand'+s].head.copy(),PB['fore1'+s].head.copy(),PB['hand'+s].matrix.to_quaternion(),{b:PB[b+s].matrix_basis.to_quaternion() for b in ['%s%d'%(f,k) for f in FING+('thumb',) for k in range(3)]}
-def _mixarm(s,sgn,fa,fb,w,bump=None):
+def _mixarm(s,sgn,fa,fb,w,bump=None,via=None):
     """arm between two poses: fa() at w=0, fb() at w=1 (the wrist travels, the hand turns, the fingers open)"""
     if w<=0.001: fa(); return
     if w>=0.999: fb(); return
     fa(); A=_snap(s); fb(); B=_snap(s); w=smooth(w); sh=PB['upper'+s].head.copy(); W=A[0].lerp(B[0],w)+(Vector(bump)*4*w*(1-w) if bump else Vector()); el=A[1].lerp(B[1],w); v=W-sh; W=sh+v*min(1.0,0.512/v.length); arm(s,sgn,W,tuple(el-(sh+W)/2),(-sgn,0,0),curl=FLAT,grab=False); upd()
-    q=A[2].slerp(B[2],w); pb=PB['hand'+s]; pb.matrix=Matrix.Translation(pb.head)@q.to_matrix().to_4x4(); upd()
+    q=A[2].slerp(B[2],w)
+    if via is not None: _orient(s,Vector(via[0]).normalized(),Vector(via[1]).normalized()); M_=PB['hand'+s].matrix.to_quaternion(); q=A[2].slerp(M_,w).slerp(M_.slerp(B[2],w),w)      # via = (fingers, palm) of the hand half way: a half turn of the forearm goes through the thumb-up hand
+    pb=PB['hand'+s]; pb.matrix=Matrix.Translation(pb.head)@q.to_matrix().to_4x4(); upd()
     for b,x in A[3].items(): PB[b+s].matrix_basis=x.slerp(B[3][b],w).to_matrix().to_4x4()
     upd()
 def _one_arm_throw(body,AN,RD,BT,TC,TR,fly,BR,s,free,cam,W2,GK,rolls=4,bump=(0,0,0)):

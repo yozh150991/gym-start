@@ -50,7 +50,7 @@ def smr_neck():
         if OPT.get('gdbg'): print('NK %.2f'%p,'c',tuple(round(v,3) for v in c),'miss',[round((g[s]-(c+ax*sg*GX)).length,3) for s,sg in (('L',1),('R',-1))],'el',tuple(round(v,2) for v in PB['fore1L'].head))
         return dict(c=c,ax=ax,n=n)
     def update(st_,p): _place_axes(st,st_['c'],st_['ax'],st_['n'])
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('nk_cam',((1.45,Y0+1.75,1.75),(0.0,Y0+0.03,1.36),50))))
+    return dict(F=0.0,pose=pose,update=update,nape=OPT.get('nape',(1.472,-0.05,0.0)),cam=tuple(OPT.get('nk_cam',((0.30,Y0+2.10,1.72),(0.0,Y0+0.03,1.39),64))))
 
 @ex
 def smr_foot():
@@ -74,7 +74,7 @@ def smr_brachialis():
         _on_side(Y0+D,h+0.03); rot('pelvis',R(-3),'X'); rot('neck',R(12),'X'); _clav('R',-1,-26,0); upd(); sh=PB['upperR'].head.copy(); arm('R',-1,sh+Vector((-0.115,-0.485,0.015)),(-0.7,0.1,0.35),(0.3,0,1),curl=FLAT,grab=False); _orient('R',(-0.05,-1,0.02),(0.5,0,0.8))
     def free(D):      # both feet lie on the mat: the height of the ankle follows the small roll of the body
         w=max(0.0,min(1.0,(1+D/0.05)/2))
-        for sgn,s,dx,dz in ((1,'L',-0.13,0.033-0.034*w),(-1,'R',0.03,0.078-0.028*w)): h=PB['thigh'+s].head.copy(); leg(s,sgn,(dx,Y0-0.735,dz),(-1,0,0.1),(-0.86,-0.50,-0.02)); aim('toe'+s,(-0.92,-0.38,-0.02))
+        for sgn,s,dx,dz in ((1,'L',OPT.get('br_lx',-0.30),0.033-0.034*w),(-1,'R',0.03,0.078-0.028*w)): h=PB['thigh'+s].head.copy(); leg(s,sgn,(dx,Y0-(0.735 if s=='R' else 0.665),dz),(-1,0,0.1),(-0.86,-0.50,-0.02)); aim('toe'+s,(-0.92,-0.38,-0.02))
         hp=PB['thighL'].head.copy(); u=(PB['chest'].head-PB['pelvis'].head).normalized(); arm('L',1,hp+u*0.085+Vector((-0.02,0,0.105)),(-0.25,0.35,1),(0,0,-1),curl=FLAT,grab=False); _orient('L',tuple(-u+Vector((-0.12,0,-0.12))),(0,0,-1))
     pose,update=_smr('brachialis',body,(OPT.get('br_x',-0.06),Y0+0.30),free,0.05,half=0.17,soft=0.010); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((-2.35,Y0-1.05,1.05),(0.0,Y0+0.02,0.26),37))))
 
@@ -83,22 +83,24 @@ def _wide_hinge(h,dy=0.0,dz=0.0,wx=0.30,sway=0.0,lean=52):
     reset(); rot('pelvis',R(lean*h),'X'); move('pelvis',(sway,Y0+0.01+0.17*h+dy,0.806-0.225*h+dz)); rot('neck',R(-0.42*lean*h),'X'); upd()
     for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*wx,Y0-0.03,0.068),(sgn*0.75,-1,0.1),(sgn*0.34,-0.86,-0.36))
     upd()
-def _kb_pass(HK,FK,lean,hz,wx=0.27,sw=0.05,tw=9):
+def _kb_pass(HK,FK,lean,hz,wx=0.27,sw=0.05,tw=9,tz=0):
     """two hands pass one kettlebell between the legs; HK = keys (t, x, y, z) of the left hand over the whole cycle (it receives the bell at t=0 and gives it away at t=0.5), the right hand mirrors it half a cycle later; FK = elbow directions.
     The hands go round the legs: outside the knee, behind the shin, under the thigh (tools/capaudit.py)"""
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); OPT.setdefault('devmax',50); kb=kettlebell(0.070); activate(('rectus abdominis','external oblique','internal oblique'),('gluteus maximus','long head of biceps femoris','semitendinosus','semimembranosus','longissimus','iliocostalis','adductor magnus','clavicular part of&deltoid','rectus femoris','vastus'),through=ERECT)
+    YW=OPT.get('kp_yw',[(0.0,0.0),(0.09,20.0),(0.155,62.0),(0.25,0.0),(0.345,62.0),(0.41,20.0),(0.50,0.0),(0.61,35.0),(0.75,45.0),(0.89,35.0)]); THD=lambda sg,u:Vector((-sg*math.sin(R(_per(YW,u))),-math.cos(R(_per(YW,u))),0)) if tz else Vector((sg*0.12,-1,0))      # where the thumb side of the handle points: forward between the legs and at the side, inward while the arm passes in front of the knee (a forearm must never be parallel to the handle)
     KP=lambda i,t:_per([(k[0],k[i]) for k in HK],t); PP=lambda i,t:_per([(k[0],k[i]) for k in FK],t)
     def pose(p):
         t=p%1.0; c1=math.cos(2*math.pi*t); reset(); rot('pelvis',R(lean),'X'); move('pelvis',(sw*c1,Y0+0.21,hz+0.006*math.cos(4*math.pi*t))); rot('neck',R(-0.40*lean),'X'); upd()
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*wx,Y0-0.03,0.068),(sgn*0.55,-1,0.1),(sgn*0.34,-0.86,-0.36))
-        for b in ('spine2','spine3','chest'): rot(b,R(tw/3*c1),'Y'); rot(b,R(tw/3*c1),'Z')      # the receiving shoulder goes down and back toward its leg
+        for b in ('spine2','spine3','chest'): rot(b,R(tw/3*c1),'Y'); rot(b,R(tw/3*c1),'Z'); rot(b,R(tz/3*math.sin(2*math.pi*t)),'Z')      # the receiving shoulder goes down and back toward its leg
         upd(); g={}; T={}
         for sgn,s,ph in ((1,'L',0.0),(-1,'R',0.5)):
             u=(t+ph)%1.0; c=Vector((sgn*KP(1,u),Y0+KP(2,u),KP(3,u))); po=Vector((sgn*PP(1,u),PP(2,u),PP(3,u))); T[s]=c; pd=Vector((-sgn*0.9,0.1,0.45)); g[s]=arm(s,sgn,c,tuple(po),tuple(pd),sq=0.02,bar=(sgn*0.12,-1,0),curl=CURL_RING)
+            for _ in range(3 if tz else 0): fd=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); th=THD(sgn,u); g[s]=arm(s,sgn,c,tuple(po),tuple(fd.cross(th)*sgn),sq=0.02,bar=tuple(th),curl=CURL_RING)      # thumb side forward in every position: medial when the arm hangs, down when it is out to the side
         w=t*2 if t<0.5 else (t-0.5)*2; own='L' if t<0.5 else 'R'; sg=1 if own=='L' else -1; k=max(0.0,1-w/0.10)+max(0.0,(w-0.90)/0.10); c=g[own]-Vector((sg*0.030,0,0))*smooth(min(1.0,k)); q=_keys([(0.0,0.0),(0.5,1.0),(1.0,0.0)],w)
         if OPT.get('gdbg'): print('KP %.3f'%t,own,'bell',tuple(round(v,2) for v in c),{s:(tuple(round(v,2) for v in T[s]),'miss %.3f'%(g[s]-T[s]).length) for s in 'LR'})
-        return dict(c=c,sg=sg,tilt=q)
-    def update(st_,p): c=st_['c']; up=Vector((-st_['sg']*0.10*st_['tilt'],0.0,1.0)).normalized(); _place_axes(kb,c-up*0.112,(0.25*st_['sg'],-1,0),up)
+        return dict(c=c,sg=sg,tilt=q,th=THD(sg,t if own=='L' else (t+0.5)%1.0))
+    def update(st_,p): c=st_['c']; up=Vector((-st_['sg']*0.10*st_['tilt'],0.0,1.0)).normalized(); _place_axes(kb,c-up*0.112,tuple(st_['th']) if tz else (0.25*st_['sg'],-1,0),up)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('kp_cam',((1.55,Y0-2.75,1.25),(0.0,Y0+0.02,0.44),43))))
 
 @ex
@@ -110,9 +112,10 @@ def kettlebell_figure_8():
 @ex
 def kettlebell_pass_between_legs():
     # Kettlebell_Pass_Between_The_Legs: wide stance, hips back, flat back; the bell goes from hand to hand between the legs and swings out to the front on either side, like a W
-    HK=[(0.0,0.035,-0.06,0.370),(0.13,0.06,-0.24,0.40),(0.25,0.24,-0.42,0.50),(0.37,0.08,-0.26,0.41),(0.50,0.035,-0.06,0.370),(0.62,0.09,-0.24,0.44),(0.75,0.24,-0.36,0.55),(0.88,0.10,-0.22,0.43)]
-    FK=[(0.0,0.7,0.2,0.8),(0.25,1.0,0.3,0.5),(0.50,0.7,0.2,0.8),(0.75,1.0,0.3,0.5)]
-    return _kb_pass(HK,FK,62,0.56,sw=0.02,tw=5)
+    # each hand takes the bell between the legs, swings it round in front of the knee, out and up to the side (the outer stroke of the W), brings it back and gives it away
+    HK=[(0.0,0.035,-0.06,0.370),(0.09,0.09,-0.30,0.370),(0.155,0.32,-0.46,0.47),(0.25,0.70,-0.36,0.78),(0.345,0.32,-0.46,0.47),(0.41,0.09,-0.30,0.370),(0.50,0.035,-0.06,0.370),(0.61,0.12,-0.28,0.45),(0.75,0.27,-0.36,0.56),(0.89,0.12,-0.26,0.45)]
+    FK=[(0.0,0.7,0.2,0.8),(0.16,0.8,0.3,0.7),(0.25,0.1,0.9,0.3),(0.34,0.8,0.3,0.7),(0.50,0.7,0.2,0.8),(0.75,1.0,0.3,0.5)]
+    return _kb_pass(HK,FK,62,0.56,sw=0.02,tw=5,tz=16)
 
 @ex
 def lunge_pass_through():
@@ -153,28 +156,28 @@ def finger_curls():
     # Finger_Curls: sitting, forearms on the thighs, palms up; let the bar roll down to the last joints of the fingers, then curl it back up by closing the hands. Only the fingers move
     d=_wrist_curl(True); bb=[o for o in bpy.data.objects if o.name.startswith('Empty') or o.type=='EMPTY'][-1]; p0=d['pose']; OPT['wc_a0']=-14; OPT['wc_rng']=0; OPT.setdefault('wc_lean',38); activate(('flexor digitorum superficialis','flexor digitorum profundus'),('flexor carpi','palmaris longus','lumbrical','flexor pollicis longus'))
     def pose(p):
-        k=1-smooth(min(1.0,_osc(p)*1.12)); st=p0(0.0); G={}
+        k=1-_osc(p); st=p0(0.0); G={}; OPT['breath']=0.0
         for sgn,s in ((1,'L'),(-1,'R')):
             for j in range(3): PB['thumb%d%s'%(j,s)].matrix_basis=Matrix.Identity(4)
-            c,ka=_pocket(s,sgn,_lerp3((0.10,0.42,0.62),(0.80,1.05,0.60),k),RB,(1,0,0)); G[s]=c
+            G[s]=_pocket_path('fc',s,sgn,OPT.get('fc_o',(0.02,0.30,0.55)),OPT.get('fc_c',(0.70,0.92,0.55)),RB,(1,0,0),k)
             upd(); t0=PB['thumb0'+s]; aim('thumb0'+s,(t0.tail-t0.head).normalized()*0.6+Vector((sgn*0.35,-0.75,0.10))); aim('thumb1'+s,(sgn*0.25,-1,0.05+0.25*k)); aim('thumb2'+s,(-sgn*0.10*k,-1,0.05+0.1*k))
         m=(G['L']+G['R'])/2; return dict(g={s:Vector((G[s].x,m.y,m.z)) for s in 'LR'})
-    return dict(F=0.0,pose=pose,update=d['update'],cam=tuple(OPT.get('fc_cam',((1.35,Y0-1.85,1.25),(0.0,Y0-0.30,0.66),42))))
+    return dict(F=0.0,pose=pose,update=d['update'],cam=tuple(OPT.get('fc_cam',((1.15,Y0-1.65,1.22),(0.05,Y0-0.32,0.66),49))))
 
 @ex
 def plate_hand_squeeze():
     # Standing_Olympic_Plate_Hand_Squeeze: a plate in each hand held by the lip at arm's length, palms in; let the fingers open until they almost let go, then close the hands
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(('flexor digitorum superficialis','flexor digitorum profundus'),('flexor carpi','palmaris longus','lumbrical','brachioradialis')); PR=0.17; pl={s:_dish_plate(PR) for s in 'LR'}
     def pose(p):
-        k=1-smooth(min(1.0,_osc(p)*1.12)); _tall(dz=0.015,wx=0.13); g={}
+        k=1-_osc(p); _tall(dz=0.015,wx=0.13); g={}; OPT['breath']=0.0
         for sgn,s in ((1,'L'),(-1,'R')):
             _clav(s,sgn,0,1); upd(); sh=PB['upper'+s].head.copy(); W=sh+Vector((sgn*0.150,-0.02,-0.480)); arm(s,sgn,W,(sgn*0.4,0.9,0),(-sgn,0,0),curl=FLAT,grab=False,bar=(0,-1,0)); _orient(s,Vector((sgn*0.02,-0.02,-1)).normalized(),Vector((-sgn,0,0))); upd()
-            c,ka=_pocket(s,sgn,_lerp3((0.12,0.72,0.86),(0.95,1.18,0.75),k),0.012,(0,1,0)); g[s]=c; t0=PB['thumb0'+s]; aim('thumb0'+s,(t0.tail-t0.head).normalized()+Vector((-sgn*0.25,-0.2,-0.2))); aim('thumb1'+s,(-sgn*0.30,-0.35,-1)); aim('thumb2'+s,(-sgn*0.15,0.10,-1))
+            g[s]=_pocket_path('ps',s,sgn,OPT.get('ps_o',(0.05,0.30,0.95)),OPT.get('ps_c',(1.0,1.25,0.80)),0.012,(0,1,0),k); t0=PB['thumb0'+s]; aim('thumb0'+s,(t0.tail-t0.head).normalized()+Vector((-sgn*0.25,-0.2,-0.2))); aim('thumb1'+s,(-sgn*0.30,-0.35,-1)); aim('thumb2'+s,(-sgn*0.15,0.10,-1))
         if OPT.get('gdbg'): print('PS %.2f k %.2f'%(p,k),tuple(round(v,3) for v in g['L']),'reach %.3f'%(PB['handL'].head-PB['upperL'].head).length)
         return dict(g=g)
     def update(st_,p):
         for sgn,s in ((1,'L'),(-1,'R')): c=st_['g'][s]; pl[s].location=c+Vector((0,0,-(PR-0.012))); pl[s].rotation_euler=(0,0,0 if sgn>0 else math.pi)
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('ps_cam',((1.75,Y0-2.25,1.15),(0.0,Y0+0.0,0.84),42))))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('ps_cam',((1.45,Y0-1.75,1.02),(0.17,Y0-0.02,0.78),60))))
 def _rim_plate(R_,th,hub=0.045):
     """olympic plate, axis along local X, with a raised rim and a hub"""
     e=group('rplate'); attach(cyl('rpd',(-th*0.28,0,0),(th*0.28,0,0),R_-0.004,IRON),e); bpy.ops.mesh.primitive_torus_add(major_radius=R_-0.012,minor_radius=0.5,major_segments=64,minor_segments=16); o=bpy.context.object; o.name='rprim'

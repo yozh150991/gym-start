@@ -46,35 +46,32 @@ def _shape_hand(s,sgn,P,n,f,pole,dist):
         W=W+e_
     cup_shape(s,dist)
 def _barrel(e,r,h,HP,rnd=0.0,prim=LOADP,sec=LOADS):
-    """a keg or a sandbag lying across: (E) lifted by its two ends to the lap, (U) there the forearms go under it, it is carried on the forearms against the chest with the hands in front, (B) it is rolled over the edge of the platform and pushed on with the palms from behind.
+    """a keg or a sandbag lying across: (E) lifted by its two ends to the lap, rested there, raised to the chest and carried with the same grip, leaned on the edge of the platform and pushed on. The hands never change their hold.
     r, h = radius and half length; rnd = how round the ends are"""
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(prim,sec,through=ERECT); SF=0.46; wx=0.335; EDG=-0.44-SF; box('plat',(0,Y0+EDG-0.26,HP/2),(0.80,0.52,HP),BOXM,bev=0.012); zt=HP+r+0.001
-    T=[0.0,0.14,0.30,0.42,0.60,0.74,0.84,0.91,1.0]; FL=[(0.0,0.0),(0.58,0.0),(0.70,1.0),(1.0,1.0)]; FR=[(0.0,0.0),(0.69,0.0),(0.81,1.0),(1.0,1.0)]; WK=[(0.0,0.0),(0.58,0.0),(0.82,1.0),(1.0,1.0)]
-    A=dict(py=[0.30,0.29,0.27,0.24,0.05,0.04,0.02,0.02,0.0],pz=[0.50,0.56,0.45,0.46,0.780,0.785,0.785,0.785,0.780],ln=[74,60,24,14,-6,-7,1,8,17],cv=[8,8,6,5,-1,-1,1,2,3],
-        oy=[-0.10,-0.20,-0.185,-0.190,-0.250,-0.262,-0.420,-0.485,-0.640],oz=[r+0.001,0.36+r-0.175,0.66,0.665,1.215,zt+0.150,zt+0.045,zt,zt])
+    T=[0.0,0.14,0.30,0.42,0.58,0.71,0.78,0.85,0.945,1.0]; FL=[(0.0,0.0),(0.55,0.0),(0.66,1.0),(1.0,1.0)]; FR=[(0.0,0.0),(0.65,0.0),(0.765,1.0),(1.0,1.0)]; WK=[(0.0,0.0),(0.55,0.0),(0.77,1.0),(1.0,1.0)]; d0=0.62*r; ARC=lambda d: HP+math.sqrt(max(0.0,r*r-d*d))+0.001 if abs(d)<r else 0.0
+    A=dict(py=[0.30,0.29,0.27,0.24,0.05,0.04,-0.44+d0+0.32,0.0,0.01,0.0],pz=[0.50,0.56,0.45,0.46,0.780,0.785,0.780,0.780,0.785,0.780],ln=[74,60,24,14,-6,-7,-3,10,10,17],cv=[8,8,6,5,-1,-1,0,2,2,3],
+        oy=[-0.10,-0.20,-0.185,-0.190,-0.250,-0.262,-0.44+d0,-0.475,-0.475,-0.640],oz=[r+0.001,0.36+r-0.175,0.66,0.665,1.215,zt+0.120,ARC(d0),zt,zt,zt])      # it is leaned on the edge first, then rolled over the edge: the hands never leave it in the air
     G=lambda n,t:_keys(list(zip(T,A[n])),t); XR=lambda y0:None
-    def dist(c,q):      # distance of a point from the barrel (3 mm of air so that the skin does not sink into the rings)
-        q=q-c; x=abs(q.x)-h; g=math.hypot(q.y,q.z)-r-0.003
+    def ax_(t): return R(OPT.get('ld_tl',12)*_keys([(0.0,0.0),(0.10,0.0),(0.34,1.0),(0.70,1.0),(0.79,0.0),(1.0,0.0)],t))      # carried a little aslant: one end higher, as on the photo
+    def dist(c,q,tl=0.0):      # distance of a point from the barrel (3 mm of air so that the skin does not sink into the rings)
+        q=q-c; ux=q.x*math.cos(tl)+q.z*math.sin(tl); uz=-q.x*math.sin(tl)+q.z*math.cos(tl); x=abs(ux)-h; g=math.hypot(q.y,uz)-r-0.003
         if rnd: x+=rnd; g+=rnd; return math.hypot(max(x,0),max(g,0))+min(max(x,g),0)-rnd
         return max(x,g) if x<=0 or g<=0 else math.hypot(x,g)
-    def grip(s,sgn,k,c):
-        D=lambda q:dist(c,q)
-        if k=='E': a=0.55 if rnd else 0.0; n=Vector((sgn,0,-a)).normalized(); P=c+Vector((sgn*(h-(0.05 if rnd else 0.0)),-0.02,-r*(0.62 if rnd else 0.45))); _shape_hand(s,sgn,P,n,Vector((-sgn*0.15,-0.55,-0.85)),(sgn*1.0,0.5,0.2),D); return
-        if k=='U': b=R(50); n=Vector((0,-math.sin(b),-math.cos(b))); f=Vector((-sgn*0.22,-math.cos(b),math.sin(b))); x=0.165; po=(sgn*0.35,0.45,-1.0)
-        else: b=R(72); n=Vector((0,math.sin(b),-math.cos(b))); f=Vector((-sgn*0.10,math.cos(b),math.sin(b))); x=0.165; po=(sgn*0.8,0.6,-0.6)
-        _shape_hand(s,sgn,c+Vector((sgn*x,0,0))+n*(r+0.004),n,f,po,D); close_fingers(s,0.6)
+    def grip(s,sgn,c,t):      # one grip from the floor to the platform: the palms hold the two ends a little from below, the fingers point forward and down round the edge; over the platform they turn forward so as not to touch it
+        tl=ax_(t); M=Matrix.Rotation(-tl,3,'Y'); fw=_keys([(0.0,0.0),(0.68,0.0),(0.79,1.0),(1.0,1.0)],t); a=(0.62 if rnd else 0.0)*(1-0.6*fw); n=M@Vector((sgn,0,-a)).normalized(); P=c+M@Vector((sgn*(h-(0.05 if rnd else 0.0)),0.03*fw-0.01,-r*((0.62 if rnd else 0.42)*(1-fw)+0.10*fw))); f=M@Vector((-sgn*0.12,-0.62-0.38*fw,-0.78*(1-fw)-0.05*fw)); up=_keys([(0.0,0.0),(0.30,1.0),(1.0,1.0)],t)
+        for _ in range(6): P=P-n*dist(c,P,tl)      # onto the surface of the bag
+        _shape_hand(s,sgn,P,n,f,tuple(Vector((sgn*1.0,0.5,0.2)).lerp(Vector((sgn*0.75,0.75,-0.65)),up)),lambda q:dist(c,q,tl))
     def pose(p):
         t=p; W=SF*_keys(WK,t); reset(); rot('pelvis',R(G('ln',t)),'X'); move('pelvis',(0,Y0+G('py',t)-W,G('pz',t)+0.008))
         for b in ('spine1','spine2','spine3','chest'): rot(b,R(G('cv',t)),'X')
         rot('neck',R(-0.35*G('ln',t)),'X'); upd()
         for sgn,s in ((1,'L'),(-1,'R')): q=_keys(FL if sgn>0 else FR,t); n_=1-0.42*q; leg(s,sgn,(sgn*wx*n_,Y0-0.03-SF*q,0.077+0.085*4*q*(1-q)),(sgn*0.50*n_,-1,0.1),(sgn*0.28*n_,-0.88,-0.36))
-        upd(); c=Vector((0,Y0+G('oy',t)-W,G('oz',t))); u=_keys([(0.0,0.0),(0.285,0.0),(0.43,1.0),(1.0,1.0)],t); v=_keys([(0.0,0.0),(0.765,0.0),(0.915,1.0),(1.0,1.0)],t)
-        for sgn,s in ((1,'L'),(-1,'R')):
-            if t<0.6: _mixarm(s,sgn,lambda:grip(s,sgn,'E',c),lambda:grip(s,sgn,'U',c),u,(sgn*0.075,0.0,-0.075))
-            else: _mixarm(s,sgn,lambda:grip(s,sgn,'U',c),lambda:grip(s,sgn,'B',c),v,(sgn*0.150,0.05,-0.01))
-        if OPT.get('gdbg'): print('LD %.2f'%p,'c',tuple(round(v,2) for v in c),'leg',round((PB['footL'].head-PB['thighL'].head).length,3),'arm %.3f'%(PB['handL'].head-PB['upperL'].head).length,'sh',tuple(round(v,2) for v in _shmid()),'min finger %.3f'%min(dist(c,PB['%s2L'%f].tail) for f in FING))
-        roll=max(0.0,(-0.485-G('oy',t)))/r if t>0.9 else 0.0; return dict(c=c,roll=-roll)
-    def update(st_,p): e.location=st_['c']; e.rotation_euler=(-st_['roll'],0,0)
+        upd(); c=Vector((0,Y0+G('oy',t)-W,G('oz',t))); c.z=max(c.z,ARC(c.y-(Y0+EDG))) if t>0.6 else c.z
+        for sgn,s in ((1,'L'),(-1,'R')): grip(s,sgn,c,t)
+        if OPT.get('gdbg'): print('LD %.2f'%p,'c',tuple(round(v,2) for v in c),'leg',round((PB['footL'].head-PB['thighL'].head).length,3),'arm %.3f'%(PB['handL'].head-PB['upperL'].head).length,'sh',tuple(round(v,2) for v in _shmid()),'min finger %.3f'%min(dist(c,PB['%s2L'%f].tail,ax_(t)) for f in FING))
+        roll=max(0.0,(-0.475-G('oy',t)))/r if t>0.9 else 0.0; return dict(c=c,roll=-roll,tl=ax_(t))
+    def update(st_,p): e.location=st_['c']; e.rotation_euler=(-st_['roll'],-st_['tl'],0)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('ld_cam',((3.15,Y0-1.75,1.45),(0.0,Y0-0.36,0.84),30))))
 @ex
 def keg_load():

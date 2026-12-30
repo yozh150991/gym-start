@@ -27,9 +27,16 @@ def _swivel(R_,s,cyc):
         C,nt=q['caps']; D=np.maximum(_pen(E,np.repeat(W[None],K,0),C,0.040),_pen(np.repeat(S[None],K,0),E,C[nt-1:],0.050,0.45)); D=np.maximum(D,_pen(np.repeat(S[None],K,0),E,C[:nt-1],0.030,0.6)); dv=np.abs((an-p0+math.pi)%(2*math.pi)-math.pi)*min(1.0,r/0.08)
         wa=np.degrees(np.arccos(np.clip(((W-E)/np.linalg.norm(W-E,axis=1)[:,None])@hd,-1,1))); wa0=math.degrees(math.acos(max(-1,min(1,_nz(W-E0)@hd)))); COST[i]=(np.maximum(0,D)*100)**2*3+dv**2*OPT.get('sw_dev',1.0)+(np.maximum(0,wa-max(50,wa0))/10)**2; k0=int(round(p0/math.radians(5)))%K; bad=max(bad,D[k0])
     if OPT.get('capdbg'): print('TRACK %s designed arm inside the body: %.0f mm'%(s,bad*1000))
-    if bad<0.004: return
+    rw=OPT.get('sw_roll',0.0)
+    if bad<0.004 and not rw: return
     st=np.abs((np.arange(K)[:,None]-np.arange(K)[None]+K//2)%K-K//2)*5.0; TR=np.where(st>25,1e6,(st/5.0)**2*OPT.get('sw_sm',0.6)); rep=3 if cyc else 1; CC=np.concatenate([COST]*rep); N=len(CC); V=CC[0].copy(); BK=[]
-    for i in range(1,N): M=V[None]+TR; j=M.argmin(1); BK.append(j); V=M[np.arange(K),j]+CC[i]
+    if rw:      # sw_roll: the turn of the upper arm about its own axis costs too, so the muscles of the shoulder do not spin
+        UU=np.stack([EL[i]-R_[i][s][0] for i in range(n)]); UU/=np.linalg.norm(UU,axis=2)[...,None]; FF=np.stack([R_[i][s][2]-EL[i] for i in range(n)]); HH=np.cross(UU,FF); sb_=np.linalg.norm(HH,axis=2); HH/=np.maximum(1e-9,sb_)[...,None]; WR=np.clip(sb_/0.234/0.35,0.05,1)
+        def RC(i0,i):
+            a=UU[i0][None]; b=UU[i][:,None]; ax=np.cross(a,b); c=(a*b).sum(2); x=np.broadcast_to(HH[i0][None],ax.shape); u=np.cross(ax,x); v=x+u+np.cross(ax,u)/np.maximum(0.05,1+c)[...,None]; h=np.broadcast_to(HH[i][:,None],v.shape); d=np.degrees(np.arctan2((np.broadcast_to(b,v.shape)*np.cross(v,h)).sum(2),(v*h).sum(2))); return rw*(d/5.0)**2*np.minimum(WR[i0][None],WR[i][:,None])
+        RO=[RC((i-1)%n,i%n) for i in range(n)]
+    for i in range(1,N):
+        M=V[None]+TR+(RO[i%n] if rw else 0.0); j=M.argmin(1); BK.append(j); V=M[np.arange(K),j]+CC[i]
     k=int(V.argmin()); path=[k]
     for j in reversed(BK): k=int(j[k]); path.append(k)
     path=path[::-1]; lo=n if rep==3 else 0; w=np.unwrap(np.radians(np.array(path)*5.0)); ker=np.array([1,3,5,6,5,3,1.0]); ker/=ker.sum(); w=np.convolve(np.pad(w,3,mode='edge'),ker,'valid')[lo:lo+n]; lft=0
@@ -80,7 +87,7 @@ def _arm_track(E):
                 if L>1e-9: a=_axrot(v/L,math.atan2(L,U[i-1]@U[i]))@a
                 a=_nz(a-U[i]*(a@U[i]))
             b=np.cross(U[i],a); FR.append((a.copy(),b)); h=np.cross(U[i],Fd[i]); sb=np.linalg.norm(h); k=max(0.0,min(1.0,(sb-0.10)/0.35)); wb=k*k*(3-2*k)
-            eo=Qu[i]@e0; eo=eo-U[i]*(eo@U[i]); m=(h/sb if sb>1e-6 else eo) if wb>0.02 else eo; T.append(math.atan2(m@b,m@a)); W.append(max(wb,0.004))
+            eo=Qu[i]@e0; eo=eo-U[i]*(eo@U[i]); m=(h/sb if sb>1e-6 else eo) if wb>0.02 else eo; T.append(math.atan2(m@b,m@a)); W.append(max(wb,OPT.get('at_w0',1e-5)))
         th=_atrack(T,W,OPT.get('at_l1',0.01),OPT.get('at_l2',2.0),cyc); T2=[];W2=[];R0=[]
         for i in range(N):
             a,b=FR[i]; e=a*math.cos(th[i])+b*math.sin(th[i]); Mu=np.stack([U[i],e,np.cross(U[i],e)],1)@M0.T; e2=e-Fd[i]*(e@Fd[i]); e2=_nz(e2); Mf=np.stack([Fd[i],e2,np.cross(Fd[i],e2)],1)@F0.T; k0=Mf@ka0; k0=k0-Fd[i]*(k0@Fd[i]); k1=Q[i]@ka0; k1=k1-Fd[i]*(k1@Fd[i]); l_=np.linalg.norm(k1); T2.append(math.atan2(Fd[i]@np.cross(k0,k1),k0@k1)); W2.append(max(0.004,min(1.0,(l_/0.6)**3))); R0.append((Mu,Mf))
@@ -100,7 +107,7 @@ def _arm_apply(p):
         upd(); H=PB['hand'+s].matrix.copy()
         for b,M in zip(('upper','fore1','fore2','fore3'),q[s]): pb=PB[b+s]; pb.matrix=Matrix.Translation(pb.head)@(M@pb.bone.matrix_local.to_3x3()).to_4x4(); upd()
         PB['hand'+s].matrix=H; upd()
-def _pocket(s,sgn,ang,r,ax,down=(0,0,-1),ft=0.0095,palm=0.015):
+def _pocket(s,sgn,ang,r,ax,down=(0,0,-1),ft=0.0095,palm=0.015,init=None):
     """fingers bent by ang (three joints); a rod of radius r along ax then settles by its weight in the pocket the fingers and the palm make: returns its centre. Nothing goes through the fingers"""
     for f in FING:
         for j in range(3): PB['%s%d%s'%(f,j,s)].matrix_basis=Matrix.Identity(4)
@@ -113,7 +120,7 @@ def _pocket(s,sgn,ang,r,ax,down=(0,0,-1),ft=0.0095,palm=0.015):
             b=PB['%s%d%s'%(f,j,s)]
             for t in (0.0,0.25,0.5,0.75,1.0): P.append(_v(b.head.lerp(b.tail,t))); T.append(ft)
     for t in np.linspace(0.15,1.0,10): P.append(_v(hb.head.lerp(m,t))); T.append(palm)
-    P=np.array(P); T=np.array(T)+r; Q=np.stack([P@h,P@g],1); c=np.array([0.0,0.0]); q0=[PB['%s%d%s'%(f,j,s)].head for f in FING for j in (0,1,2)]+[PB['%s2%s'%(f,s)].tail for f in FING]; c0=_v(sum(q0,Vector())/len(q0))+_v(w)*0.004; c=np.array([c0@h,c0@g])
+    P=np.array(P); T=np.array(T)+r; Q=np.stack([P@h,P@g],1); c=np.array([0.0,0.0]); q0=[PB['%s%d%s'%(f,j,s)].head for f in FING for j in (0,1,2)]+[PB['%s2%s'%(f,s)].tail for f in FING]; c0=_v(sum(q0,Vector())/len(q0))+_v(w)*0.004 if init is None else _v(init); c=np.array([c0@h,c0@g])
     def gap(c): return (np.linalg.norm(Q-c,axis=1)-T).min()
     for _ in range(300):      # out of the fingers first
         if gap(c)>=0: break
@@ -131,6 +138,15 @@ def _pocket(s,sgn,ang,r,ax,down=(0,0,-1),ft=0.0095,palm=0.015):
     a_=float(c0@ax); C=h*c[0]+g*c[1]+ax*a_
     if OPT.get('gdbg'): print('POCKET',s,[round(x,2) for x in ang],'gap %.4f'%gap(c),'from wrist',[round(float(x),3) for x in C-_v(hb.head)])
     return Vector(C.tolist()),ka
+_PK={}
+def _pocket_path(key,s,sgn,A0,A1,r,ax,k,n=25,**kw):
+    """_pocket for the fingers between A0 (k=0, open) and A1 (k=1, closed), solved once on a grid of k and smoothed: the rod rolls evenly along the fingers instead of hopping from joint to joint. Returns its centre; leaves the fingers bent for k"""
+    hb=PB['hand'+s]
+    if (key,s) not in _PK:
+        L=[]; c=None
+        for i in range(n): c,_=_pocket(s,sgn,_lerp3(A0,A1,i/(n-1)),r,ax,init=c,**kw); L.append(_v(hb.matrix.inverted()@c))
+        L=np.array(L); m=6; X=np.pad(L,((m,m),(0,0)),mode='reflect',reflect_type='odd'); g=np.exp(-0.5*(np.arange(-m,m+1)/2.6)**2); g/=g.sum(); _PK[key,s]=np.stack([np.convolve(X[:,j],g,'valid') for j in range(3)],1)
+    P=_PK[key,s]; u=k*(n-1); i=min(n-2,int(u)); C=hb.matrix@Vector((P[i]*(1-(u-i))+P[i+1]*(u-i)).tolist()); _pocket(s,sgn,_lerp3(A0,A1,k),r,ax,init=C,**kw); return C
 def _lerp3(a,b,k): return tuple(x+(y-x)*k for x,y in zip(a,b))
 def _dish_plate(R_=0.17):
     """olympic plate with a deep lip: local X = its axis, +X = the open side where the fingertips go under the lip; the lip is a 24 mm round ring centred at x = 0"""

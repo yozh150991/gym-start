@@ -665,6 +665,9 @@ if PART: _partner_body()      # second figure (ex_b77.py): copies the finished m
 if OPT.get('hide'):
     _p=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',_p); _cf=np.zeros(len(_p),np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf)
     _h=np.array([any(k in n for k in OPT['hide']) for n in meta['parts']]); _cf[_h[_p]]=1.0; body.data.attributes['cuff'].data.foreach_set('value',_cf)
+if E.get('nape'):      # take the skin of the nape off up to the hairline (z, y where it starts, y where it is complete): the edge of the skin across the neck looked like a mark left by the roller
+    _n=len(body.data.vertices); _k=np.zeros(_n,np.float32); body.data.attributes['kind'].data.foreach_get('value',_k); _cf=np.zeros(_n,np.float32); body.data.attributes['cuff'].data.foreach_get('value',_cf); _co=np.zeros(_n*3,np.float32); body.data.vertices.foreach_get('co',_co); _co=_co.reshape(-1,3)
+    _z1,_y0,_y1=E['nape']; _t=np.clip((_co[:,1]-_y0)/(_y1-_y0),0,1); _zc=1.425+(_z1-1.425)*_t*_t*(3-2*_t); _w=np.clip((_zc-_co[:,2])/0.010+0.5,0,1)*(_k>2.5)*(_k<3.5)*(np.abs(_co[:,0])<0.12); body.data.attributes['cuff'].data.foreach_set('value',np.maximum(_cf,_w))
 if _d: E['cam']=(E['cam'][0],tuple(Vector(E['cam'][1])+Vector(_d[0])),E['cam'][2]*_d[1])
 print('Y0=%.4f ZH=%.4f'%(Y0,ZH)) if OPT.get('y0dbg') else None
 stage(E['F'],*((tuple(_c[0]),tuple(_c[1]),_c[2]) if _c else E['cam']))

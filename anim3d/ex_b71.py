@@ -16,7 +16,7 @@ def all_fours_quad_stretch():
         e=smooth(p); reset(); rot('pelvis',R(OPT.get('af_p',90)-3*e),'X'); move('pelvis',(0,Y0+0.30,0.52)); [rot(b,R(v),'X') for b,v in (('spine1',-6),('spine2',-9),('spine3',-9),('chest',-6))]; [rot(b,R(AFT),'Y') for b in ('spine2','spine3','chest')]; [rot(b,R(OPT.get('af_z',10)),'Z') for b in ('spine1','spine2','spine3','chest')]; rot('neck',R(4),'X'); rot('neck',R(-AFT*1.5),'Y'); rot('neck',R(-OPT.get('af_z',10)*2),'Z'); upd(); L1=PB['thighR'].bone.length; h=PB['thighR'].head.copy()
         if 'KY' not in C_: C_['KY']=h.y+0.02
         dy=0.05+0.10*e; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0.02,C_['KY']-dy-h.y,0.062+math.sqrt(L1*L1-dy*dy)-h.z))); upd(); K=Vector((-0.10,C_['KY'],0.062)); aim('thighR',K-PB['thighR'].head); aim('shinR',(0,1,0.03)); aim('footR',(0,0.96,-0.28)); aim('toeR',(0,1,0))
-        a=R(66+10*e); f,top,an=_fold_leg('L',1,(0.05,math.sin(a),-math.cos(a)),(0,0.3,1),153+1*e); _clav('L',1,24,2); sm=PB['upperR'].head.copy()
+        a=R(70.5+6.5*e); f,top,an=_fold_leg('L',1,(0.05,math.sin(a),-math.cos(a)),(0,0.3,1),153+1*e); _clav('L',1,24,2); sm=PB['upperR'].head.copy()
         if 'HY' not in C_: C_['HY']=sm.y+0.02
         _flat_palm('R',-1,Vector((-0.17,C_['HY'],0.06)),Vector((-0.06,-1,0)).normalized(),Vector((0,0,-1)),lambda q:q.z-0.034,(-0.4,1.0,0.3),(0,1,0),bar=(1,0,0)); m=_hold_foot('L',1,f,top,an,(0.6,-0.2,1.0),l=0.125,side=(-1,0,0),via=(0.6,0.3,0.6))
         if OPT.get('gdbg'): print('AF %.2f'%p,'reach %.3f miss %.3f'%m,'R reach %.3f'%(PB['handR'].head-sm).length,'hz %.3f'%PB['handR'].head.z,'shR',tuple(round(v,2) for v in sm))
@@ -123,15 +123,16 @@ def worlds_greatest_stretch():
     def mix(a,b,c,t):      # a = upright lunge, b = forearm on the floor, c = front leg straight
         ka=_keys(KA,t); kc=_keys(KC,t)*(1-ka); kb=1-ka-kc; return [x*ka+y*kb+z*kc for x,y,z in zip(a,b,c)]
     def pose(p):
-        t=p%1.0; py,pz,ln,cv,nk,fp,lz=mix((0.075,0.455,4,0,-2,0,0.080),(0.055,0.425,84,7,-20,0,0.080),(0.165,0.650,96,8,-4,26,0.095),t); reset(); rot('pelvis',R(ln),'X'); move('pelvis',(0,Y0+py,pz))
+        t=p%1.0; py,pz,ln,cv,nk,fp,lz=mix((0.075,0.455,4,0,-2,0,0.080),tuple(OPT.get('wg_b',(0.06,0.425,86,5,-20,0,0.080))),tuple(OPT.get('wg_c',(0.20,0.64,100,5,-4,26,0.095))),t); reset(); rot('pelvis',R(ln),'X'); fo=1-_keys(KA,t); fc=_keys(KC,t)*fo; move('pelvis',(OPT.get('wg_x',-0.06)*fo,Y0+py,pz)); rot('pelvis',R(OPT.get('wg_z',-24.0)*(fo-fc)+OPT.get('wg_zc',-8.0)*fc),'Z')      # the trunk goes down on the inner side of the front thigh, never through it
         for b in ('spine1','spine2','spine3','chest'): rot(b,R(cv),'X')
-        rot('neck',R(nk),'X'); upd(); _ball_leg('R',-1,(RT[0],RT[1],0.012+BZ0+0.002),-58,x_out=0.04,pole=(0.05,-1,-0.5),toe=(-0.03,-1,0)); fv=_foot_vec(1,fp,0.05); leg('L',1,(FA[0],FA[1]+0.02*fp/26,lz),(0.15,-1,0.45),tuple(fv)); aim('toeL',tuple(Vector(fv)+Vector((0,0,0.30))))
+        rot('neck',R(nk),'X'); upd(); _ball_leg('R',-1,(RT[0],RT[1],0.012+BZ0+0.002),-58,x_out=0.04,pole=(0.05,-1,-0.5),toe=(-0.03,-1,0)); fv=_foot_vec(1,fp,0.05); leg('L',1,(FA[0],FA[1]+0.02*fp/26,lz),(0.15+OPT.get('wg_k',1.2)*fo,-1,0.45),tuple(fv)); aim('toeL',tuple(Vector(fv)+Vector((0,0,0.30))))
         upd()
         for sgn,s in ((1,'L'),(-1,'R')):      # the left hand goes over the knee to the inner side of the front foot, then over the toes to its outer side
             hp=PB['thigh'+s].head.copy(); A=(hp+Vector((sgn*0.125,0.02,0.185)),Vector((sgn*1.0,0.35,0.1)),Vector((-sgn*0.10,-1,-0.35)),Vector((-sgn,0,0)))
-            if s=='L': B=(Vector((-0.06,FA[1]-0.20,0.060)),Vector((0.45,1.0,-0.6)),Vector((-0.25,-1,-0.02)),Vector((0,0,-1))); C=(Vector((0.30,FA[1]-0.06,0.055)),Vector((0.6,0.8,0.5)),Vector((0.15,-1,0)),Vector((0,0,-1)))
+            if s=='L': B=(Vector((-0.06,FA[1]-0.20,0.060)),Vector((0.45,1.0,-0.6)),Vector((-0.25,-1,-0.02)),Vector((0,0,-1))); C=(Vector((0.265,FA[1]-0.10,0.055)),Vector((0.6,0.8,0.5)),Vector((0.15,-1,0)),Vector((0,0,-1)))
             else: B=(Vector((-0.27,FA[1]-0.12,0.055)),Vector((-0.6,0.8,0.5)),Vector((-0.10,-1,0)),Vector((0,0,-1))); C=(Vector((-0.10,FA[1]-0.06,0.055)),Vector((-0.6,0.8,0.5)),Vector((-0.05,-1,0)),Vector((0,0,-1)))
             ka=_keys(KA,t); kc=_keys(KC,t)*(1-ka); kb=1-ka-kc; W,po,hd,pn=[a*ka+b*kb+c*kc for a,b,c in zip(A,B,C)]; b1=4*ka*(1-ka); b2=4*kb*kc; W+=(Vector((0.02,-0.30,0.17))*b1 if t<0.5 else Vector((0.14,-0.04,0.06))*b1)+Vector((0.0,-0.13,0.15))*b2 if s=='L' else Vector((-0.10,-0.10,0.0))*b1+Vector((0,0,0.05))*b2; arm(s,sgn,W,tuple(po),tuple(pn),curl=FLAT,grab=False,via=(sgn*0.6,-0.5,-0.3) if ka>0.5 else None); _orient(s,hd.normalized(),pn.normalized())
+        if OPT.get('gdbg'): C_,nt_=_caps(); A_,B_=_v(PB['thighL'].head.lerp(PB['shinL'].head,0.45))[None],_v(PB['shinL'].head)[None]; print('WGT %.2f'%t,'front thigh in the trunk %.0f mm'%(1000*_pen(A_,B_,C_[:nt_-1],0.068)[0]),'shin %.0f'%(1000*_pen(_v(PB['shinL'].head)[None],_v(PB['footL'].head)[None],C_[:nt_-1],0.05)[0]))
         if OPT.get('gdbg'): print('WG %.2f'%t,'leg',[round((PB['foot'+s].head-PB['thigh'+s].head).length,3) for s in 'LR'],'kneeR z %.2f'%PB['shinR'].head.z,'sh',tuple(round(v,2) for v in PB['upperL'].head),'arm',[round((PB['hand'+s].head-PB['upper'+s].head).length,3) for s in 'LR'],'elL',tuple(round(v,2) for v in PB['fore1L'].head))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('wg_cam',((2.70,Y0-1.30,1.25),(0.0,Y0+0.0,0.48),34))))
