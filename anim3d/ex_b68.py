@@ -11,9 +11,10 @@ def _wrapk(K,t,S=0.0):
     def lim(a,b,ta,tb): return 0.0 if a*b<=0 else 2*a*b/(a+b)      # monotone tangents: no overshoot, so the feet never dive under the floor
     m1=lim((v1-v0)/(t1-t0),s,0,0)*h; m2=lim(s,(v3-v2)/(t3-t2),0,0)*h; return (2*u**3-3*u*u+1)*v1+(u**3-2*u*u+u)*m1+(-2*u**3+3*u*u)*v2+(u**3-u*u)*m2
 
-def _plyo(body,feet,arms,lean,S=0.0,props=(),scr=None,carry=None,elb=46,tilt=None,out=0.40,cam=None,x_out=0.10):
+def _plyo(body,feet,arms,lean,S=0.0,props=(),scr=None,carry=None,elb=46,tilt=None,out=0.40,cam=None,x_out=0.10,wk=None,hands=None,extra=None):
     """event engine. body = keys (t, forward, side, height of the hips above the ground); feet[s] = [(t0, t1, forward, side, height, arc, pitch in the air)] steps in the order of time, positions of the balls of the feet when the
-    hips are above them; arms = {s: keys of the swing angle}; S = distance per cycle (everything scrolls back); carry[s] = ankle offset from the hip for a leg that never lands"""
+    hips are above them; arms = {s: keys of the swing angle}; S = distance per cycle (everything scrolls back); carry[s] = ankle offset from the hip for a leg that never lands;
+    wk = keys of the distance covered by the camera (default: constant speed); hands(t, W) poses the arms instead of the swing; extra(t, W) is called last in update"""
     OPT.setdefault('hinge',1); KW=[(a,b) for a,b,c,d in body]; KX=[(a,c) for a,b,c,d in body]; KZ=[(a,d) for a,b,c,d in body]
     def foot(s,t):
         E=feet[s]; X=[(a+k,b+k,w+S*k,x,z,arc,pp) for k in (-2,-1,0,1) for a,b,w,x,z,arc,pp in E]; i=max(j for j in range(len(X)) if X[j][0]<=t); a,b,w,x,z,arc,pp=X[i]; _,_,w0,x0,z0,_,_=X[i-1]
@@ -22,7 +23,7 @@ def _plyo(body,feet,arms,lean,S=0.0,props=(),scr=None,carry=None,elb=46,tilt=Non
             r=smooth(max(0.0,min(1.0,(t-(nx-0.085))/0.085))); l=1-smooth(min(1.0,(t-b)/0.045)); return w,x,z,-46*r-13*l,True
         v=(t-a)/(b-a); f=smooth(v)*0.5+v*0.5; up=smooth(min(1.0,v*1.7)) if z>z0 else smooth(max(0.0,(v-0.40)/0.60)); q=(-46*(1-smooth(min(1.0,v/0.35)))+pp*math.sin(math.pi*v)**0.7-13*smooth(max(0.0,(v-0.6)/0.4))); return w0+(w-w0)*f,x0+(x-x0)*f,z0+(z-z0)*up+arc*4*v*(1-v),q,False
     def pose(p):
-        t=p%1.0; W=S*t; w=_wrapk(KW,t,S)-W; x=_wrapk(KX,t); z=_wrapk(KZ,t); ln=_wrapk(lean,t); reset(); move('pelvis',(x,Y0-w,TZ+z)); rot('pelvis',R(ln),'X')
+        t=p%1.0; W=_wrapk(wk,t,S) if wk else S*t; w=_wrapk(KW,t,S)-W; x=_wrapk(KX,t); z=_wrapk(KZ,t); ln=_wrapk(lean,t); reset(); move('pelvis',(x,Y0-w,TZ+z)); rot('pelvis',R(ln),'X')
         if tilt: rot('pelvis',R(_wrapk(tilt,t)),'Y')
         rot('chest',R(-0.16*ln),'X'); rot('neck',R(-0.55*ln),'X')
         for sgn,s in ((1,'L'),(-1,'R')):
@@ -31,12 +32,14 @@ def _plyo(body,feet,arms,lean,S=0.0,props=(),scr=None,carry=None,elb=46,tilt=Non
         upd()
         for s in (carry or {}): sgn=1 if s=='L' else -1; o=carry[s]; hp=PB['thigh'+s].head.copy(); leg(s,sgn,hp+Vector((sgn*o[0],o[1],o[2])),(sgn*0.06,-1,0.4),(0.0,-0.75,-0.66))
         upd()
-        for sgn,s in ((1,'L'),(-1,'R')): a=_wrapk(arms[s],t); _swing_arm(s,sgn,a,elb,inw=-0.14+0.16*max(0.0,min(1.0,a/60)),out=out-0.16*max(0.0,min(1.0,a/90)))
+        if hands: hands(t,W)
+        for sgn,s in (() if hands else ((1,'L'),(-1,'R'))): a=_wrapk(arms[s],t); _swing_arm(s,sgn,a,elb,inw=-0.14+0.16*max(0.0,min(1.0,a/60)),out=out-0.16*max(0.0,min(1.0,a/90)))
         if OPT.get('gdbg'): print('PL %.3f'%t,'hip z %.2f w %.2f x %.2f'%(z,w,x),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
-        return dict(W=W)
+        return dict(W=W,t=t)
     def update(st_,p):
         if scr: scr(st_['W']/S)
         for o,w,x in props: d=w-st_['W']; _pput(o,d,x,Y0-0.145)
+        if extra: extra(st_['t'],st_['W'])
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('pl_cam',cam or ((2.95,Y0-1.95,1.45),(0.0,Y0-0.10,0.98),32))))
 SIDE=((0.95,Y0-3.75,1.45),(0.0,Y0-0.05,0.98),33); BOTH=lambda K:{'L':K,'R':K}
 def _same(E,x=0.13): return {'L':[(a,b,w,x,z,c,q) for a,b,w,z,c,q in E],'R':[(a,b,w,-x,z,c,q) for a,b,w,z,c,q in E]}

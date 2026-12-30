@@ -1,0 +1,9 @@
+turkish_get_up_lunge|Турецьке підняття з гирею (через випад)|ps96p.txt|pull
+turkish_get_up_squat|Турецький підйом з гирею (у стилі присідання)|ps96p.txt|pull
+open_palm_kettlebell_clean|Піднімання гирі на груди відкритою долонею|ps96c.txt|cycle1
+one_arm_open_palm_kettlebell_clean|Піднімання гирі на груди відкритою долонею однією рукою|ps96c.txt|cycle1
+tire_flip|Перевертання шини|ps128c.txt|cycle1
+chest_push_3_point|Поштовх мяча від грудей з триточкової стійки|ps128c.txt|cycle1
+chest_push_run_release|Поштовх мяча від грудей з бігу|ps128c.txt|cycle1
+linear_3_part_start|Лінійна триетапна техніка старту|ps96c.txt|cycle1
+bosu_cable_crunch_side_bends|Скручування на блоці на мячі Bosu з нахилами вбік|ps128c.txt|cycle1
