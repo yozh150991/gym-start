@@ -24,7 +24,8 @@ def _snatch(e0,q1,blocks=False,note='',split=False):
         upd(); sm=_shmid(); low=_bar_down_legs(sm,math.sqrt(SD0*SD0+0.0009),sm.y-0.03); low.z=max(low.z,0.225); by=(Y0-0.04)*0.45+sm.y*0.55; dx=GX-0.18; top=Vector((0,by,sm.z+math.sqrt(max(0.01,0.572**2-dx*dx-(by-sm.y)**2))))
         r=0.46; z=low.z+(top.z-low.z)*k; w=k; bul=OPT.get('sn_f',0.150)*math.sin(math.pi*w)**0.8 if 0<w<1 else 0.0; c=Vector((0,low.y+(top.y-low.y)*w-bul,z)); u=max(-1.0,min(1.0,(z-sm.z)/r)); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
-            pzz=max(-1.0,min(1.0,-u*2.2+0.25)); pl=Vector((sgn*1.0,0.65*(1-abs(u))+0.15,pzz*0.8)); pl=pl.lerp(Vector((sgn*1.0,0.3,-0.4)),smooth(max(0.0,(k-0.75)/0.25))); g[s]=arm(s,sgn,c+Vector((sgn*GX,0,0)),pl,(0,1,0) if u<0.0 else (0,-1,0.2+0.5*k),bar=(1,0,0),sq=0.03)
+            pzz=max(-1.0,min(1.0,-u*2.2+0.25)); pl=Vector((sgn*1.0,0.65*(1-abs(u))+0.15,pzz*0.8)); pl=pl.lerp(Vector((sgn*1.0,0.3,-0.4)),smooth(max(0.0,(k-0.75)/0.25))); pn=(0,1,0) if u<0.0 else (0,-1,0.2+0.5*k)
+            for _ in range(2): g[s]=arm(s,sgn,c+Vector((sgn*GX,0,0)),pl,pn,bar=(1,0,0),sq=0.03); fd=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); pn=(0,-fd.z,fd.y)      # the palm follows the forearm round the bar: back, down, forward
         if OPT.get('sndbg'): print('SN %.3f e %.2f q %.2f k %.2f u %.2f'%(t,e,q,k,u),'pel',round(PB['pelvis'].head.z,3),'bar',tuple(round(v,3) for v in c),'reach %.3f'%(c+Vector((GX,0,0))-PB['upperL'].head).length,'miss %.3f'%((c+Vector((GX,0,0)))-g['L']).length)
         return dict(g=g)
     return dict(F=0.0,pose=pose,update=upd_bar(bb),cam=tuple(OPT.get('sn_cam',((2.75,Y0-2.40,1.45),(0.0,Y0-0.02,0.95),28))))

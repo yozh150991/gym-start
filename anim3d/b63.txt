@@ -1,6 +1,6 @@
 split_clean|Взяття на груди в розніжці|ps96c.txt|cycle1
 split_snatch|Ривок штанги в розніжці|ps96c.txt|cycle1
-smith_hang_power_clean|Підхоплення з вису в машині Сміта|ps96c.txt|cycle1
+smith_hang_power_clean|Підхоплення з вису в машині Сміта|ps128c.txt|cycle1
 one_arm_kettlebell_snatch|Ривок гирі однією рукою|ps96c.txt|cycle1
 double_kettlebell_snatch|Ривок двох гир|ps96c.txt|cycle1
 one_arm_kettlebell_split_snatch|Ривок гирі однією рукою з розкладкою ніг|ps96c.txt|cycle1

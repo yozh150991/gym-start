@@ -3,9 +3,9 @@
 def _rack_arm(k,sgn):
     """elbow direction during a clean: hanging -> high and out -> under the bar -> forward in the rack"""
     A=Vector((sgn*1.0,0.65,0.15)); B=Vector((sgn*1.0,0.25,0.75)); C=Vector((sgn*1.0,-0.20,-0.25)); D=Vector((sgn*0.45,-1.0,-0.70))
-    if k<0.45: return A.lerp(B,smooth(k/0.45))
-    if k<0.78: return B.lerp(C,smooth((k-0.45)/0.33))
-    return C.lerp(D,smooth((k-0.78)/0.22))
+    if k<0.40: return A.lerp(B,smooth(k/0.40))
+    if k<0.66: return B.lerp(C,(k-0.40)/0.26)
+    return C.lerp(D,(k-0.66)/0.34)      # an even swing of the elbows under the bar: no ease in the middle, it doubled the speed of the last frames
 
 def _rack_hand(s,sgn,h,pl,**kw):
     """solve the arm twice: the palm follows the forearm around the bar (back when hanging, down when the elbow is behind, forward in the rack), so it never flips"""
@@ -26,7 +26,7 @@ def _clean(e0,q1,blocks=False,after=None,db=False,split=False,smith=None):
     m=1.0 if not after else 0.655       # with a press or jerk the clean takes the first two thirds of the clock
     def K(*a): return [(0.0,a[0][1])]+[(t*m,v) for t,v in a if t>0]
     end=(0.72,0.86,0.82,0.96) if not after else (0.845/m,0.935/m,0.90/m,0.985/m); one=1.0/m
-    EK=K((0,e0),(0.05,e0),(0.25,1.0),(end[2],1.0),(end[3],e0),(one,e0)); HK=K((0,0.0),(0.19,0.0),(0.27,1.0),(0.35,0.0),(one,0.0)); KK=K((0,0.0),(0.235,0.0),(0.390,1.0),(end[0],1.0),(end[1],0.0),(one,0.0)); QK=K((0,0.0),(0.27,0.0),(0.40,q1),(0.46,q1),(0.60,0.0),(end[0],0.0),(end[0]+0.06,0.10),(end[1],0.0),(one,0.0))
+    EK=K((0,e0),(0.05,e0),(0.25,1.0),(end[2],1.0),(end[3],e0),(one,e0)); HK=K((0,0.0),(0.19,0.0),(0.27,1.0),(0.35,0.0),(one,0.0)); KK=K((0,0.0),(0.235 if not after else 0.225,0.0),(0.390 if not after else 0.420,1.0),(end[0],1.0),(end[1],0.0),(one,0.0)); QK=K((0,0.0),(0.27,0.0),(0.40,q1),(0.46,q1),(0.60,0.0),(end[0],0.0),(end[0]+0.06,0.10),(end[1],0.0),(one,0.0))
     OK=[(0.0,0.0),(1.0,0.0)]; DK=OK; FK=OK; BK=OK; H2=OK
     if after=='press': OK=[(0.0,0.0),(0.44,0.0),(0.58,1.0),(0.67,1.0),(0.80,0.0),(1.0,0.0)]
     if after=='jerk': DK=[(0.0,0.0),(0.44,0.0),(0.505,-0.095),(0.55,0.035),(0.585,0.0),(1.0,0.0)]; H2=[(0.0,0.0),(0.515,0.0),(0.552,1.0),(0.585,0.0),(1.0,0.0)]; OK=[(0.0,0.0),(0.53,0.0),(0.615,1.0),(0.745,1.0),(0.835,0.0),(1.0,0.0)]; FK=[(0.0,0.0),(0.547,0.0),(0.615,1.0),(0.665,1.0),(0.710,0.0),(1.0,0.0)]; BK=[(0.0,0.0),(0.547,0.0),(0.615,1.0),(0.705,1.0),(0.750,0.0),(1.0,0.0)]
@@ -45,7 +45,9 @@ def _clean(e0,q1,blocks=False,after=None,db=False,split=False,smith=None):
         if db:
             for sgn,s in ((1,'L'),(-1,'R')):
                 sp=PB['upper'+s].head.copy(); dxx=GX-abs(sp.x); lo=Vector((sgn*GX,sp.y-0.02-0.10*(1-e),0)); lo.z=max(0.14,sp.z-math.sqrt(0.583**2-dxx*dxx-(lo.y-sp.y)**2)); hi=Vector((sgn*0.215,sp.y-0.180,sp.z+0.062)); c=lo.lerp(hi,k)+Vector((sgn*0.03,-0.13,0.0))*math.sin(math.pi*k); ax=Vector((0.0,1.0,0.0)).lerp(Vector((-sgn*0.25,1.0,0.12)),k).normalized()
-                g[s]=arm(s,sgn,c,_rack_arm(k,sgn).lerp(Vector((sgn*0.35,0.4,-1.0)),0.55*smooth(k)),(-sgn,0,0),bar=tuple(ax)); g[s+'x']=ax
+                md=Vector((-sgn,0,0))
+                for _ in range(3): g[s]=arm(s,sgn,c,_rack_arm(k,sgn).lerp(Vector((sgn*0.35,0.4,-1.0)),0.55*smooth(k)),md,bar=tuple(ax)); fd=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); ax=md.cross(fd).normalized()      # neutral grip: the dumbbell turns with the forearm
+                g[s+'x']=ax
             return dict(g=g)
         low=_bar_down_legs(sm,math.sqrt(SD0*SD0+0.0009),sm.y-0.03); low.z=max(low.z,0.225); P0=Vector((0,sm.y-0.17,sm.z+0.10)); c=low.lerp(P0,k)-Vector((0,OPT.get('cl_f',0.13)*math.sin(math.pi*k)**0.8 if 0<k<1 else 0.0,0))
         if smith is not None:

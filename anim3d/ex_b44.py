@@ -111,7 +111,7 @@ def _neck_iso(mode):
                     if up>0.999: w=Th@a
                     pole_=(Ee-(sh+w)/2)
                     if pole_.length<1e-3: pole_=Vector((sgn*OPT.get('ni_px',0.6),-1.0,-0.4))
-                    arm(s,sgn,w,pole_.normalized(),(Rh@pa).lerp(Vector((-sgn,0,0)),1-up).normalized(),grab=False,curl=FLAT,tw=(None if OPT.get('ni_free') else TWs)); flat_hand(s,(Rh@ha).lerp(Vector((0,0,-1)),1-up).normalized())      # twist eased from hanging (98) to the hand on the head (172)
+                    arm(s,sgn,w,pole_.normalized(),(Rh@pa).lerp(Vector((-sgn,0,0)),1-up).normalized(),grab=False,curl=FLAT,tw=(None if OPT.get('ni_free') else TWs)); dn_=Vector((0,0,-1)); fw_=Vector((-sgn*0.15,-1.0,0.0)).normalized(); flat_hand(s,dn_.slerp(fw_,up).slerp(fw_.slerp((Rh@ha).normalized(),up),up).normalized())      # the hand goes up through the front (a plain lerp from down to up passes zero and flips); twist eased from hanging (98) to the hand on the head (172)
                 else: arm(s,sgn,lowp,(sgn*0.3,0.6,-0.2),(-sgn,0,0),grab=False,curl=FLAT,tw=R(98)); flat_hand(s,(0,-0.05,-1))      # the other arm hangs relaxed
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('ni_cam',((1.10,Y0-1.55,1.62),(0.0,Y0+0.0,1.40),36))))

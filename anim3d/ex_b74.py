@@ -151,7 +151,7 @@ def circus_bell():
 @ex
 def sledgehammer_swings():
     # Sledgehammer_Swings: staggered stance in front of a tyre lying on the floor; raise the sledge, the upper hand slides to its head, swing it down, the hand slides back to the other one, strike the tyre, control the bounce
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(('rectus abdominis','external oblique','internal oblique'),('latissimus dorsi','clavicular part of&deltoid','acromial part of&deltoid','transverse part of&trapezius','rhomboid','flexor digitorum superficialis','gastrocnemius')); TY=Y0-1.12; TYR=mat('tyre',(0.022,0.022,0.024),0.85); LH=0.80
+    OPT.setdefault('supmax',90); OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(('rectus abdominis','external oblique','internal oblique'),('latissimus dorsi','clavicular part of&deltoid','acromial part of&deltoid','transverse part of&trapezius','rhomboid','flexor digitorum superficialis','gastrocnemius')); TY=Y0-1.12; TYR=mat('tyre',(0.022,0.022,0.024),0.85); LH=0.80
     for z in (0.075,0.185): bpy.ops.mesh.primitive_torus_add(major_radius=0.34,minor_radius=0.105,major_segments=64,minor_segments=20,location=(0,TY,z+0.02)); o=bpy.context.object; o.name='tyre'; o.data.materials.append(TYR); bpy.ops.object.shade_smooth()
     for i in range(28): a=2*math.pi*i/28; box('lug%d'%i,(0.432*math.cos(a),TY+0.432*math.sin(a),0.15),(0.035,0.050,0.20),TYR,rot_=(0,0,a+0.25),bev=0.008)
     e=group('sledge'); attach(cyl('slh',(0,0,-0.02),(0,0,LH),0.0155,mat('hick',(0.50,0.33,0.15),0.6)),e); attach(box('slk',(0,0,LH+0.005),(0.062,0.165,0.062),IRON,bev=0.010),e)
@@ -160,7 +160,10 @@ def sledgehammer_swings():
     def pose(p):
         t=p%1.0; base(t); a=R(_per(TWZ,t)); rot('spine2',a*0.5,'Z'); rot('spine3',a*0.5,'Z'); upd(); ph=R(_per(PH,t)); lx=_per(LX,t); d=Vector((lx,-math.cos(ph),math.sin(ph))).normalized(); P=Vector((0.03+0.10*lx,Y0+_per(HY,t),_per(HZ,t))); up=smooth(max(0.0,min(1.0,(P.z-0.9)/0.6))); g={}
         n=Vector((1,0,0)).cross(d).normalized(); g['L']=arm('L',1,P,Vector((0.7,0.5,-0.4)).lerp(Vector((0.8,-0.5,0.1)),up),-n if n.z>0 else n,bar=tuple(-d),sq=0.02) if False else arm('L',1,P,tuple(Vector((0.7,0.5,-0.4)).lerp(Vector((0.8,-0.5,0.1)),up)),(-1,0.15,0),bar=tuple(d),sq=0.02)
-        Q=P+d*_per(SL,t); g['R']=arm('R',-1,Q,tuple(Vector((-0.7,0.5,-0.4)).lerp(Vector((-0.8,-0.5,0.1)),up)),(1,0.15,0),bar=tuple(d),sq=0.02)
+        Q=P+d*_per(SL,t)
+        for sgn,s,X_ in ((1,'L',P),(-1,'R',Q)):
+            pn=(-sgn,0.15,0)
+            for _ in range(3): g[s]=arm(s,sgn,X_,tuple(Vector((sgn*0.7,0.5,-0.4)).lerp(Vector((sgn*0.8,-0.5,0.1)),up)),pn,bar=tuple(d),sq=0.02); fd=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); pn=tuple(fd.cross(d)*sgn)      # thumbs toward the hammer head in every frame
         if OPT.get('gdbg'): print('SH %.3f'%t,'P',tuple(round(v,2) for v in P),'head',tuple(round(v,2) for v in P+d*LH),'miss %.3f %.3f'%((g['L']-P).length,(g['R']-Q).length),'sh',tuple(round(v,2) for v in _shmid()),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
         return dict(P=P,d=d)
     def update(st_,p): _place_axes(e,st_['P']-st_['d']*0.045,(1,0,0),st_['d'])

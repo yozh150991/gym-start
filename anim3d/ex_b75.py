@@ -78,7 +78,9 @@ def plyo_kettlebell_pushups():
             FL=Vector((sgn*0.53,C_['HY']+0.03,0)); KB_=Vector((0,C_['HY'],HZ)); onf0=(sgn>0)==(h==0); w=1-k if onf0 else k      # w = 1: this hand is on the floor side
             if (onf0 and k<=0.0) or ((not onf0) and k>=1.0): _pu_palm(s,sgn,FL,yw,0.012)
             elif (onf0 and k>=1.0) or ((not onf0) and k<=0.0): g[s]=arm(s,sgn,KB_,(sgn*0.9,0.9,0.25),(0,0.35,-1),bar=(1,0,0),curl=CURL_RING)
-            else: q=KB_.lerp(FL,w); q.z=0.0; hz=(HZ+0.02)*(1-w)+0.012*w+0.14*math.sin(math.pi*k)**0.8; _pu_palm(s,sgn,q,yw,hz)
+            else:
+                q=KB_.lerp(FL,w); q.z=0.0; hz=(HZ+0.02)*(1-w)+0.012*w+0.14*math.sin(math.pi*k)**0.8
+                _mixarm(s,sgn,lambda: _pu_palm(s,sgn,q,yw,hz),lambda: arm(s,sgn,KB_,(sgn*0.9,0.9,0.25),(0,0.35,-1),bar=(1,0,0),curl=CURL_RING),max(0.0,min(1.0,(0.45-w)/0.45)))      # the hand closes on the handle and opens from it over several frames
         if OPT.get('gdbg'): print('PK %.3f yaw %.1f z %.3f k %.2f'%(t,yw,z,k),{s_:tuple(round(x,3) for x in q_) for s_,q_ in g.items()})
         return {}
     def update(st_,p): _place_axes(kb,Vector((0,C_['HY'],0.012+0.085)),(1,0,0),(0,0,1))
@@ -170,17 +172,17 @@ def rope_climb():
 @ex
 def london_bridges():
     # London_Bridges: standing on a fixed bar with a climbing rope in the hands; keep the body straight, lean back and go down hand over hand until it is level with the floor, then climb back the same way
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(('latissimus dorsi',),('biceps brachii','brachialis','brachioradialis','rhomboid','transverse part of&trapezius','teres major','scapular spinal part of deltoid','flexor carpi','gluteus maximus'),through=ERECT); HB=0.92; YB=Y0-0.05
+    OPT.setdefault('supmax',60); OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(('latissimus dorsi',),('biceps brachii','brachialis','brachioradialis','rhomboid','transverse part of&trapezius','teres major','scapular spinal part of deltoid','flexor carpi','gluteus maximus'),through=ERECT); HB=0.92; YB=Y0-0.05
     cyl('lbar',(-1.02,YB,HB),(1.02,YB,HB),0.014,STEEL)
     for sx in (1,-1): box('lup',(sx*0.86,YB+0.052,0.50),(0.07,0.07,1.00),GRAPH); box('lft',(sx*0.86,YB,0.03),(0.09,1.05,0.06),GRAPH); cyl('lsl',(sx*0.95,YB,HB),(sx*1.10,YB,HB),0.026,STEEL); cyl('lpl',(sx*0.97,YB,HB),(sx*1.01,YB,HB),0.17,IRON); box('lst',(sx*0.86,YB-0.05,HB-0.035),(0.09,0.06,0.03),SLED)
-    A=Vector((0,YB-0.42,3.55)); put=_rope3('lbr',[A,A-Vector((0,0,1))]); N=6; PHM=80.0; C_={}
+    A=Vector((0,YB-OPT.get('lb_a',0.30),3.55)); put=_rope3('lbr',[A,A-Vector((0,0,1))]); N=6; PHM=OPT.get('lb_ph',74.0); C_={}
     def body(ph):
         reset(); rot('pelvis',R(-ph),'X'); rot('neck',R(0.20*ph),'X'); rot('head',R(0.10*ph),'X'); upd()
         for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,PB['thigh'+s].tail-PB['thigh'+s].head+Vector((sgn*0.035,0,0)))
         a=R(ph); f=Vector((0,-math.cos(a),math.sin(a))); d=Vector((0,-math.sin(a),-math.cos(a)))      # f = toward the toes, d = down the body
         for sgn,s in ((1,'L'),(-1,'R')): aim('foot'+s,Vector((sgn*0.05,0,0))+f*0.93+d*0.36); aim('toe'+s,Vector((sgn*0.05,0,0))+f)
         upd(); an=(PB['footL'].head+PB['footR'].head)/2; T=Vector((0,YB,HB))-d*(0.014+0.068)-f*0.075; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,T.y-an.y,T.z-an.z))); upd(); m=_shmid(); up=-d; return m,f,up
-    def hold(ph): m,f,up=body(ph); return m+f*0.40+up*(0.02-0.10*(ph/PHM))
+    def hold(ph): m,f,up=body(ph); return m+f*(0.36-0.05*ph/PHM)-up*OPT.get('lb_u',0.35)*(ph/PHM)
     def pose(p):
         if 'S' not in C_: C_['S']=[(i*PHM/16,(hold(i*PHM/16)-A).length) for i in range(17)]
         S_=C_['S']; s0,s1=S_[0][1],S_[-1][1]; d=(s1-s0)/N; v=smooth(p)*N; m=s0+d*v; i=max(j for j in range(16) if S_[j][1]<=m+1e-6) if m>S_[0][1] else 0; ph=S_[i][0]+(S_[i+1][0]-S_[i][0])*max(0.0,min(1.0,(m-S_[i][1])/(S_[i+1][1]-S_[i][1]))); C=hold(ph); u=(C-A).normalized(); g={}; hs={}
@@ -188,7 +190,8 @@ def london_bridges():
             k=0.0; lift=0.0
             for j in range(N):
                 if j%2==o: w=max(0.0,min(1.0,(v-j-0.10)/0.80)); k+=2*smooth(w) if w<1 else 2; lift=max(lift,math.sin(math.pi*w)) if 0<w<1 else lift
-            hs[s]=s0+d*(k+(-0.5 if o==0 else 0.5)); T3=tf('chest').to_3x3(); w_=A+u*hs[s]+Vector((sgn*(0.004+0.05*lift),0,0)); g[s]=arm(s,sgn,w_,T3@Vector((sgn*0.85,0.15,-0.8)),Vector((-sgn,0,0)),bar=u,curl=CURL_RING)
+            hs[s]=s0+d*(k+(-0.5 if o==0 else 0.5)); T3=tf('chest').to_3x3(); w_=A+u*hs[s]+Vector((sgn*(0.004+0.05*lift),0,0)); pl_=T3@Vector((sgn*OPT.get('lb_x',0.6),-0.35,-0.45-OPT.get('lb_z',0.4)*ph/PHM)); pn=T3@Vector((-sgn*0.35,0.85,0.1))
+            for _ in range(2): g[s]=arm(s,sgn,w_,pl_,pn,bar=u,curl=CURL_RING); fd=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); pn=(fd.cross(-u)*sgn).normalized()      # thumb side toward the anchor in every frame
         if OPT.get('gdbg'): print('LB %.3f ph %.1f'%(p,ph),{s:round(hs[s],2) for s in hs},[(s,round((PB['hand'+s].head-PB['upper'+s].head).length,3)) for s in 'LR'],'head z',round(PB['head'].tail.z,2))
         return dict(g=g,u=u,e=max(hs.values()),ph=ph)
     def update(st_,p):

@@ -1,6 +1,6 @@
 # arm track: the whole movement is posed once without rendering, then the roll of the upper arm and the twist of the forearm are solved over time.
 # One pose alone cannot tell the roll of a nearly straight arm, and the twist angle jumps by 360 deg / 3 between two frames; both read as "the arm spins, muscles vanish".
-ARMTRACK=('all_fours_quad_stretch','worlds_greatest_stretch','lunge_pass_through','kettlebell_figure_8','kettlebell_pass_between_legs','keg_load','sandbag_load','atlas_stones','atlas_stone_trainer','log_lift','circus_bell','cable_judo_flip','muscle_up','kipping_muscle_up','heavy_bag_thrust','turkish_get_up_lunge','turkish_get_up_squat','tire_flip','linear_3_part_start','open_palm_kettlebell_clean','one_arm_open_palm_kettlebell_clean','drop_push','incline_push_up_depth_jump','one_arm_ball_slam','supine_one_arm_throw','scoop_throw','backward_ball_throw','chest_push_3_point','chest_push_run_release')
+ARMTRACK=('all_fours_quad_stretch','worlds_greatest_stretch','lunge_pass_through','kettlebell_figure_8','kettlebell_pass_between_legs','keg_load','sandbag_load','atlas_stones','atlas_stone_trainer','log_lift','circus_bell','cable_judo_flip','muscle_up','kipping_muscle_up','heavy_bag_thrust','turkish_get_up_lunge','turkish_get_up_squat','tire_flip','linear_3_part_start','open_palm_kettlebell_clean','one_arm_open_palm_kettlebell_clean','drop_push','incline_push_up_depth_jump','one_arm_ball_slam','supine_one_arm_throw','scoop_throw','backward_ball_throw','chest_push_3_point','chest_push_run_release','london_bridges','triceps_stretch','isometric_neck_sides','sledgehammer_swings','dumbbell_clean','medicine_ball_chest_pass','kneeling_chest_push','split_snatch','snatch_from_blocks','snatch','power_snatch_from_blocks','power_snatch','hang_snatch_below_knees','hang_snatch','power_stairs','clean_and_press','clean_and_jerk','one_arm_kettlebell_jerk','plyo_kettlebell_pushups','on_your_back_quad_stretch','push_up_to_side_plank','smith_hang_power_clean')
 _AT={}; _LT={}
 def _caps():
     """the body as capsules (a, b, radius at a, radius at b): trunk, head, legs"""
@@ -138,7 +138,7 @@ def _dish_plate(R_=0.17):
     attach(cyl('dpd',(-0.046,0,0),(-0.032,0,0),R_-0.006,IRON),e); bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=R_-0.003,depth=0.040,end_fill_type='NOTHING'); w=bpy.context.object; w.name='dpw'; w.rotation_euler=(0,math.pi/2,0); w.location=(-0.022,0,0); w.data.materials.append(IRON); sd=w.modifiers.new('s','SOLIDIFY'); sd.thickness=0.012; sd.offset=-1; attach(w,e)
     attach(cyl('dph',(-0.048,0,0),(-0.006,0,0),0.042,IRON),e); attach(cyl('dpb',(-0.050,0,0),(-0.004,0,0),0.026,STEEL),e); return e
 
-LEGTRACK=('worlds_greatest_stretch','turkish_get_up_lunge','turkish_get_up_squat','tire_flip','linear_3_part_start','keg_load','sandbag_load','atlas_stones')
+LEGTRACK=('worlds_greatest_stretch','turkish_get_up_lunge','turkish_get_up_squat','tire_flip','linear_3_part_start','keg_load','sandbag_load','atlas_stones','ankle_on_the_knee','spider_crawl')
 def _leg_track(E):
     """roll of the thigh over the whole movement: the knee bends about its own hinge; with a straight knee the kneecap looks over the toes. Without it the thigh spins in one frame when the hip folds deeply"""
     PSA,mode=_rows(EX); cyc=bool(mode and mode.startswith('cycle'))
