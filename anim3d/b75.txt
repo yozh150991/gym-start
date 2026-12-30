@@ -1,0 +1,10 @@
+clock_push_up|Віджимання годинник|ps96c.txt|cycle1
+drop_push|Віджимання зі зістрибуванням з платформ|ps96c.txt|cycle1
+incline_push_up_depth_jump|Віджимання від підвищення з глибинним стрибком|ps96c.txt|cycle1
+plyo_kettlebell_pushups|Пліометричні віджимання на гирі|ps96c.txt|cycle1
+muscle_up|Muscle-up|ps64p.txt|pull
+kipping_muscle_up|Muscle-up з махом|ps96c.txt|cycle1
+rope_climb|Лазіння по канату|ps64p.txt|pull
+london_bridges|Лондонські мости|ps64p.txt|pull
+heavy_bag_thrust|Поштовх важкого мішка|ps96c.txt|cycle1
+single_cone_sprint_drill|Спринт навколо одного конуса|ps96c.txt|cycle1

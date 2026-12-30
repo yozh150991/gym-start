@@ -33,7 +33,7 @@ def atlas_stone_trainer():
     # Atlas_Stone_Trainer: a short thick pipe standing on a stack of plates; hug it, pull it past the knees, lap it, then extend the hips and the knees and take it as high as possible
     e=group('trainer'); attach(cyl('trp',(0,0,-0.22),(0,0,0.24),0.105,GRAPH),e); attach(cyl('trc',(0,0,0.235),(0,0,0.25),0.085,STEEL),e)
     for j in range(4): attach(cyl('trl',(0,0,-0.225+j*0.032),(0,0,-0.197+j*0.032),0.185,IRON),e)
-    return _load(e,0.105,0,z0=0.226,lo=(0.88,-0.40,0.0),hi=(0.35,-0.92,0.0),flo=(-0.45,-0.85,-0.45),fhi=(-0.95,-0.15,-0.25),lapz=0.10,yo=[(0.0,-0.10),(0.14,-0.15),(0.30,-0.10),(0.60,-0.02),(1.0,0.0)],wx=0.34)
+    return _load(e,0.105,0,z0=0.226,lo=(0.88,-0.40,0.0),hi=(0.35,-0.92,0.0),flo=(-0.45,-0.85,-0.45),fhi=(-0.95,-0.15,-0.25),lapz=0.10,yo=[(0.0,-0.10),(0.14,-0.15),(0.30,-0.10),(0.60,0.03),(0.80,0.09),(1.0,0.09)],wx=0.34,put=lambda c,t:(setattr(e,'location',c),setattr(e,'rotation_euler',(-R(OPT.get('tr_t',20))*_keys([(0.0,0.0),(0.40,0.0),(0.75,1.0),(1.0,1.0)],t),0,0))))
 def _cyl_y(obj):
     def put(c,t): obj.location=c; obj.rotation_euler=(-0.9*t,0,0)
     return put
@@ -117,7 +117,7 @@ def sledgehammer_swings():
         if OPT.get('gdbg'): print('SH %.3f'%t,'P',tuple(round(v,2) for v in P),'head',tuple(round(v,2) for v in P+d*LH),'miss %.3f %.3f'%((g['L']-P).length,(g['R']-Q).length),'sh',tuple(round(v,2) for v in _shmid()),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
         return dict(P=P,d=d)
     def update(st_,p): _place_axes(e,st_['P']-st_['d']*0.045,(1,0,0),st_['d'])
-    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sl_cam',((2.95,Y0-1.95,1.60),(0.0,Y0-0.42,0.98),29))))
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sl_cam',((2.95,Y0-1.95,1.65),(0.0,Y0-0.42,1.10),26.5))))
 
 @ex
 def lunge_sprint():
