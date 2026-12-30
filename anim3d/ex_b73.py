@@ -56,18 +56,34 @@ def two_arm_overhead_throw():
     return _ball_throw(_stand_body([(0.0,0.24),(0.13,0.34),(0.29,0.04),(0.42,0.16),(0.66,0.06),(0.86,0.16)],[(0.0,-0.16),(0.13,-0.22),(0.29,0.16),(0.42,0.52),(0.55,0.32),(0.70,0.04),(0.86,-0.10)],[(0.0,22),(0.13,28),(0.29,-2),(0.42,-14),(0.66,0),(0.86,16)],wx=0.19),[(0.0,226),(0.12,236),(0.29,148),(0.42,84),(0.56,116),(0.70,150),(0.86,214)],[(0.0,0.46),(0.12,0.45),(0.29,0.605),(0.42,0.58),(0.56,0.58),(0.70,0.59),(0.86,0.48)],0.70,0.275,_bounce(WY,0.12,0.40,1.75,0.03,0.12),cam=((3.35,Y0-1.40,1.70),(0.0,Y0-0.48,1.18),25.5))
 
 def _scoop(jump):
-    """ball low between the legs, extend the whole body and throw it over the head backwards; it rolls back between the feet"""
-    BR=0.12; YB=Y0+2.3
-    def fly(u,A,C):
-        if u<0.40: v=u/0.40; e=Vector((0,YB,BR)); return A.lerp(e,v)+Vector((0,0,4*0.42*v*(1-v)))
-        v=smooth(min(1.0,max(0.0,(u-0.46)/0.54))); return Vector((0,YB+(C.y-YB)*v,BR+(C.z-BR)*max(0.0,(v-0.90)/0.10)))
+    """ball low between the legs, extend the whole body and throw it over the head backwards; a partner behind catches it, squats and rolls it back between the feet"""
+    BR=0.12; DP=2.45 if jump else 2.25; _partner(0,Y0+DP,0); mb=_mball(BR); OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); TC,TR,T1,T2=0.92,0.285,0.44,0.66; C_={}; xs=Vector((1,0,0))
     SQ=[(0.0,0.95),(0.10,0.98),(0.27,0.02),(0.45,0.10),(0.62,0.20),(0.82,0.85)]; HG=[(0.0,0.98),(0.10,1.0),(0.27,-0.05),(0.38,-0.12),(0.62,0.30),(0.82,0.92)]; EX=[(0.0,-8),(0.10,-8),(0.28,14),(0.40,16),(0.62,0),(0.82,-6)]; base=_stand_body(SQ,HG,EX,wx=0.245)
+    AN=[(0.0,10),(0.09,8),(0.20,95),(0.285,178),(0.38,196),(0.55,120),(0.72,45),(0.88,14)]; RD=[(0.0,0.60),(0.09,0.60),(0.20,0.60),(0.285,0.60),(0.38,0.58),(0.55,0.56),(0.72,0.55),(0.88,0.60)]
+    # the partner: upright with the hands ready, takes the ball at chest height, squats, lets it roll from the floor
+    pbody=_stand_body([(0.0,0.10),(0.30,0.14),(0.44,0.10),(0.50,0.20),(0.64,0.98),(0.70,0.98),(0.88,0.20)],[(0.0,0.06),(0.30,0.10),(0.44,0.06),(0.52,0.22),(0.64,1.0),(0.72,0.98),(0.90,0.14)],wx=0.20); PA=[(0.0,72),(0.30,80),(0.44,84),(0.52,60),(0.64,12),(0.70,22),(0.80,46),(0.92,68)]; PR=[(0.0,0.42),(0.30,0.52),(0.44,0.53),(0.50,0.42),(0.64,0.60),(0.70,0.58),(0.90,0.42)]
     def body(t):
-        base(t)
-        lift=0.13*max(0.0,math.sin(math.pi*max(0.0,min(1.0,(t-0.255)/0.17)))) if jump else 0.0; tip=smooth(max(0.0,min(1.0,(t-0.17)/0.085)))*(1-smooth(max(0.0,min(1.0,(t-0.40)/0.08))))
+        base(t); lift=0.13*max(0.0,math.sin(math.pi*max(0.0,min(1.0,(t-0.255)/0.17)))) if jump else 0.0; tip=smooth(max(0.0,min(1.0,(t-0.17)/0.085)))*(1-smooth(max(0.0,min(1.0,(t-0.40)/0.08))))
         P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,0,lift+0.035*tip))); upd()
         for sgn,s in ((1,'L'),(-1,'R')): f=-46*tip; _ball_leg(s,sgn,(sgn*0.245,Y0-0.150,BZ0+0.002+lift),f,x_out=0.16,pole=(0.32,-1,0.2),toe=(sgn*0.16,-1,-0.55 if lift>0.02 else 0.0))
-    return _ball_throw(body,[(0.0,10),(0.09,8),(0.20,95),(0.285,178),(0.38,196),(0.55,120),(0.72,45),(0.88,14)],[(0.0,0.60),(0.09,0.60),(0.20,0.60),(0.285,0.60),(0.38,0.58),(0.55,0.56),(0.72,0.55),(0.88,0.60)],0.90,0.285,fly,BR=BR,cam=((3.35,Y0-1.45,1.55),(0.0,Y0+0.45,1.02),25))
+    def H1(t): body(t); upd(); d=_arm_dir(_per(AN,t)); return d,_shmid()+d*_per(RD,t)
+    def H2(t): pbody(t); upd(); d=_arm_dir(_per(PA,t)); h=_shmid()+d*_per(PR,t); h.z=max(h.z,BR+0.002); return d,h
+    def hold(d,H,sp,back):
+        dn=xs.cross(d); _ball_hands(H,BR+sp,{'L':xs*0.9-d*back,'R':-xs*0.9-d*back},{'L':d,'R':d},{'L':xs*0.35+dn,'R':-xs*0.35+dn})
+    def pose(p):
+        t=p%1.0
+        if not C_:
+            C_['A']=H1(TR)[1]; C_['C']=H1(TC)[1]
+            with _As(): C_['P1']=PART['M']@H2(T1)[1]; C_['P2']=PART['M']@H2(T2)[1]
+        air=TR<t<TC; u=(t-TR)/(TC-TR); d,H=H1(t); hold(d,H,0.035*math.sin(math.pi*u)**0.5 if air else 0.0,0.42)
+        with _As(): d2,h2=H2(t); g=0.0 if T1<=t<=T2 else min(1.0,((T1-t)%1.0)/0.06,((t-T2)%1.0)/0.06); hold(d2,h2,0.045*smooth(g),0.42); h2=PART['M']@h2
+        if not air: c=H
+        elif t<T1: v=(t-TR)/(T1-TR); c=C_['A'].lerp(C_['P1'],v)+Vector((0,0,4*0.40*v*(1-v)))
+        elif t<=T2: c=h2
+        else: v=(t-T2)/(TC-T2); q=1-(1-v)**1.6; c=Vector((C_['P2'].x*(1-q),C_['P2'].y+(C_['C'].y-C_['P2'].y)*q,BR+0.002+(C_['C'].z-BR)*smooth(max(0.0,(v-0.90)/0.10))))
+        return dict(c=c,t=t)
+    def update(st_,p): mb.location=st_['c']; mb.rotation_euler=((st_['c'].y-Y0)/BR,0,0)
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('bt_cam',((4.6,Y0-1.05,1.75),(0.0,Y0+DP/2-0.05,0.98),30))))
 @ex
 def scoop_throw():
     # Medicine_Ball_Scoop_Throw: semi-squat with the ball by the feet; thrust the hips, jump, swing the straight arms up and release the ball overhead, throwing it far behind
@@ -101,35 +117,47 @@ def _one_ball(s,sgn,c,BR,n,f,pole):
         if e_.length<0.0015: break
         W=W+e_
     cup_ball(s,c,BR)
-def _one_arm_throw(body,AN,RD,TC,TR,fly,BR,s,free,cam,cover=0.0,rolls=4):
-    """as _ball_throw with one hand under/behind the ball; the hand pushes from the side opposite to the direction of the throw. free(t) poses the other arm"""
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); mb=_mball(BR); C_={}; xs=Vector((1,0,0)); sg=1 if s=='L' else -1; fl=(TC-TR)%1.0
-    def at(t): body(t%1.0); upd(); d=_arm_dir(_per(AN,t)); sh=PB['upper'+s].head.copy(); return d,sh+Vector((sg*0.02,0,0))+d*_per(RD,t)
+def _snap(s):
+    upd(); return PB['hand'+s].head.copy(),PB['fore1'+s].head.copy(),PB['hand'+s].matrix.to_quaternion(),{b:PB[b+s].matrix_basis.to_quaternion() for b in ['%s%d'%(f,k) for f in FING+('thumb',) for k in range(3)]}
+def _mixarm(s,sgn,fa,fb,w,bump=None):
+    """arm between two poses: fa() at w=0, fb() at w=1 (the wrist travels, the hand turns, the fingers open)"""
+    if w<=0.001: fa(); return
+    if w>=0.999: fb(); return
+    fa(); A=_snap(s); fb(); B=_snap(s); w=smooth(w); sh=PB['upper'+s].head.copy(); W=A[0].lerp(B[0],w)+(Vector(bump)*4*w*(1-w) if bump else Vector()); el=A[1].lerp(B[1],w); v=W-sh; W=sh+v*min(1.0,0.512/v.length); arm(s,sgn,W,tuple(el-(sh+W)/2),(-sgn,0,0),curl=FLAT,grab=False); upd()
+    q=A[2].slerp(B[2],w); pb=PB['hand'+s]; pb.matrix=Matrix.Translation(pb.head)@q.to_matrix().to_4x4(); upd()
+    for b,x in A[3].items(): PB[b+s].matrix_basis=x.slerp(B[3][b],w).to_matrix().to_4x4()
+    upd()
+def _one_arm_throw(body,AN,RD,BT,TC,TR,fly,BR,s,free,cam,W2,GK,rolls=4,bump=(0,0,0)):
+    """throw with one hand, catch with both. BT = keys of the side of the ball where the throwing palm lies (deg in the plane of the arm: 0 under the ball, 90 behind it, 180 on top); W2 = keys (0..1) of the catch with both hands: the palms on the two sides of the ball, then the throwing hand slides under it and the other one lets go; GK = keys of the turn of the hand about the palm (0 = fingers forward under the ball, 180 = fingers back, as a waiter's hand going up)"""
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); mb=_mball(BR); C_={}; xs=Vector((1,0,0)); sg=1 if s=='L' else -1; o='R' if s=='L' else 'L'; fl=(TC-TR)%1.0
+    def at(t):
+        body(t%1.0); upd(); d=_arm_dir(_per(AN,t)); w=_keys(W2,t%1.0); sh=PB['upper'+s].head.copy(); return d,(sh+Vector((sg*0.02,0,0))).lerp(_shmid(),w)+d*_per(RD,t),w
     def pose(p):
         t=p%1.0
         if not C_: C_['R']=at(TR)[1]; C_['C']=at(TC)[1]
-        d,H=at(t); u=((t-TR)%1.0)/fl; air=u<1.0; c=fly(u,C_['R'],C_['C']) if air else H; v=d.cross(xs)*1.0; v=v if v.dot(_arm_dir(_per(AN,t)-8)-d)>0 else -v; _one_ball(s,sg,H,BR,-v*0.92-d*0.40,d,tuple(xs*sg*0.6-v*0.8)); free(t)
-        if OPT.get('gdbg'): print('OT %.3f'%t,'air' if air else 'held','ball',tuple(round(q,2) for q in c),'H',tuple(round(q,2) for q in H),'arm %.3f'%(PB['hand'+s].head-PB['upper'+s].head).length,[(k,round((PB['foot'+k].head-PB['thigh'+k].head).length,3)) for k in 'LR'])
+        d,H,w=at(t); u=((t-TR)%1.0)/fl; air=u<1.0; c=fly(u,C_['R'],C_['C']) if air else H; b=R(_per(BT,t)); n1=Vector((0,math.sin(b),-math.cos(b))); dn=xs.cross(d); gp=0.04*math.sin(math.pi*min(1.0,u))**0.5 if air else 0.0
+        f1=Matrix.Rotation(-sg*R(_keys(GK,t)),3,n1)@Vector((0,-math.cos(b),-math.sin(b))); n=n1*(1-w)+(xs*sg*0.9-d*0.42)*w; _one_ball(s,sg,H,BR+gp,n,f1*(1-w)+d*w,tuple(xs*sg*0.6+dn*0.8)); _mixarm(o,-sg,lambda:free(t),lambda:_one_ball(o,-sg,H,BR+gp,-xs*sg*0.9-d*0.42,d,tuple(-xs*sg*0.5+dn*1.0)),w,bump)
+        if OPT.get('gdbg'): print('OT %.3f'%t,'air' if air else 'held','w2 %.2f'%w,'ball',tuple(round(q,2) for q in c),'H',tuple(round(q,2) for q in H),'arm %.3f'%(PB['hand'+s].head-PB['upper'+s].head).length)
         return dict(c=c,t=t)
     def update(st_,p): mb.location=st_['c']; mb.rotation_euler=(-rolls*math.pi*st_['t'],0,0)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('bt_cam',cam)))
 @ex
 def supine_one_arm_throw():
-    # Supine_One-Arm_Overhead_Throw: on the back, knees bent, the ball in one hand with the arm long behind the head; throw it forward while sitting up; it comes back from the wall into the hand
+    # Supine_One-Arm_Overhead_Throw: on the back, knees bent, the ball in one hand with the arm long behind the head; throw it forward while sitting up; it comes back from the wall, both hands catch it in front of the chest, one hand takes it back
     activate(('rectus abdominis',),('latissimus dorsi left','pectoralis major&left','clavicular part of&deltoid&left','external oblique','long head of triceps brachii left','iliacus','psoas')); floor_mat(Y0+0.22,1.9,0.80); _mwall(WY,1.9)
     def free(t): sh=PB['upperR'].head.copy(); hp=PB['thighR'].head.copy(); u=(sh-hp).normalized(); W=hp+Vector((-0.17,0,0))+u*0.03+Vector((0,-0.02,0.0)); W.z=max(W.z,0.05); arm('R',-1,W,(-0.8,0.5,0.1),(0.6,0,-0.8),curl=FLAT,grab=False)
-    return _one_arm_throw(_sit_body(SUK),[(0.0,262),(0.09,264),(0.20,196),(0.27,146),(0.38,106),(0.52,114),(0.66,120),(0.80,170),(0.93,253)],[(0.0,0.585),(0.09,0.585),(0.20,0.585),(0.27,0.59),(0.38,0.575),(0.52,0.56),(0.66,0.565),(0.80,0.55),(0.93,0.585)],0.66,0.262,_bounce(WY,0.095,0.42,1.18,0.05,0.10),0.095,'L',free,SCAM)
+    return _one_arm_throw(_sit_body(SUK),[(0.0,262),(0.09,264),(0.20,196),(0.27,146),(0.38,106),(0.50,86),(0.62,82),(0.72,92),(0.82,170),(0.93,253)],[(0.0,0.585),(0.09,0.585),(0.20,0.585),(0.27,0.59),(0.38,0.575),(0.50,0.50),(0.62,0.50),(0.72,0.40),(0.82,0.50),(0.93,0.585)],[(0.0,20),(0.09,20),(0.20,58),(0.27,96),(0.38,110),(0.52,90),(0.66,70),(0.76,40),(0.86,30)],0.62,0.262,_bounce(WY,0.095,0.42,1.10,0.05,0.10),0.095,'L',free,SCAM,[(0.0,0.0),(0.34,0.0),(0.54,1.0),(0.68,1.0),(0.82,0.0),(1.0,0.0)],[(0.0,180),(0.50,180),(0.60,0),(0.68,0),(0.86,180),(1.0,180)],bump=(-0.16,-0.06,0.10))
 @ex
 def one_arm_ball_slam():
-    # One-Arm_Medicine_Ball_Slam: staggered stance, the ball in the hand on the side of the back leg; wind the arm up overhead rising onto the toes, slam the ball into the floor in front, catch it on the bounce
+    # One-Arm_Medicine_Ball_Slam: staggered stance, the ball on the palm of the hand on the side of the back leg; wind the arm up overhead rising onto the toes, slam the ball into the floor in front; it bounces up, both hands catch it, the palm goes under it again
     activate(('rectus abdominis','external oblique'),('latissimus dorsi right','teres major right','scapular spinal part of deltoid right','pectoralis major&right','gluteus maximus'))
-    SQ=[(0.0,0.18),(0.12,0.22),(0.32,0.0),(0.48,0.70),(0.60,0.72),(0.76,0.40),(0.90,0.20)]; HG=[(0.0,0.10),(0.12,0.12),(0.32,-0.10),(0.48,0.85),(0.60,0.90),(0.76,0.45),(0.90,0.14)]; base=_stand_body(SQ,HG,[(0.0,0),(0.12,0),(0.32,16),(0.48,-14),(0.60,-14),(0.76,-4),(0.90,0)],stag=0.40,wx=0.13,HL=[(0.0,0.5),(0.12,0.4),(0.32,1.0),(0.48,0.9),(0.60,0.9),(0.90,0.5)])
+    SQ=[(0.0,0.18),(0.12,0.22),(0.32,0.0),(0.46,0.70),(0.56,0.66),(0.72,0.34),(0.90,0.20)]; HG=[(0.0,0.10),(0.12,0.12),(0.32,-0.10),(0.46,0.85),(0.56,0.78),(0.72,0.34),(0.90,0.12)]; base=_stand_body(SQ,HG,[(0.0,0),(0.12,0),(0.32,16),(0.46,-14),(0.56,-12),(0.72,-3),(0.90,0)],stag=0.40,wx=0.13,HL=[(0.0,0.5),(0.12,0.4),(0.32,1.0),(0.46,0.9),(0.56,0.9),(0.90,0.5)])
     def fly(u,A,C):
-        F=Vector((A.x*0.6-0.02,A.y-0.05,0.095))
-        if u<0.22: v=u/0.22; return A.lerp(F,v)
-        v=(u-0.22)/0.78; return Vector((F.x+(C.x-F.x)*v,F.y+(C.y-F.y)*v,F.z+(C.z-F.z)*(1-(1-v)**2)))
-    def free(t): sh=PB['upperL'].head.copy(); a=_per([(0.0,20),(0.12,10),(0.32,95),(0.48,-10),(0.60,-20),(0.76,5),(0.90,18)],t); _swing_arm('L',1,a,38,out=0.35,inw=-0.05)
-    return _one_arm_throw(base,[(0.0,40),(0.12,34),(0.22,110),(0.32,186),(0.37,172),(0.455,62),(0.58,40),(0.72,46),(0.88,44)],[(0.0,0.52),(0.12,0.53),(0.22,0.56),(0.32,0.585),(0.37,0.585),(0.455,0.585),(0.58,0.57),(0.72,0.55),(0.88,0.52)],0.70,0.44,fly,0.095,'R',free,((-2.75,Y0-2.35,1.50),(0.0,Y0-0.15,1.02),32),rolls=2)
+        F=Vector((A.x*0.5,A.y-0.10,0.097))
+        if u<0.16: v=u/0.16; return A.lerp(F,v)
+        v=(u-0.16)/0.84; h=C.z+0.10; k=1+math.sqrt((h-C.z)/(h-F.z)); z=h-(h-F.z)*(1-k*v)**2; return Vector((F.x+(C.x-F.x)*v,F.y+(C.y-F.y)*v,z))      # up past the hands, then it drops into them
+    def free(t): a=_per([(0.0,20),(0.12,10),(0.32,95),(0.46,-10),(0.56,5),(0.76,20),(0.90,22)],t); _swing_arm('L',1,a,38,out=0.35,inw=-0.05)
+    return _one_arm_throw(base,[(0.0,58),(0.10,52),(0.22,120),(0.32,184),(0.37,172),(0.445,62),(0.56,50),(0.70,58),(0.88,60)],[(0.0,0.45),(0.10,0.46),(0.22,0.54),(0.32,0.585),(0.37,0.585),(0.445,0.585),(0.56,0.52),(0.70,0.50),(0.88,0.44)],[(0.0,4),(0.10,4),(0.22,40),(0.32,64),(0.37,86),(0.445,140),(0.56,120),(0.70,50),(0.84,8)],0.70,0.43,fly,0.095,'R',free,((-2.75,Y0-2.35,1.50),(0.0,Y0-0.15,1.02),32),[(0.0,0.0),(0.44,0.0),(0.60,1.0),(0.74,1.0),(0.88,0.0),(1.0,0.0)],[(0.0,0),(0.08,0),(0.28,180),(0.58,180),(0.70,0),(1.0,0)],rolls=2)
 
 @ex
 def return_push_from_stance():

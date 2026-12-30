@@ -31,33 +31,72 @@ def atlas_stones():
 @ex
 def atlas_stone_trainer():
     # Atlas_Stone_Trainer: a short thick pipe standing on a stack of plates; hug it, pull it past the knees, lap it, then extend the hips and the knees and take it as high as possible
-    e=group('trainer'); attach(cyl('trp',(0,0,-0.22),(0,0,0.24),0.105,GRAPH),e); attach(cyl('trc',(0,0,0.235),(0,0,0.25),0.085,STEEL),e)
+    e=group('trainer'); attach(cyl('trp',(0,0,-0.22),(0,0,0.085),0.105,GRAPH),e); attach(cyl('trc',(0,0,0.080),(0,0,0.095),0.085,STEEL),e)
     for j in range(4): attach(cyl('trl',(0,0,-0.225+j*0.032),(0,0,-0.197+j*0.032),0.185,IRON),e)
-    return _load(e,0.105,0,z0=0.226,lo=(0.88,-0.40,0.0),hi=(0.35,-0.92,0.0),flo=(-0.45,-0.85,-0.45),fhi=(-0.95,-0.15,-0.25),lapz=0.10,yo=[(0.0,-0.10),(0.14,-0.15),(0.30,-0.10),(0.60,0.03),(0.80,0.09),(1.0,0.09)],wx=0.34,put=lambda c,t:(setattr(e,'location',c),setattr(e,'rotation_euler',(-R(OPT.get('tr_t',20))*_keys([(0.0,0.0),(0.40,0.0),(0.75,1.0),(1.0,1.0)],t),0,0))))
+    return _load(e,0.105,0,z0=0.226,lo=(0.88,-0.40,0.0),hi=(0.35,-0.92,0.0),flo=(-0.45,-0.85,-0.45),fhi=(-0.95,-0.15,-0.25),lapz=0.0,yo=[(0.0,-0.06),(0.14,-0.09),(0.30,-0.09),(0.60,0.03),(0.80,0.09),(1.0,0.09)],wx=0.34,put=lambda c,t:(setattr(e,'location',c),setattr(e,'rotation_euler',(-R(OPT.get('tr_t',20))*_keys([(0.0,0.0),(0.40,0.0),(0.75,1.0),(1.0,1.0)],t),0,0))))
 def _cyl_y(obj):
     def put(c,t): obj.location=c; obj.rotation_euler=(-0.9*t,0,0)
     return put
+def _shape_hand(s,sgn,P,n,f,pole,dist):
+    """open hand on any rigid surface: the palm at the surface point P (n = outward normal, f = finger direction), the fingers close until they touch; dist(point) = distance from the surface"""
+    n=Vector(n).normalized(); f=Vector(f); f=(f-f.dot(n)*n).normalized(); P=Vector(P); W=P+n*0.03-f*0.06
+    for _ in range(7):
+        arm(s,sgn,W,pole,-n,curl=FLAT,grab=False,bar=f.cross(n)); _orient(s,f,-n); q=PB['hand'+s].head.lerp(PB['hand'+s].tail,0.75)-n*0.017; e_=P-q
+        if e_.length<0.0015: break
+        W=W+e_
+    cup_shape(s,dist)
+def _barrel(e,r,h,HP,rnd=0.0,prim=LOADP,sec=LOADS):
+    """a keg or a sandbag lying across: (E) lifted by its two ends to the lap, (U) there the forearms go under it, it is carried on the forearms against the chest with the hands in front, (B) it is rolled over the edge of the platform and pushed on with the palms from behind.
+    r, h = radius and half length; rnd = how round the ends are"""
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(prim,sec,through=ERECT); SF=0.46; wx=0.335; EDG=-0.44-SF; box('plat',(0,Y0+EDG-0.26,HP/2),(0.80,0.52,HP),BOXM,bev=0.012); zt=HP+r+0.001
+    T=[0.0,0.14,0.30,0.42,0.60,0.74,0.84,0.91,1.0]; FL=[(0.0,0.0),(0.58,0.0),(0.70,1.0),(1.0,1.0)]; FR=[(0.0,0.0),(0.69,0.0),(0.81,1.0),(1.0,1.0)]; WK=[(0.0,0.0),(0.58,0.0),(0.82,1.0),(1.0,1.0)]
+    A=dict(py=[0.30,0.29,0.27,0.24,0.05,0.04,0.02,0.02,0.0],pz=[0.50,0.56,0.45,0.46,0.780,0.785,0.785,0.785,0.780],ln=[74,60,24,14,-6,-7,1,8,17],cv=[8,8,6,5,-1,-1,1,2,3],
+        oy=[-0.10,-0.20,-0.185,-0.190,-0.250,-0.262,-0.420,-0.485,-0.640],oz=[r+0.001,0.36+r-0.175,0.66,0.665,1.215,zt+0.150,zt+0.045,zt,zt])
+    G=lambda n,t:_keys(list(zip(T,A[n])),t); XR=lambda y0:None
+    def dist(c,q):      # distance of a point from the barrel (3 mm of air so that the skin does not sink into the rings)
+        q=q-c; x=abs(q.x)-h; g=math.hypot(q.y,q.z)-r-0.003
+        if rnd: x+=rnd; g+=rnd; return math.hypot(max(x,0),max(g,0))+min(max(x,g),0)-rnd
+        return max(x,g) if x<=0 or g<=0 else math.hypot(x,g)
+    def grip(s,sgn,k,c):
+        D=lambda q:dist(c,q)
+        if k=='E': a=0.55 if rnd else 0.0; n=Vector((sgn,0,-a)).normalized(); P=c+Vector((sgn*(h-(0.05 if rnd else 0.0)),-0.02,-r*(0.62 if rnd else 0.45))); _shape_hand(s,sgn,P,n,Vector((-sgn*0.15,-0.55,-0.85)),(sgn*1.0,0.5,0.2),D); return
+        if k=='U': b=R(50); n=Vector((0,-math.sin(b),-math.cos(b))); f=Vector((-sgn*0.22,-math.cos(b),math.sin(b))); x=0.165; po=(sgn*0.35,0.45,-1.0)
+        else: b=R(72); n=Vector((0,math.sin(b),-math.cos(b))); f=Vector((-sgn*0.10,math.cos(b),math.sin(b))); x=0.165; po=(sgn*0.8,0.6,-0.6)
+        _shape_hand(s,sgn,c+Vector((sgn*x,0,0))+n*(r+0.004),n,f,po,D); close_fingers(s,0.6)
+    def pose(p):
+        t=p; W=SF*_keys(WK,t); reset(); rot('pelvis',R(G('ln',t)),'X'); move('pelvis',(0,Y0+G('py',t)-W,G('pz',t)+0.008))
+        for b in ('spine1','spine2','spine3','chest'): rot(b,R(G('cv',t)),'X')
+        rot('neck',R(-0.35*G('ln',t)),'X'); upd()
+        for sgn,s in ((1,'L'),(-1,'R')): q=_keys(FL if sgn>0 else FR,t); n_=1-0.42*q; leg(s,sgn,(sgn*wx*n_,Y0-0.03-SF*q,0.077+0.085*4*q*(1-q)),(sgn*0.50*n_,-1,0.1),(sgn*0.28*n_,-0.88,-0.36))
+        upd(); c=Vector((0,Y0+G('oy',t)-W,G('oz',t))); u=_keys([(0.0,0.0),(0.285,0.0),(0.43,1.0),(1.0,1.0)],t); v=_keys([(0.0,0.0),(0.765,0.0),(0.915,1.0),(1.0,1.0)],t)
+        for sgn,s in ((1,'L'),(-1,'R')):
+            if t<0.6: _mixarm(s,sgn,lambda:grip(s,sgn,'E',c),lambda:grip(s,sgn,'U',c),u,(sgn*0.075,0.0,-0.075))
+            else: _mixarm(s,sgn,lambda:grip(s,sgn,'U',c),lambda:grip(s,sgn,'B',c),v,(sgn*0.150,0.05,-0.01))
+        if OPT.get('gdbg'): print('LD %.2f'%p,'c',tuple(round(v,2) for v in c),'leg',round((PB['footL'].head-PB['thighL'].head).length,3),'arm %.3f'%(PB['handL'].head-PB['upperL'].head).length,'sh',tuple(round(v,2) for v in _shmid()),'min finger %.3f'%min(dist(c,PB['%s2L'%f].tail) for f in FING))
+        roll=max(0.0,(-0.485-G('oy',t)))/r if t>0.9 else 0.0; return dict(c=c,roll=-roll)
+    def update(st_,p): e.location=st_['c']; e.rotation_euler=(-st_['roll'],0,0)
+    return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('ld_cam',((3.15,Y0-1.75,1.45),(0.0,Y0-0.36,0.84),30))))
 @ex
 def keg_load():
-    # Keg_Load: tip the keg onto its side, grip it from underneath, lift it to the chest and load it onto the platform
-    e=group('keg'); r=0.175; h=0.27
+    # Keg_Load: tip the keg onto its side, lift it by the ends to the lap, take it on the forearms, stand up and carry it at the chest, roll it onto the platform
+    e=group('keg'); r=0.165; h=0.25
     attach(cyl('kgb',(-h+0.05,0,0),(h-0.05,0,0),r-0.006,KEGM),e)
     for x in (-h+0.05,-0.085,0.085,h-0.05): attach(cyl('kgr',(x-0.012,0,0),(x+0.012,0,0),r,KEGM),e)
-    for sx in (1,-1): attach(cyl('kgt',(sx*(h-0.05),0,0),(sx*h,0,0),r-0.020,KEGM),e); attach(cyl('kgi',(sx*(h-0.001),0,0),(sx*(h+0.001),0,0),r-0.034,GRAPH),e); attach(cyl('kgv',(sx*(h-0.02),0,0),(sx*(h+0.006),0,0),0.028,STEEL),e)
-    return _load(e,r,0.90,half=0.15,lo=(0.30,-0.70,-0.60),hi=(0.25,-0.62,-0.75),flo=(-0.55,-0.80,-0.15),fhi=(-0.60,-0.55,0.55),put=_cyl_y(e),wx=0.385)
+    for sx in (1,-1): attach(cyl('kgt',(sx*(h-0.05),0,0),(sx*h,0,0),r-0.008,KEGM),e); attach(cyl('kgi',(sx*(h-0.001),0,0),(sx*(h+0.001),0,0),r-0.030,GRAPH),e); attach(cyl('kgv',(sx*(h-0.02),0,0),(sx*(h+0.006),0,0),0.028,STEEL),e)
+    return _barrel(e,r,h,0.90)
 @ex
 def sandbag_load():
     # Sandbag_Load: reach round the bag as far as possible, pull it high onto the chest, load it onto the platform
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0,segments=48,ring_count=24); o=bpy.context.object; o.name='sack'; o.data.materials.append(SACK); r=0.165
-    for v in o.data.vertices: x,y,z=v.co.x,v.co.y,v.co.z; q=(abs(x)**5+(math.hypot(y,z))**5)**(-1/5); a=math.atan2(z,y); w=1+0.028*math.sin(5*x+3*a)+0.018*math.sin(9*x-2*a); v.co=(x*q*0.31,y*q*r*w,z*q*r*w)
+    for v in o.data.vertices: x,y,z=v.co.x,v.co.y,v.co.z; q=(abs(x)**5+(math.hypot(y,z))**5)**(-1/5); a=math.atan2(z,y); w=1+0.028*math.sin(5*x+3*a)+0.018*math.sin(9*x-2*a); v.co=(x*q*0.265,y*q*r*w,z*q*r*w)
     bpy.ops.object.shade_smooth(); e=group('sackg'); attach(o,e)
-    return _load(e,r,0.88,half=0.17,lo=(0.30,-0.70,-0.60),hi=(0.25,-0.70,-0.68),flo=(-0.55,-0.80,-0.15),fhi=(-0.60,-0.55,0.60),prim=('rectus femoris','vastus'),sec=LOADP+tuple(m for m in LOADS if m not in ('rectus femoris','vastus')),put=_cyl_y(e),wx=0.385)
+    return _barrel(e,r+0.004,0.265,0.88,rnd=0.10,prim=('rectus femoris','vastus'),sec=LOADP+tuple(m for m in LOADS if m not in ('rectus femoris','vastus')))
 
-def _press_body(t,PY,PZ,LN,CV,wx=0.19,NK=None):
+def _press_body(t,PY,PZ,LN,CV,wx=0.19,NK=None,kx=0.45):
     reset(); ln=_keys(LN,t); rot('pelvis',R(ln),'X'); move('pelvis',(0,Y0+_keys(PY,t),_keys(PZ,t)))
     for b in ('spine1','spine2','spine3','chest'): rot(b,R(_keys(CV,t)),'X')
     rot('neck',R(_keys(NK,t) if NK else -0.35*ln),'X'); upd()
-    for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*wx,Y0-0.03,0.068),(sgn*0.45,-1,0.1),(sgn*0.24,-0.90,-0.36))
+    for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*wx,Y0-0.03,0.068),(sgn*kx,-1,0.1),(sgn*0.24,-0.90,-0.36))
     upd()
 @ex
 def log_lift():
@@ -71,14 +110,17 @@ def log_lift():
         attach(cyl('lgh',(sx*GX,-0.085,0),(sx*GX,0.085,0),0.0155,STEEL),e); attach(cyl('lgs',(sx*0.62,0,0),(sx*0.76,0,0),0.024,STEEL),e)
         for j in range(2): attach(cyl('lgw',(sx*(0.632+j*0.032),0,0),(sx*(0.660+j*0.032),0,0),0.17,IRON),e)
     PY=[(0.0,0.24),(0.12,0.24),(0.26,0.25),(0.40,0.17),(0.54,0.045),(0.66,0.045),(0.74,0.05),(0.84,0.02),(1.0,0.015)]; PZ=[(0.0,0.50),(0.12,0.60),(0.26,0.44),(0.40,0.56),(0.54,0.795),(0.66,0.795),(0.74,0.700),(0.84,0.812),(1.0,0.810)]; LN=[(0.0,70),(0.12,56),(0.26,14),(0.40,2),(0.54,-7),(0.66,-8),(0.74,-5),(0.84,2),(1.0,4)]; CV=[(0.0,4),(0.12,4),(0.26,4),(0.40,0),(0.54,-3),(0.66,-3),(0.74,-2),(0.84,-0.5),(1.0,0)]
-    OY=[(0.0,-0.25),(0.12,-0.275),(0.26,-0.235),(0.40,-0.235),(0.54,-0.215),(0.66,-0.215),(0.74,-0.215),(0.84,-0.18),(1.0,-0.02)]; OZ=[(0.0,0.172),(0.12,0.42),(0.26,0.66),(0.40,0.97),(0.54,1.275),(0.66,1.275),(0.74,1.182),(0.84,1.50),(1.0,1.945)]; NK=[(0.0,-24),(0.26,-10),(0.40,-14),(0.54,-16),(0.74,-16),(0.84,-12),(1.0,4)]; EL=[(0.0,0.0),(0.26,0.15),(0.42,1.0),(0.80,1.0),(1.0,0.4)]
+    OY=[(0.0,-0.25),(0.12,-0.275),(0.26,-0.235),(0.40,-0.235),(0.54,-0.215),(0.66,-0.215),(0.74,-0.215),(0.84,-0.18),(1.0,-0.02)]; OZ=[(0.0,0.172),(0.12,0.42),(0.26,0.66),(0.40,0.97),(0.54,1.275),(0.66,1.275),(0.74,1.182),(0.84,1.50),(1.0,1.872)]; NK=[(0.0,-24),(0.26,-10),(0.40,-14),(0.54,-16),(0.74,-16),(0.84,-12),(1.0,4)]; EL=[(0.0,0.0),(0.26,0.15),(0.42,1.0),(0.80,1.0),(1.0,0.4)]
     def pose(p):
-        _press_body(p,PY,PZ,LN,CV,NK=NK); c=Vector((0,Y0+_keys(OY,p),_keys(OZ,p))); k=_keys(EL,p); g={}
-        for sgn,s in ((1,'L'),(-1,'R')): ax=Vector((0,1,-0.12+0.35*k)).normalized(); g[s]=arm(s,sgn,c+Vector((sgn*GX,0,0)),Vector((sgn*0.45,0.9,-0.3)).lerp(Vector((sgn*0.35,-0.55,-1.0)),k),(-sgn,0,0),bar=tuple(ax),sq=0.02)
+        _press_body(p,PY,PZ,LN,CV,NK=NK,wx=0.135,kx=0.22); c=Vector((0,Y0+_keys(OY,p),_keys(OZ,p))); k=_keys(EL,p); g={}; A=[]
+        for sgn,s in ((1,'L'),(-1,'R')):      # the log rolls with the forearms: its handles stay square to them, so the wrists never twist
+            G=c+Vector((sgn*GX,0,0)); po=Vector((sgn*0.45,0.9,-0.3)).lerp(Vector((sgn*0.35,-0.55,-1.0)),k); arm(s,sgn,G,po,(-sgn,0,0),bar=(0,1,0),sq=0.02); fd=PB['hand'+s].head-PB['fore1'+s].head; a_=math.atan2(fd.y,-fd.z); A.append(a_ if a_<0.6 else a_-2*math.pi)
+        th=(A[0]+A[1])/2; ax=Vector((0,math.cos(th),math.sin(th)))
+        for sgn,s in ((1,'L'),(-1,'R')): G=c+Vector((sgn*GX,0,0)); g[s]=arm(s,sgn,G,Vector((sgn*0.45,0.9,-0.3)).lerp(Vector((sgn*0.35,-0.55,-1.0)),k),(-sgn,0,0),bar=tuple(ax),sq=0.02)
         c=(g['L']+g['R'])/2
-        if OPT.get('gdbg'): print('LG %.2f'%p,'c',tuple(round(v,2) for v in c),'leg',round((PB['footL'].head-PB['thighL'].head).length,3),'arm %.3f'%(PB['handL'].head-PB['upperL'].head).length,'sh',tuple(round(v,2) for v in _shmid()))
-        return dict(c=c,k=k)
-    def update(st_,p): e.location=st_['c']; e.rotation_euler=(math.atan2(-0.12+0.35*st_['k'],1),0,0)
+        if OPT.get('gdbg'): print('LG %.2f'%p,'c',tuple(round(v,2) for v in c),'roll %.0f'%math.degrees(th),'leg',round((PB['footL'].head-PB['thighL'].head).length,3),'arm %.3f'%(PB['handL'].head-PB['upperL'].head).length,'sh',tuple(round(v,2) for v in _shmid()))
+        return dict(c=c,th=th)
+    def update(st_,p): e.location=st_['c']; e.rotation_euler=(st_['th'],0,0)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('lg_cam',((2.45,Y0-2.55,1.50),(0.0,Y0-0.05,1.02),30))))
 
 @ex
@@ -88,17 +130,22 @@ def circus_bell():
     e=group('cbell'); hw=0.098; r=0.105; attach(cyl('cbh',(-hw,0,0),(hw,0,0),0.021,GRAPH),e)
     for sx in (1,-1): bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=40,ring_count=20,location=(sx*(hw+r*0.82),0,0)); o=bpy.context.object; o.name='cbb'; o.data.materials.append(DBH); bpy.ops.object.shade_smooth(); attach(o,e); attach(cyl('cbc',(sx*hw,0,0),(sx*(hw+0.03),0,0),0.045,DBH),e)
     PY=[(0.0,0.22),(0.10,0.22),(0.26,0.06),(0.40,0.045),(0.56,0.03),(0.66,0.045),(0.77,0.01),(1.0,0.015)]; PZ=[(0.0,0.50),(0.10,0.54),(0.26,0.80),(0.40,0.765),(0.56,0.795),(0.66,0.705),(0.77,0.812),(1.0,0.805)]; LN=[(0.0,64),(0.10,60),(0.26,10),(0.40,4),(0.56,1),(0.66,3),(0.77,2),(1.0,3)]; CV=[(0.0,4),(0.10,4),(0.26,0),(0.56,-1),(1.0,0)]
-    OX=[(0.0,0.0),(0.26,0.06),(0.42,0.215),(0.66,0.215),(0.77,0.235),(1.0,0.255)]; OY=[(0.0,-0.31),(0.10,-0.31),(0.26,-0.30),(0.34,-0.28),(0.44,-0.10),(0.66,-0.10),(0.77,-0.09),(1.0,-0.01)]; OZ=[(0.0,0.118),(0.10,0.25),(0.26,0.98),(0.34,1.24),(0.44,1.425),(0.56,1.455),(0.66,1.365),(0.77,1.62),(1.0,1.930)]; TW=[(0.0,0.0),(0.24,0.0),(0.44,1.0),(1.0,1.0)]; SD=[(0.0,0),(0.56,0),(0.77,4),(1.0,9)]
+    OX=[(0.0,0.0),(0.26,0.06),(0.42,0.215),(0.66,0.215),(0.77,0.235),(1.0,0.255)]; OY=[(0.0,-0.31),(0.10,-0.31),(0.26,-0.30),(0.34,-0.30),(0.44,-0.24),(0.55,-0.10),(0.66,-0.10),(0.77,-0.09),(1.0,-0.01)]; OZ=[(0.0,0.118),(0.10,0.25),(0.26,0.98),(0.34,1.24),(0.44,1.425),(0.56,1.455),(0.66,1.365),(0.77,1.62),(1.0,1.895)]; TW=[(0.0,0.0),(0.36,0.0),(0.54,1.0),(1.0,1.0)]; SD=[(0.0,0),(0.56,0),(0.77,4),(1.0,9)]
     def pose(p):
         _press_body(p,PY,PZ,LN,CV,wx=0.21); a=R(_keys(SD,p))
         for b,k in (('spine1',0.3),('spine2',0.35),('spine3',0.35)): rot(b,-a*k,'Y')
-        upd(); w=_keys(TW,p); c=Vector((_keys(OX,p),Y0+_keys(OY,p),_keys(OZ,p))); th=w*math.pi/2; ax=Vector((math.cos(th),math.sin(th),0.0)); up=smooth(max(0.0,min(1.0,(p-0.24)/0.18))); hs=0.046*(1-smooth(min(1.0,p/0.40)))
-        gL=arm('L',1,c+ax*hs,Vector((0.5,0.7,-0.3)).lerp(Vector((0.55,-0.55,-1.0)),up).lerp(Vector((1.0,-0.25,-0.3)),smooth(max(0.0,(p-0.72)/0.28))),Vector((0,1,-0.1)).lerp(Vector((-1,0.05,0)),w),bar=tuple(ax),sq=0.02); rel=_keys([(0.0,0.0),(0.33,0.0),(0.52,1.0),(1.0,1.0)],p); sR=PB['upperR'].head.copy(); idle=sR+Vector((-0.26,-0.10,-0.42)); H=(c-ax*0.046).lerp(idle,rel)+Vector((-0.10,-0.10,0))*4*rel*(1-rel)*0.6
-        if rel<=0.0: arm('R',-1,H,(-0.5,0.7,-0.3+0.0*up),(0,1,-0.1),bar=tuple(ax),sq=0.02)
-        else: arm('R',-1,H,(-0.8,0.6,-0.3),tuple(Vector((0,1,-0.1)).lerp(Vector((0.9,0.2,-0.2)),rel)),curl=tuple(0.25+0.9*(1-rel) for _ in range(3)),grab=False)
+        upd(); w=_keys(TW,p); c=Vector((_keys(OX,p),Y0+_keys(OY,p),_keys(OZ,p))); th=w*math.pi/2; a0=Vector((math.cos(th),-math.sin(th),0.0)); up=smooth(max(0.0,min(1.0,(p-0.22)/0.20))); hs=0.046*(1-smooth(max(0.0,min(1.0,(p-0.24)/0.16))))
+        po=Vector((0.5,0.7,-0.3)).lerp(Vector((0.55,-0.45,-1.0)),up).lerp(Vector((1.0,-0.25,-0.3)),smooth(max(0.0,(p-0.72)/0.28))); ax=a0
+        for _ in range(2): gL=arm('L',1,c+ax*hs,po,tuple(-fd.cross(ax)) if _ else (0,1,-0.1),bar=tuple(ax),sq=0.02); fd=(PB['hand'+'L'].head-PB['fore1L'].head).normalized(); ax=(a0-fd*a0.dot(fd)).normalized()      # the palm turns with the forearm: back at the floor, forward at the shoulder, then the bell turns front to back
+        gL=arm('L',1,c+ax*hs,po,tuple(-fd.cross(ax)),bar=tuple(ax),sq=0.02); rel=_keys([(0.0,0.0),(0.31,0.0),(0.50,1.0),(1.0,1.0)],p); sR=PB['upperR'].head.copy(); idle=sR+Vector((-0.24,-0.06,-0.43))
+        def hold():
+            pn=(0,1,-0.1)
+            for _ in range(3): arm('R',-1,c-ax*0.046,(-0.8,0.5,-0.3),pn,bar=tuple(ax),sq=0.02); f_=(PB['handR'].head-PB['fore1R'].head).normalized(); pn=tuple(-f_.cross(ax))      # the palm turns with its own forearm
+        def off(): arm('R',-1,idle,(-0.8,0.6,-0.3),(0.9,0.2,-0.2),curl=(0.25,0.25,0.25),grab=False)
+        _mixarm('R',-1,hold,off,rel,(-0.10,-0.12,-0.04))
         if OPT.get('gdbg'): print('CB %.2f'%p,'c',tuple(round(v,2) for v in c),'missL %.3f'%(gL-c-ax*hs).length,'leg',round((PB['footL'].head-PB['thighL'].head).length,3),'armL %.3f R %.3f'%((PB['handL'].head-PB['upperL'].head).length,(PB['handR'].head-sR).length),'shL',tuple(round(v,2) for v in PB['upperL'].head))
         return dict(c=gL-ax*hs,ax=ax)
-    def update(st_,p): place(e,st_['c'],st_['ax'])
+    def update(st_,p): _place_axes(e,st_['c'],st_['ax'],Vector((0,0,1)) if abs(st_['ax'].z)<0.9 else Vector((0,1,0)))
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('cb_cam',((1.85,Y0-2.85,1.50),(0.05,Y0-0.05,1.02),31))))
 
 @ex
@@ -143,24 +190,22 @@ def lunge_sprint():
 
 @ex
 def cable_judo_flip():
-    # Cable_Judo_Flip: side to a low pulley, wide stance, both hands on the rope; turn away from the pulley bringing the rope over the shoulder like a judo throw, shift the weight and crunch forward, pull the cable down
+    # Cable_Judo_Flip: side to a low pulley, wide stance, the rope over the near shoulder, both fists hold it at the collarbone; turn away from the pulley like in a judo throw, shift the weight and crunch forward, pulling the cable down
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); activate(('rectus abdominis','external oblique','internal oblique'),('latissimus dorsi','gluteus medius','gluteus maximus','clavicular part of&deltoid','pectoralis major','adductor magnus')); st,pp=_side_tower(1,Y0+0.10,0.16,X=1.42); cb=_tube('jcab',0.0045,CAB); rp=_tube('jrope',0.0135,mat('ropem',(0.05,0.05,0.055),0.8)); L0=[None]
-    TW=[(0.0,16),(0.30,-26),(0.62,-88),(1.0,-104)]; HX=[(0.0,0.10),(0.35,0.02),(0.7,-0.09),(1.0,-0.10)]; HY=[(0.0,0.03),(0.5,0.03),(1.0,0.06)]; HZ=[(0.0,0.70),(0.35,0.755),(0.62,0.745),(1.0,0.70)]; LN=[(0.0,24),(0.30,8),(0.55,10),(0.75,26),(1.0,40)]; CV=[(0.0,3),(0.5,1),(0.75,6),(1.0,9)]
-    HR=[(0.0,(0.45,-0.16,0.76)),(0.15,(0.46,-0.30,1.02)),(0.32,(0.36,-0.37,1.34)),(0.52,(0.12,-0.34,1.54)),(0.72,(-0.32,-0.42,1.27)),(1.0,(-0.60,-0.14,0.84))]      # the middle of the two fists, world, relative to the root line
+    TW=[(0.0,-34),(0.30,-52),(0.62,-88),(1.0,-104)]; HX=[(0.0,0.09),(0.35,0.03),(0.7,-0.08),(1.0,-0.10)]; HY=[(0.0,0.03),(0.5,0.03),(1.0,0.06)]; HZ=[(0.0,0.755),(0.35,0.755),(0.62,0.745),(1.0,0.70)]; LN=[(0.0,2),(0.30,8),(0.55,18),(0.75,32),(1.0,46)]; CV=[(0.0,0),(0.5,3),(0.75,7),(1.0,10)]
     def pose(p):
         a=R(_keys(TW,p)); l=R(_keys(LN,p)); reset(); move('pelvis',(_keys(HX,p),Y0+_keys(HY,p),_keys(HZ,p))); rot('pelvis',a*0.62,'Z'); fw=Matrix.Rotation(a*0.62,3,'Z')@Vector((1,0,0)); rot('pelvis',l*0.6,fw); upd()
         for b in ('spine1','spine2','spine3','chest'): d=(PB[b].tail-PB[b].head).normalized(); rot(b,a*0.38/4,d); upd(); T3=tf(b).to_3x3(); rot(b,R(_keys(CV,p))+l*0.1,(T3@Vector((1,0,0))).normalized())
         upd(); 
         for sgn,s in ((1,'L'),(-1,'R')): h=max(0.0,(p-0.35)/0.65) if s=='L' else 0.0; yw=(-a*0.72)*(smooth(min(1.0,p/0.75))); px=Matrix.Rotation(-yw,3,'Z')@Vector((0,-1,0)); b=Vector((sgn*0.36,Y0-0.03,0))+px*0.115; f=-38*smooth(h); fd=Matrix.Rotation(-yw,3,'Z')@Vector((sgn*0.16,-math.cos(-R(f)),-math.sin(-R(f))-0.38*(1-smooth(h)))); fd=fd.normalized(); leg(s,sgn,Vector((b.x,b.y,BZ0+0.002))-fd*PB['foot'+s].bone.length,tuple(px+Vector((sgn*0.3,0,0.15))),tuple(fd)); aim('toe'+s,tuple(px))
-        upd(); M=Vector((_keys([(k,v[0]) for k,v in HR],p),Y0+_keys([(k,v[1]) for k,v in HR],p),_keys([(k,v[2]) for k,v in HR],p))); T3=tf('chest').to_3x3(); sh=PB['upperL'].head.copy(); top=sh+T3@Vector((-0.045,0.01,0.075)); w=smooth(max(0.0,min(1.0,(p-0.40)/0.22))); dr=((top-M).normalized().lerp((pp-M).normalized(),1-w)).normalized(); X=(T3@Vector((1,0,0))); X=(X-dr*X.dot(dr)).normalized(); g={}
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,M+X*sgn*0.035,T3@Vector((sgn*0.8,-0.2,-0.7)),tuple(-X*sgn),bar=tuple(dr),sq=0.02)
-        J=M+dr*0.16; path=[pp]+([top.lerp(pp.lerp(M,0.80),1-w)] if w>0.01 else [])
-        if OPT.get('gdbg'): print('JF %.2f'%p,'M',tuple(round(v,2) for v in M),'miss',[round((g[s]-M-X*sg*0.035).length,3) for s,sg in (('L',1),('R',-1))],'shL',tuple(round(v,2) for v in sh),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
-        return dict(g=g,M=M,dr=dr,top=top,w=w,J=J)
+        upd(); T=tf('chest'); T3=T.to_3x3(); top=T@Vector((0.092,-0.030,1.462)); bk=T@Vector((0.120,0.075,1.330)); M=T@Vector((0.058,-0.235,1.365)); N=T@Vector((0.036,-0.262,1.275)); dr=(M-N).normalized(); X=(T3@Vector((1,0,0))); X=(X-dr*X.dot(dr)).normalized(); g={}      # the rope lies over the left shoulder all the time, both fists hold it in front of the collarbone: the trunk does the work
+        for sgn,s,q in ((1,'L',M),(-1,'R',N)): g[s]=arm(s,sgn,q,T3@Vector((sgn*0.45,-0.25,-1.0)),tuple(-X*sgn),bar=tuple(dr),sq=0.02)
+        if OPT.get('gdbg'): print('JF %.2f'%p,'miss',[round((g[s]-q).length,3) for s,q in (('L',M),('R',N))],[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
+        return dict(M=M,N=N,dr=dr,top=top,bk=bk)
     def update(st_,p):
-        g=st_['g']; J=st_['J']; dr=st_['dr']; top=st_['top']; w=st_['w']; _set_tube(rp,[g['L']-dr*0.07,g['L']+dr*0.06,J,g['R']+dr*0.06,g['R']-dr*0.07],rnd=0.05); Q=[J]+([J.lerp(pp,0.5).lerp(top,w)] if w>0.0 else [])+[pp]; _set_tube(cb,Q,rnd=0.06); L=sum((Q[i+1]-Q[i]).length for i in range(len(Q)-1))
+        v=(pp-st_['bk']).normalized(); J=st_['bk']+v*0.20; _set_tube(rp,[st_['N']-st_['dr']*0.09,st_['N'],st_['M']+st_['dr']*0.03,st_['top'],st_['bk'],J],rnd=0.05); _set_tube(cb,[J-v*0.01,pp],rnd=0.02); L=(pp-J).length
         if L0[0] is None: L0[0]=L
-        st.set(max(0.0,L-L0[0]))
+        st.set(max(0.0,(L-L0[0])*1.0))
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('jf_cam',((-0.95,Y0-3.55,1.45),(0.22,Y0+0.0,0.92),30))))
 
 @ex

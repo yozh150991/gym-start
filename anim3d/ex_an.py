@@ -669,12 +669,28 @@ if _d: E['cam']=(E['cam'][0],tuple(Vector(E['cam'][1])+Vector(_d[0])),E['cam'][2
 print('Y0=%.4f ZH=%.4f'%(Y0,ZH)) if OPT.get('y0dbg') else None
 stage(E['F'],*((tuple(_c[0]),tuple(_c[1]),_c[2]) if _c else E['cam']))
 glow=body.data.materials[0].node_tree.nodes['glow']
+if EX in LEGTRACK and OPT.get('legs2',1): _leg_track(E)
+if EX in ARMTRACK and OPT.get('arms2',1): _arm_track(E); E['pose'](E.get('p0',0.0))      # ex_b79.py
+def _capdump(i,p):
+    upd(); Q={}
+    for s_ in 'LR':
+        for b in ('upper','fore1','hand','thigh','shin','foot'): Q[b+s_]=PB[b+s_].head
+        Q['kn'+s_]=PB['middle1'+s_].head; Q['tip'+s_]=PB['middle2'+s_].tail; Q['toe'+s_]=PB['toe'+s_].head
+        for b in ('upper','fore3','hand','thigh','shin','foot'): Q['q'+b+s_]=PB[b+s_].matrix.to_quaternion()
+    for b,z in (('pelvis',0.90),('spine1',1.05),('spine3',1.20),('chest',1.33)):
+        T=tf(b)
+        for sx,s_ in ((1,'l'),(-1,'r')): Q[b+s_]=T@Vector((sx*0.075,-0.075,z))
+    Q['headc']=tf('head')@Vector((0,-0.085,1.62)); Q['neckc']=tf('neck')@Vector((0,-0.05,1.48)); print('CAP',i,'%.4f'%p,json.dumps({k:[round(c,4) for c in v] for k,v in Q.items()}))
 E['update'](E['pose'](E.get('p0',0.0)),E.get('p0',0.0))
 for i,p in enumerate(PS):
-    st_=E['pose'](p); E['update'](st_,p)
+    st_=E['pose'](p)
+    if _LT: _leg_apply(p)
+    if _AT: _arm_apply(p)
+    E['update'](st_,p)
     glow.outputs[0].default_value=OPT.get('glow',0.07)*E.get('glowf',lambda q:q)(p)
     if 'breath' in body.modifiers: body.modifiers['breath'].strength=OPT.get('breath',0.0045)*E.get('breathf',lambda q:1-q)(p)
     print('frame',i,p,'grip err',{k:round(v,4) for k,v in ERR.items()})
+    if OPT.get('capdbg'): _capdump(i,p)      # tools/capaudit.py: limbs inside the body, sudden turns of the arm bones
     if OPT.get('ka'): print('KA',i,{k:tuple(round(c,2) for c in v) for k,v in KA.items()})
     if OPT.get('hddbg'): print('HD',i,round(p,4),{s_:(tuple(round(x,3) for x in PB['hand'+s_].head),tuple(round(x,3) for x in PB['middle1'+s_].head),tuple(round(x,3) for x in PB['index0'+s_].head)) for s_ in 'LR'})      # wrist, middle knuckle, index base: hands sliding
     if OPT.get('shdbg'): print('SH',i,round(p,4),tuple(round(x,3) for x in PB['upperL'].head),tuple(round(x,3) for x in PB['pelvis'].head),tuple(round(x,3) for x in PB['head'].head))

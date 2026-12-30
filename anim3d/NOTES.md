@@ -549,3 +549,9 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 - Партія 77 інтегрована (anim-v117, 767 відео).
 - Партія 78, `ex_b77.py` / `b77.txt`: перші вправи з партнером (друга фігура, `PART`, `_As`): розтяжки сидячи для задньої поверхні стегна, сідниць, біцепса, переднього пучка дельти, грудних, найширшого і трицепса, а також розгинання рук з рушником.
 - Партія 79, `ex_b78.py` / `b78.txt`: партнерські розтяжки лежачи, згинання ніг з опором партнера, повні скручування з медболом спина до спини. Це останні вправи бази без анімації.
+
+## 30.12 — огляд 30 зауважень
+Нові розвʼязувачі рук і ніг: `ex_b79.py` (`ARMTRACK`, `LEGTRACK`, `_pocket`, `_dish_plate`), перевірка `tools/ca.sh` + `tools/capaudit.py`. Дві черги рендера:
+- `fxa`: kettlebell_figure_8, kettlebell_pass_between_legs, lunge_pass_through, worlds_greatest_stretch, all_fours_quad_stretch, one_arm_ball_slam, supine_one_arm_throw, scoop_throw, backward_ball_throw, smr_brachialis, smr_neck, plate_hand_squeeze, finger_curls.
+- `fxb`: atlas_stone_trainer, cable_judo_flip, keg_load, sandbag_load, log_lift, circus_bell, muscle_up, kipping_muscle_up, drop_push, incline_push_up_depth_jump, london_bridges, heavy_bag_thrust, turkish_get_up_lunge, turkish_get_up_squat, tire_flip, linear_3_part_start, open_palm_kettlebell_clean, one_arm_open_palm_kettlebell_clean.
+Після них — партії 78 і 79 (партнерські розтяжки), це останні вправи без анімації.

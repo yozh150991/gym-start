@@ -119,7 +119,7 @@ def stomach_vacuum():
 def worlds_greatest_stretch():
     # Worlds_Greatest_Stretch: a deep lunge with the trunk upright; then the forearm of the same side to the floor next to the front foot, the other palm on the floor; then both palms beside the foot, the front leg straightens with the toes up
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); floor_mat(Y0+0.05,2.0,0.90); activate(('long head of biceps femoris&left','semitendinosus&left','semimembranosus&left'),('gluteus maximus&left','iliacus&right','psoas&right','rectus femoris&right','adductor magnus&left','gastrocnemius&left')); FA=(0.13,Y0-0.33); RT=(-0.12,Y0+0.49)
-    KA=[(0.0,1.0),(0.20,1.0),(0.36,0.0),(0.86,0.0),(1.0,1.0)]; KC=[(0.0,0.0),(0.54,0.0),(0.68,1.0),(0.84,1.0),(0.96,0.0),(1.0,0.0)]
+    KA=[(0.0,1.0),(0.20,1.0),(0.36,0.0),(0.86,0.0),(1.0,1.0)]; KC=[(0.0,0.0),(0.54,0.0),(0.70,1.0),(1.0,1.0)]
     def mix(a,b,c,t):      # a = upright lunge, b = forearm on the floor, c = front leg straight
         ka=_keys(KA,t); kc=_keys(KC,t)*(1-ka); kb=1-ka-kc; return [x*ka+y*kb+z*kc for x,y,z in zip(a,b,c)]
     def pose(p):
@@ -127,11 +127,11 @@ def worlds_greatest_stretch():
         for b in ('spine1','spine2','spine3','chest'): rot(b,R(cv),'X')
         rot('neck',R(nk),'X'); upd(); _ball_leg('R',-1,(RT[0],RT[1],0.012+BZ0+0.002),-58,x_out=0.04,pole=(0.05,-1,-0.5),toe=(-0.03,-1,0)); fv=_foot_vec(1,fp,0.05); leg('L',1,(FA[0],FA[1]+0.02*fp/26,lz),(0.15,-1,0.45),tuple(fv)); aim('toeL',tuple(Vector(fv)+Vector((0,0,0.30))))
         upd()
-        for sgn,s in ((1,'L'),(-1,'R')):
+        for sgn,s in ((1,'L'),(-1,'R')):      # the left hand goes over the knee to the inner side of the front foot, then over the toes to its outer side
             hp=PB['thigh'+s].head.copy(); A=(hp+Vector((sgn*0.125,0.02,0.185)),Vector((sgn*1.0,0.35,0.1)),Vector((-sgn*0.10,-1,-0.35)),Vector((-sgn,0,0)))
             if s=='L': B=(Vector((-0.06,FA[1]-0.20,0.060)),Vector((0.45,1.0,-0.6)),Vector((-0.25,-1,-0.02)),Vector((0,0,-1))); C=(Vector((0.30,FA[1]-0.06,0.055)),Vector((0.6,0.8,0.5)),Vector((0.15,-1,0)),Vector((0,0,-1)))
             else: B=(Vector((-0.27,FA[1]-0.12,0.055)),Vector((-0.6,0.8,0.5)),Vector((-0.10,-1,0)),Vector((0,0,-1))); C=(Vector((-0.10,FA[1]-0.06,0.055)),Vector((-0.6,0.8,0.5)),Vector((-0.05,-1,0)),Vector((0,0,-1)))
-            ka=_keys(KA,t); kc=_keys(KC,t)*(1-ka); kb=1-ka-kc; W,po,hd,pn=[a*ka+b*kb+c*kc for a,b,c in zip(A,B,C)]; W+=Vector((sgn*0.10*4*ka*(1-ka),-0.10*4*ka*(1-ka),0.05*4*kb*kc)); arm(s,sgn,W,tuple(po),tuple(pn),curl=FLAT,grab=False,via=(sgn*0.6,-0.5,-0.3) if ka>0.5 else None); _orient(s,hd.normalized(),pn.normalized())
+            ka=_keys(KA,t); kc=_keys(KC,t)*(1-ka); kb=1-ka-kc; W,po,hd,pn=[a*ka+b*kb+c*kc for a,b,c in zip(A,B,C)]; b1=4*ka*(1-ka); b2=4*kb*kc; W+=(Vector((0.02,-0.30,0.17))*b1 if t<0.5 else Vector((0.14,-0.04,0.06))*b1)+Vector((0.0,-0.13,0.15))*b2 if s=='L' else Vector((-0.10,-0.10,0.0))*b1+Vector((0,0,0.05))*b2; arm(s,sgn,W,tuple(po),tuple(pn),curl=FLAT,grab=False,via=(sgn*0.6,-0.5,-0.3) if ka>0.5 else None); _orient(s,hd.normalized(),pn.normalized())
         if OPT.get('gdbg'): print('WG %.2f'%t,'leg',[round((PB['foot'+s].head-PB['thigh'+s].head).length,3) for s in 'LR'],'kneeR z %.2f'%PB['shinR'].head.z,'sh',tuple(round(v,2) for v in PB['upperL'].head),'arm',[round((PB['hand'+s].head-PB['upper'+s].head).length,3) for s in 'LR'],'elL',tuple(round(v,2) for v in PB['fore1L'].head))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('wg_cam',((2.70,Y0-1.30,1.25),(0.0,Y0+0.0,0.48),34))))

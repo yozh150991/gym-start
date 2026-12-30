@@ -64,8 +64,8 @@ def chest_push_3_point():
 @ex
 def linear_3_part_start():
     # Linear_3-Part_Start_Technique: one foot behind the other, the opposite hand on the line, head lower than the hips, weight on the front leg; the other arm goes straight up behind, then explode into the first strides; settle in the stance again
-    activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gastrocnemius','soleus','rectus femoris','vastus','gluteus maximus')); S=2.8; scr=_track(S,gap=S/7,w=1.15,y0=-3.0,y1=1.5); dn=lambda w:('A',(w,0.11,0.060))+FLR; up=('S',(-0.40,0.10,0.24),(0.5,0.2,1.0),(0.0,0.85,0.5),(-1,0,0)); low=('S',(0.10,0.02,-0.46),(0.5,0.9,-0.2),(0,-0.5,-0.85),(-0.5,0,-0.85))
-    H={'R':[(0.0,)+dn(0.42),(0.33,)+dn(0.42),(0.435,)+RUNF(0),(0.545,)+RUNF(1),(0.655,)+RUNF(0),(0.77,)+RUNF(1),(0.86,)+low,(0.94,)+dn(S+0.42)],'L':[(0.0,)+low,(0.10,)+low,(0.24,)+up,(0.33,)+up,(0.435,)+RUNF(1),(0.545,)+RUNF(0),(0.655,)+RUNF(1),(0.77,)+RUNF(0),(0.88,)+low]}
+    activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gastrocnemius','soleus','rectus femoris','vastus','gluteus maximus')); S=2.8; scr=_track(S,gap=S/7,w=1.15,y0=-3.0,y1=1.5); dn=lambda w:('A',(w,0.11,0.060))+FLR; up=('S',(-0.42,0.12,0.16),(0.5,0.5,0.8),(0.0,0.85,0.5),(-1,0,0)); low=('S',(0.10,0.02,-0.46),(0.5,0.9,-0.2),(0,-0.5,-0.85),(-0.5,0,-0.85))
+    H={'R':[(0.0,)+dn(0.42),(0.33,)+dn(0.42),(0.435,)+RUNF(0),(0.545,)+RUNF(1),(0.655,)+RUNF(0),(0.77,)+RUNF(1),(0.86,)+low,(0.94,)+dn(S+0.42)],'L':[(0.0,)+low,(0.10,)+low,(0.16,'S',(-0.10,0.08,-0.46),(0.5,0.9,0.2),(0.0,0.30,-0.95),(-1,0,0)),(0.225,)+up,(0.31,)+up,(0.375,'S',(-0.02,0.07,-0.48),(0.5,0.9,-0.1),(0.0,-0.15,-1.0),(-1,0,0)),(0.435,)+RUNF(1),(0.545,)+RUNF(0),(0.655,)+RUNF(1),(0.77,)+RUNF(0),(0.88,)+low]}
     return _plyo([(0.0,-0.10,0,0.690),(0.30,-0.09,0,0.690),(0.37,0.10,0,0.700),(0.44,0.52,0,0.760),(0.55,1.25,0,0.800),(0.66,1.95,0,0.805),(0.75,2.60,0,0.750),(0.84,2.70,0,0.765),(0.93,2.70,0,0.690)],
         {'L':[(0.445,0.555,1.62,0.10,0.0,0.22,-32),(0.67,0.76,S,0.085,0.0,0.20,-28)],'R':[(0.335,0.44,0.82,-0.10,0.0,0.18,-30),(0.56,0.665,2.36,-0.10,0.0,0.22,-32),(0.775,0.855,S-0.24,-0.085,0.0,0.07,-20)]},{'L':[(0,0),(0.5,0)],'R':[(0,0),(0.5,0)]},
         [(0.0,103),(0.30,104),(0.37,82),(0.44,46),(0.55,24),(0.66,14),(0.76,10),(0.84,34),(0.93,101)],S=S,scr=scr,wk=[(0.0,0.0),(0.32,0.02),(0.55,1.15),(0.76,2.40),(0.90,2.78)],hands=lambda t,W:[_hkeys(H[s],t,W,S,s,sg) for sg,s in ((1,'L'),(-1,'R'))],cam=((3.35,Y0-2.05,1.40),(0.0,Y0-0.30,0.76),32))
@@ -94,23 +94,23 @@ def tire_flip():
     def E(a,d=0.0,o=0.0):
         """point of the bottom face at the angle a: d from the lifted edge toward the pivot, o out of the face (toward the athlete)"""
         b=R(a); m=mid(a); return (m[0]-(RT-d)*math.cos(b)-o*math.sin(b),m[1]+(RT-d)*math.sin(b)-o*math.cos(b))
-    BODY=[(0.0,-0.27,0,0.392),(0.09,-0.26,0,0.395),(0.17,-0.12,0,0.510),(0.27,0.16,0,0.690),(0.35,0.36,0,0.735),(0.42,0.58,0,0.755),(0.50,0.86,0,0.770),(0.57,1.05,0,0.785),(0.66,1.14,0,0.790),(0.76,1.24,0,0.760),(0.86,1.20,0,0.500),(0.94,S-0.27,0,0.392)]
-    FEET={'L':[(0.27,0.37,0.62,0.17,0.0,0.16,-20),(0.60,0.70,S,0.20,0.0,0.06,-18)],'R':[(0.40,0.51,0.88,-0.17,0.0,0.10,-24),(0.70,0.79,S,-0.20,0.0,0.05,-16)]}
+    BODY=[(0.0,-0.27,0,0.392),(0.09,-0.26,0,0.395),(0.17,-0.13,0,0.510),(0.27,0.06,0,0.690),(0.35,0.20,0,0.735),(0.42,0.36,0,0.755),(0.50,0.64,0,0.765),(0.57,0.86,0,0.775),(0.63,1.02,0,0.780),(0.69,1.14,0,0.785),(0.77,1.24,0,0.760),(0.86,1.20,0,0.500),(0.94,S-0.27,0,0.392)]
+    FEET={'L':[(0.27,0.37,0.46,0.17,0.0,0.13,-20),(0.545,0.655,S-0.10,0.18,0.0,0.10,-26),(0.80,0.85,S,0.20,0.0,0.03,-10)],'R':[(0.40,0.51,0.76,-0.17,0.0,0.10,-24),(0.665,0.765,S,-0.20,0.0,0.07,-20)]}
     LEAN=[(0.0,80),(0.09,79),(0.17,62),(0.27,40),(0.35,30),(0.42,26),(0.50,26),(0.57,24),(0.66,8),(0.75,14),(0.86,62),(0.94,80)]
     def hands(t,W):
         a=al(t)
-        for sgn,s,c0 in ((1,'L',0.285),(-1,'R',0.335)):
-            sh=PB['upper'+s].head.copy(); wz=lambda q:Vector((0,Y0-(q[0]-W),TZ*0+q[1]))
-            def under(a_,w0=0.0): q=E(a_,-0.02,0.030); b=R(a_); P=wz((q[0]+w0,q[1]+0.012))+xs*sgn*0.27; return P,Vector((0,-math.cos(b),math.sin(b))),Vector((0,math.sin(b)*0.9,0.35+math.cos(b))),Vector((sgn*0.35,0.9,-0.35))      # fingers under the tread, palm up
-            def push(a_): b=R(a_); q=E(a_,0.17,0.030); n=Vector((0,math.sin(b),-math.cos(b))); u=Vector((0,math.cos(b),math.sin(b))); return wz(q)+xs*sgn*0.23-u*0.09,Vector((-sgn*0.15,u.y,u.z)),-n,Vector((sgn*0.7,0.5,-0.8))
-            def free(): return sh+Vector((sgn*0.06,-0.16,-0.42)),Vector((0,-0.7,-0.7)),Vector((-sgn,0,0)),Vector((sgn*0.5,0.9,-0.2))
-            def mix(A,B,u): return tuple(x.lerp(y,u) for x,y in zip(A,B))
-            v=smooth(max(0.0,min(1.0,(t-c0)/0.075))); fr=smooth(max(0.0,min(1.0,(t-0.575)/0.09))); gb=smooth(max(0.0,min(1.0,(t-0.80)/0.12)))
-            H=under(a) if v<=0 else (mix(under(min(a,60)),push(a),v) if v<1 else push(min(a,101)))
-            if 0<v<1: H=(H[0]+Vector((0,0.10*math.sin(math.pi*v),0)),)+H[1:]
-            if fr>0: H=mix(H,free(),fr)
-            if gb>0: H=mix(free(),under(0.0,S),gb)
-            P,fd,pn,po=H; d=P-sh; P=sh+d*min(1.0,0.515/d.length); arm(s,sgn,P,po,pn,curl=FLAT,grab=False); _orient(s,fd,pn)
+        for sgn,s,c0 in ((1,'L',0.270),(-1,'R',0.335)):
+            sh=PB['upper'+s].head.copy(); wz=lambda q,w0=0.0:Vector((0,Y0-(q[0]+w0-W),TZ*0+q[1]))
+            def grip(g,a_,w0=0.0,rel=0.0):
+                """palm on the tyre: g=0 under the rounded lower edge, fingers toward the far side; g=1 higher on the face, fingers up; between them the hand opens outward and turns about the palm while the elbow drops under it"""
+                b=R(a_); no=Vector((0,math.sin(b),-math.cos(b))); eo=Vector((0,math.cos(b),math.sin(b))); dl=R(48*(1-g)); n=no*math.cos(dl)+eo*math.sin(dl); rho=0.075; P=(wz(E(a_,rho),w0)-no*rho+n*rho)*(1-g)+wz(E(a_,0.20),w0)*g+xs*sgn*(0.27-0.04*g); f1=-eo; f1=(f1-n*f1.dot(n)).normalized(); m=n.cross(f1); q=1 if m.x*sgn>0 else -1; f=Matrix.Rotation(q*math.pi*g,3,n)@f1; P2=P+n*(0.055*math.sin(math.pi*g)+rel)
+                _shape_hand(s,sgn,P2,n,f,tuple(-f*0.9*(1-math.sin(math.pi*g))+Vector((0,0,-0.9))*math.sin(math.pi*g)+n*0.55+xs*sgn*0.30),lambda v:(v-P2).dot(n))
+            def free(): arm(s,sgn,sh+Vector((sgn*0.08,-0.16,-0.42)),(sgn*0.5,0.9,-0.2),(-sgn,0,0),curl=(0.25,0.3,0.25),grab=False); _orient(s,Vector((0,-0.55,-0.85)),Vector((-sgn,0,0)))
+            g=smooth(max(0.0,min(1.0,(t-c0)/0.085))); fr=max(0.0,min(1.0,(t-0.570)/0.10)); gb=max(0.0,min(1.0,(t-0.79)/0.12))
+            if gb>0: _mixarm(s,sgn,free,lambda:grip(0.0,0.0,S),gb,(sgn*0.05,0.03,0))
+            elif fr>0: _mixarm(s,sgn,lambda:grip(1.0,min(a,99)),free,fr)
+            else: grip(g,a)
+            d=PB['hand'+s].head-sh
             if OPT.get('gdbg'): print('TF %.3f %s d %.3f a %.0f'%(t,s,d.length,a))
     def extra(t,W):
         a=al(t); w,z=mid(a); ty.location=(0,Y0-(w-W),z+0.002); ty.rotation_euler=(R(a),0,0)
@@ -175,7 +175,7 @@ def _open_palm(two):
         d=P-sm; return sm+d*min(1.0,(0.555 if two else 0.570)/d.length)
     def palm_c(t):
         sm=_shmid(); X=0.0 if two else PB['upperL'].head.x-0.035; y=_cr1([(TB,-0.265),(0.42,-0.255),(0.50,-0.26),(TD,-0.33)],t); z=_cr1([(TB,-0.075),(0.42,-0.145),(0.50,-0.125),(TD,-0.01)],t); return Vector((X,sm.y+y,sm.z+z+(0.0 if two else 0.03)))
-    def cap(s): _,_,pn=hand_frame(s); return PB['hand'+s].head-PB['upper'+s].head,(PB['hand'+s].tail-PB['hand'+s].head).normalized(),pn.copy(),(PB['fore1'+s].head-(PB['upper'+s].head+PB['hand'+s].head)/2).normalized()
+    def cap(s): _,_,pn=hand_frame(s); return PB['hand'+s].head-PB['upper'+s].head,(PB['hand'+s].tail-PB['hand'+s].head).normalized(),pn.copy(),(PB['fore1'+s].head-(PB['upper'+s].head+PB['hand'+s].head)/2).normalized(),PB['hand'+s].matrix.to_quaternion()
     def handle(H):
         for s,sgn in SD: d=H-PB['upper'+s].head; arm(s,sgn,H+(xs*sgn*0.040 if two else Vector((0,0,0))),(sgn*0.7,0.55,-0.45),(0,0.8,-0.5) if d.z>-0.45 else (0,1,-0.15),bar=(1,0,0),curl=CURL_RING)
         return {s:cap(s) for s,_ in SD}
@@ -184,7 +184,9 @@ def _open_palm(two):
         return {s:cap(s) for s,_ in SD}
     def mix(A,B,k,out):
         cu=tuple(a+(b-a)*k for a,b in zip(*((CURL_RING,FLAT) if out>0 else (FLAT,CURL_RING))))
-        for s,sgn in SD: a,b=A[s],B[s]; w=smooth(k); P=PB['upper'+s].head+a[0].lerp(b[0],w)+Vector((sgn*0.085*math.sin(math.pi*k),0,0)); arm(s,sgn,P,a[3].lerp(b[3],w),a[2].lerp(b[2],w),curl=cu,grab=False); _orient(s,a[1].lerp(b[1],w),a[2].lerp(b[2],w))
+        for s,sgn in SD:
+            a,b=A[s],B[s]; w=smooth(k); P=PB['upper'+s].head+a[0].lerp(b[0],w)+Vector((sgn*0.085*math.sin(math.pi*k),0,0)); arm(s,sgn,P,a[3].lerp(b[3],w),(-sgn,0,0),curl=cu,grab=False)
+            f_=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); _orient(s,f_,Vector((-sgn,0,0))); q=PB['hand'+s].matrix.to_quaternion(); q=a[4].slerp(q,w).slerp(q.slerp(b[4],w),w); pb=PB['hand'+s]; pb.matrix=Matrix.Translation(pb.head)@q.to_matrix().to_4x4(); upd()      # over the palm-in position: a forearm turns through the thumb-up hand, never the other way round
     C_={}
     def pose(p):
         t=p%1.0

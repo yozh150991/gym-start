@@ -94,6 +94,7 @@ def collide(tag, tol=None):
             out.append('ARM %s inside %-10s: %5d verts, max %4.0f mm  [%s]' % (sd, pn, bad.sum(), dep[bad].max(), top(ci[bad])))
     # ---- body below the floor (a mat is only 12 mm thick, so a limb pushed deeper is not inside any object and went unreported)
     lowv = (co[:, 2] < -0.004) & (~C['core'])
+    if OPT.get('feetz'): print('FEETZ', tag, {k: round(float(co[(C['foot'] > 0.3) & (C['side'] == v), 2].min()) * 1000) for k, v in (('L', 1), ('R', -1))})      # lowest point of each foot, mm above the floor
     if lowv.sum() >= 4:
         hz_ = co[(C['hand'] > 0.3), 2].min() * 1000; fz_ = co[(C['foot'] > 0.3), 2].min() * 1000; oz_ = co[(C['hand'] <= 0.3) & (C['foot'] <= 0.3) & (~C['core']), 2].min() * 1000
         out.append('FLOOR body below the floor: %5d verts, min %4.0f mm (hands %.0f, feet %.0f, rest %.0f)  [%s]' % (lowv.sum(), co[lowv, 2].min() * 1000, hz_, fz_, oz_, top(np.where(lowv)[0])))

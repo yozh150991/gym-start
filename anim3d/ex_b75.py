@@ -1,12 +1,13 @@
 # batch 76: explosive push-ups (clock, drop, incline depth jump, over a kettlebell), muscle-ups on rings (strict, kipping), rope climb, London bridges.
 STEPM=mat('stepm',(0.10,0.11,0.12),0.6); ROPEM=mat('ropem',(0.50,0.38,0.22),0.9); PUP=(('pectoralis major','triceps brachii'),('clavicular part of&deltoid','anconeus','serratus anterior','rectus abdominis'))
 
-def _pu_pose(z,yaw=0.0,piv=None,toe=0.046,TY=None,lo=38,hi=102,roll=0.0):
-    """straight body on the toes with the shoulders at height z (pitch is solved), then turned by yaw degrees about the vertical through piv (default: between the toes)"""
+def _pu_pose(z,yaw=0.0,piv=None,toe=0.046,TY=None,lo=38,hi=102,lift=0.0):
+    """straight body on the toes with the shoulders at height z (pitch is solved), then turned by yaw degrees about the vertical through piv (default: between the toes); lift > 0 raises the left shoulder by turning the trunk (deg)"""
     TY=Y0+0.62 if TY is None else TY; o=OPT.get('toe_z'); OPT['toe_z']=toe; _bisect(_pu_body(TY),R(lo),R(hi),z)
     if o is None: OPT.pop('toe_z')
     else: OPT['toe_z']=o
-    if yaw or roll:
+    if lift: [rot(b,R(-lift/4),'Y') for b in ('spine1','spine2','spine3','chest')]
+    if yaw:
         pv=Vector(piv or (0,TY,0)); P=PB['pelvis'].head.copy(); rot('pelvis',R(yaw),'Z'); move('pelvis',pv+Matrix.Rotation(R(yaw),3,'Z')@(P-pv))
     upd()
 def _pu_palm(s,sgn,q,yaw=0.0,z0=0.012,hd=0.05,pole=(0.55,1.0,0.35)):
@@ -38,11 +39,11 @@ def drop_push():
         if 'bx' not in C_:
             C_['bx']=1
             for sx in (1,-1): b=_pbox(H,0.36,0.42); b.location=(sx*0.575,C_['YB']+0.0,0)
-        t=p%1.0; z=_wrapk([(0.0,0.690),(0.08,0.690),(0.15,0.655),(0.205,0.712),(0.235,0.698),(0.262,0.635),(0.285,0.540),(0.37,0.275),(0.42,0.285),(0.54,0.525),(0.60,0.530),(0.70,0.580),(0.82,0.655),(0.90,0.690)],t); _pu_pose(z,toe=0.046)
-        for sgn,s,b0 in ((1,'L',0.60),(-1,'R',0.75)):
+        t=p%1.0; z=_wrapk([(0.0,0.690),(0.08,0.690),(0.15,0.655),(0.205,0.712),(0.235,0.698),(0.262,0.635),(0.285,0.540),(0.37,0.275),(0.42,0.285),(0.53,0.525),(0.58,0.530),(0.69,0.598),(0.77,0.606),(0.88,0.680),(0.94,0.690)],t); lf=_keys([(0.0,0.0),(0.54,0.0),(0.70,23.0),(0.775,23.0),(0.90,0.0),(1.0,0.0)],t); _pu_pose(z,toe=0.046,lift=lf)
+        for sgn,s,b0 in ((1,'L',0.58),(-1,'R',0.775)):
             A=Vector((sgn*0.47,C_['YB'],H)); B=Vector((sgn*0.21,C_['YF'],0.0))
             if t<0.42: v=max(0.0,min(1.0,(t-0.205)/0.080)); q=A.lerp(B,1-(1-v)**1.6); hz=H*(1-smooth(max(0.0,(v-0.25)/0.75)))+0.10*math.sin(math.pi*v)**0.8*(1-v)
-            else: v=max(0.0,min(1.0,(t-b0)/0.13)); w=smooth(v); q=B.lerp(A,smooth(max(0.0,(v-0.12)/0.88))); hz=H*smooth(min(1.0,v/0.60))+0.07*math.sin(math.pi*v)
+            else: v=max(0.0,min(1.0,(t-b0)/0.115)); w=smooth(v); q=B.lerp(A,smooth(max(0.0,(v-0.12)/0.88))); hz=H*smooth(min(1.0,v/0.60))+0.07*math.sin(math.pi*v)
             _pu_palm(s,sgn,q,0.0,hz,pole=(0.30,1.0,0.35))
         if OPT.get('gdbg'): print('DP %.3f z %.3f'%(t,z))
         return {}
@@ -55,10 +56,10 @@ def incline_push_up_depth_jump():
     def pose(p):
         if 'HY' not in C_:
             _pu_pose(0.53,toe=FB+0.046); C_['HY']=_shmid().y-0.01
-            for sx in (1,-1): box('stp',(sx*0.565,C_['HY']-0.02,H/2),(0.36,0.98,H),STEPM,bev=0.02); box('stt',(sx*0.565,C_['HY']-0.02,H+0.001),(0.31,0.92,0.004),RUB,bev=0.001)
-        t=p%1.0; z=_wrapk([(0.0,0.530),(0.05,0.525),(0.15,0.265),(0.235,0.545),(0.262,0.625),(0.290,0.660),(0.312,0.640),(0.335,0.590),(0.41,0.445),(0.50,0.620),(0.56,0.620),(0.645,0.380),(0.725,0.630),(0.748,0.668),(0.768,0.680),(0.790,0.650),(0.818,0.535),(0.88,0.375),(0.96,0.525)],t); _pu_pose(z,toe=FB+0.046)
+            for sx in (1,-1): box('stp',(sx*0.470,C_['HY']-0.02,H/2),(0.36,0.98,H),STEPM,bev=0.02); box('stt',(sx*0.470,C_['HY']-0.02,H+0.001),(0.31,0.92,0.004),RUB,bev=0.001)
+        t=p%1.0; z=_wrapk([(0.0,0.530),(0.05,0.525),(0.15,0.265),(0.235,0.545),(0.262,0.625),(0.290,0.660),(0.312,0.640),(0.335,0.590),(0.41,0.445),(0.50,0.605),(0.56,0.605),(0.645,0.380),(0.725,0.630),(0.748,0.668),(0.768,0.680),(0.790,0.650),(0.818,0.535),(0.88,0.375),(0.96,0.525)],t); _pu_pose(z,toe=FB+0.046)
         for sgn,s in ((1,'L'),(-1,'R')):
-            A=Vector((sgn*0.22,C_['HY'],0)); B=Vector((sgn*0.47,C_['HY'],0))
+            A=Vector((sgn*0.215,C_['HY'],0)); B=Vector((sgn*0.375,C_['HY'],0))
             if t<0.5: v=max(0.0,min(1.0,(t-0.235)/0.100)); q=A.lerp(B,smooth(max(0.0,(v-0.08)/0.92))); hz=H*smooth(min(1.0,v/0.50))+0.10*math.sin(math.pi*v)
             else: v=max(0.0,min(1.0,(t-0.725)/0.093)); q=B.lerp(A,smooth(min(1.0,v/0.90))); hz=H*(1-smooth(max(0.0,(v-0.45)/0.55)))+0.09*math.sin(math.pi*v)
             _pu_palm(s,sgn,q,0.0,hz,pole=(0.35,1.0,0.35))
@@ -90,12 +91,12 @@ def _rings(HB,YB,GX,top=4.6):
     """two gymnastic rings on straps; put(tilt, shift) sets the outward tilt in degrees"""
     RR=0.09; ob={}
     for sx in (1,-1): ob[sx]=(_torus('ring',(0,0,0),(0,1,0),RR,0.014,WOOD),beam('rgs',(0,0,0),(0,0,1),0.010,CAB),box('rgb',(0,0,0),(0.014,0.045,0.03),STEEL,None,0.002))
-    def put(tl,ba=0.0):
+    def put(tl,ba=0.0,gx=None):
         a=R(tl)
         for sx,(rg,st,bk) in ob.items():
-            b=_rbar(sx,ba); o=Vector((sx,0,0)); o=(o-b*o.dot(b)); o=o.normalized() if o.length>0.05 else Vector((0,1,0)); u=(o*math.sin(a)+Vector((0,0,1))*math.cos(a)).normalized(); G=Vector((sx*GX,YB,HB)); rg.location=G+u*RR; rg.rotation_euler=b.cross(u).to_track_quat('Z','Y').to_euler(); T=G+u*(2*RR+0.008); E=Vector((sx*0.285,YB,top)); setbeam(st,T,E,up=(1,0,0)); bk.location=T.lerp(E,0.10/(E-T).length)
+            b=_rbar(sx,ba); o=Vector((sx,0,0)); o=(o-b*o.dot(b)); o=o.normalized() if o.length>0.05 else Vector((0,1,0)); u=(o*math.sin(a)+Vector((0,0,1))*math.cos(a)).normalized(); G=Vector((sx*(gx or GX),YB,HB)); rg.location=G+u*RR; rg.rotation_euler=b.cross(u).to_track_quat('Z','Y').to_euler(); T=G+u*(2*RR+0.008); E=Vector((sx*0.285,YB,top)); setbeam(st,T,E,up=(1,0,0)); bk.location=T.lerp(E,0.10/(E-T).length)
     return put
-def _ring_up(K,LG,cyc,HB,cam,TI,BA):
+def _ring_up(K,LG,cyc,HB,cam,TI,BA,wide=0.085):
     """K = keys (t, shoulders behind the grip, above the grip, trunk lean, elbow pole x y z); LG = keys (t, thigh angle forward, knee bend); TI = keys of the ring tilt"""
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); GX=0.252; YB=Y0-0.05; put=_rings(HB,YB,GX)
     f=lambda i,t:(_wrapk([(k[0],k[i]) for k in K],t) if cyc else _cr1([(k[0],k[i]) for k in K],t)); fl=lambda i,t:(_wrapk([(k[0],k[i]) for k in LG],t) if cyc else _cr1([(k[0],k[i]) for k in LG],t)); ft=lambda t:(_wrapk(TI,t) if cyc else _cr1(TI,t)); fb=lambda t:(_wrapk(BA,t) if cyc else _cr1(BA,t))
@@ -105,11 +106,13 @@ def _ring_up(K,LG,cyc,HB,cam,TI,BA):
         upd(); m=_shmid(); P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,YB+dy-m.y,HB+dz-m.z)))
         for sgn,s in ((1,'L'),(-1,'R')): a=R(ta-ln); aim('thigh'+s,(sgn*0.05,-math.sin(a),-math.cos(a))); b=a-R(kb_); aim('shin'+s,(-sgn*0.01,-math.sin(b),-math.cos(b))); aim('foot'+s,(0,-math.sin(b+0.75),-math.cos(b+0.75)))
         upd(); g={}
-        ba=fb(t); cb,sb=math.cos(R(ba)),math.sin(R(ba))
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,(sgn*GX,YB,HB),(sgn*pl[0],pl[1],pl[2]),(-sgn*cb,OPT.get('mu_py',0.0)*sb,-sb),bar=_rbar(sgn,ba))
+        ba=fb(t); gx=GX+wide*max(0.0,math.sin(R(ba)))**1.2      # the rings are pushed apart while the shoulders pass between them
+        for sgn,s in ((1,'L'),(-1,'R')):
+            H=(sgn*gx,YB,HB); b0=_rbar(sgn,ba); ax=b0; pn=Vector((-sgn,0,0))
+            for _ in range(3): g[s]=arm(s,sgn,H,(sgn*pl[0],pl[1],pl[2]),tuple(pn),bar=tuple(ax)); fd=(PB['hand'+s].head-PB['fore1'+s].head).normalized(); ax=b0-fd*b0.dot(fd); ax=(ax.normalized() if ax.length>0.2 else b0); pn=fd.cross(ax)*sgn
         if OPT.get('gdbg'): print('RU %.3f'%t,'d',round((PB['upperL'].head-Vector((GX,YB,HB))).length,3),'el',tuple(round(x,3) for x in PB['fore1L'].head),'foot z',round(PB['footL'].tail.z,3))
-        return dict(g=g,t=t)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:put(ft(st_['t']),fb(st_['t'])),cam=cam)
+        return dict(g=g,t=t,gx=gx)
+    return dict(F=0.0,pose=pose,update=lambda st_,p:put(ft(st_['t']),fb(st_['t']),st_['gx']),cam=cam)
 def _cr1(K,t):
     """monotone smooth keys on 0..1, flat at both ends"""
     t=max(K[0][0],min(K[-1][0],t)); i=max(j for j in range(len(K)-1) if K[j][0]<=t+1e-9); s=lambda j:(K[j+1][1]-K[j][1])/(K[j+1][0]-K[j][0])
@@ -122,12 +125,12 @@ MUP=(('latissimus dorsi','teres major'),('biceps brachii','brachialis','rectus a
 def muscle_up():
     # Muscle_Up: false grip on the rings; pull to the chest with the elbows down, roll the shoulders forward over the rings with the elbows going back, press out of the dip; lower the same way
     activate(*MUP)
-    return _ring_up([(0.0,0.01,-0.575,2,0.35,-1.0,-0.5),(0.20,0.07,-0.42,-6,0.55,-0.75,-0.9),(0.38,0.20,-0.14,-12,0.65,0.1,-1.0),(0.49,0.235,0.03,-4,0.55,0.6,-0.8),(0.57,0.17,0.18,12,0.42,1.0,-0.45),(0.65,0.04,0.258,23,0.32,1.0,-0.20),(0.74,-0.08,0.275,27,0.25,1.0,-0.05),(0.87,-0.05,0.45,14,0.18,1.0,-0.10),(1.0,-0.01,0.560,5,0.15,1.0,-0.15)],[(0.0,6,28),(0.40,16,30),(0.63,38,52),(0.80,20,38),(1.0,6,24)],False,2.09,tuple(OPT.get('mu_cam',((3.45,Y0-2.55,2.10),(0.0,Y0+0.0,1.76),30))),[(0.0,4),(0.42,6),(0.65,20),(0.77,37),(1.0,39)],[(0.0,0),(0.25,18),(0.42,72),(0.62,78),(0.76,50),(1.0,12)])
+    return _ring_up([(0.0,0.01,-0.575,2,0.35,-1.0,-0.5),(0.20,0.07,-0.42,-6,0.55,-0.75,-0.9),(0.38,0.20,-0.14,-12,0.65,0.1,-1.0),(0.49,0.235,0.03,-4,0.55,0.6,-0.8),(0.57,0.17,0.18,12,0.42,1.0,-0.45),(0.65,0.04,0.258,23,0.32,1.0,-0.20),(0.74,-0.08,0.275,27,0.25,1.0,-0.05),(0.87,-0.05,0.45,14,0.18,1.0,-0.10),(1.0,-0.01,0.560,5,0.15,1.0,-0.15)],[(0.0,6,28),(0.40,16,30),(0.63,38,52),(0.80,20,38),(1.0,6,24)],False,2.09,tuple(OPT.get('mu_cam',((3.45,Y0-2.55,2.10),(0.0,Y0+0.0,1.76),30))),[(0.0,4),(0.42,6),(0.65,20),(0.77,37),(1.0,39)],[(0.0,0),(0.25,14),(0.42,55),(0.56,85),(0.70,128),(0.84,162),(1.0,176)])
 @ex
 def kipping_muscle_up():
     # Kipping_Muscle_Up: swing the legs back into an arch, swing them forward and up, pull the chest to the rings with the hips high, sit up over the rings and press out; drop back into the next swing
     activate(*MUP)
-    return _ring_up([(0.0,0.02,-0.575,0,0.35,-1.0,-0.5),(0.10,-0.13,-0.560,9,0.35,-1.0,-0.5),(0.20,-0.08,-0.565,6,0.35,-1.0,-0.5),(0.29,0.16,-0.500,-22,0.45,-0.85,-0.8),(0.37,0.26,-0.240,-38,0.65,-0.1,-1.0),(0.425,0.24,0.02,-20,0.55,0.6,-0.8),(0.465,0.17,0.18,4,0.42,1.0,-0.45),(0.505,0.03,0.258,20,0.32,1.0,-0.20),(0.55,-0.07,0.275,26,0.25,1.0,-0.05),(0.63,-0.03,0.50,9,0.17,1.0,-0.12),(0.67,-0.01,0.560,5,0.15,1.0,-0.15),(0.73,-0.01,0.560,5,0.15,1.0,-0.15),(0.785,-0.07,0.27,24,0.25,1.0,-0.05),(0.820,0.04,0.258,18,0.32,1.0,-0.20),(0.852,0.17,0.18,4,0.42,1.0,-0.45),(0.884,0.24,0.01,-10,0.55,0.6,-0.8),(0.915,0.22,-0.19,-14,0.65,-0.1,-1.0),(0.955,0.07,-0.49,-5,0.40,-0.9,-0.6)],[(0.0,4,30),(0.10,-20,48),(0.18,-12,44),(0.28,52,26),(0.36,78,34),(0.44,66,50),(0.52,42,56),(0.63,14,34),(0.75,8,26),(0.84,22,36),(0.94,8,30)],True,2.09,tuple(OPT.get('mu_cam',((3.45,Y0-2.55,2.10),(0.0,Y0+0.05,1.76),29))),[(0.0,4),(0.42,6),(0.515,20),(0.58,37),(0.66,39),(0.74,39),(0.79,36),(0.83,20),(0.88,6)],[(0.0,0),(0.28,12),(0.40,68),(0.52,78),(0.59,42),(0.67,12),(0.73,12),(0.78,45),(0.83,78),(0.90,66),(0.96,12)])
+    return _ring_up([(0.0,0.02,-0.575,0,0.35,-1.0,-0.5),(0.10,-0.13,-0.560,9,0.35,-1.0,-0.5),(0.20,-0.08,-0.565,6,0.35,-1.0,-0.5),(0.29,0.16,-0.500,-22,0.45,-0.85,-0.8),(0.37,0.26,-0.240,-38,0.65,-0.1,-1.0),(0.425,0.24,0.02,-20,0.55,0.6,-0.8),(0.465,0.17,0.18,4,0.42,1.0,-0.45),(0.505,0.03,0.258,20,0.32,1.0,-0.20),(0.55,-0.07,0.275,26,0.25,1.0,-0.05),(0.63,-0.03,0.50,9,0.17,1.0,-0.12),(0.67,-0.01,0.560,5,0.15,1.0,-0.15),(0.73,-0.01,0.560,5,0.15,1.0,-0.15),(0.785,-0.07,0.27,24,0.25,1.0,-0.05),(0.820,0.04,0.258,18,0.32,1.0,-0.20),(0.852,0.17,0.18,4,0.42,1.0,-0.45),(0.884,0.24,0.01,-10,0.55,0.6,-0.8),(0.915,0.22,-0.19,-14,0.65,-0.1,-1.0),(0.955,0.07,-0.49,-5,0.40,-0.9,-0.6)],[(0.0,4,30),(0.10,-20,48),(0.18,-12,44),(0.28,52,26),(0.36,78,34),(0.44,66,50),(0.52,42,56),(0.63,14,34),(0.75,8,26),(0.84,22,36),(0.94,8,30)],True,2.09,tuple(OPT.get('mu_cam',((3.45,Y0-2.55,2.10),(0.0,Y0+0.05,1.76),29))),[(0.0,4),(0.42,6),(0.515,20),(0.58,37),(0.66,39),(0.74,39),(0.79,36),(0.83,20),(0.88,6)],[(0.0,0),(0.28,8),(0.39,45),(0.46,85),(0.52,125),(0.60,165),(0.67,176),(0.73,176),(0.78,150),(0.83,115),(0.87,80),(0.92,40),(0.97,3)])
 
 def _rope3(name,P,r=0.0185,pitch=0.085):
     """three-strand twisted rope along the polyline P (list of Vectors, dense); returns the objects and a function that sets a new line"""
@@ -189,7 +192,10 @@ def london_bridges():
         if OPT.get('gdbg'): print('LB %.3f ph %.1f'%(p,ph),{s:round(hs[s],2) for s in hs},[(s,round((PB['hand'+s].head-PB['upper'+s].head).length,3)) for s in 'LR'],'head z',round(PB['head'].tail.z,2))
         return dict(g=g,u=u,e=max(hs.values()),ph=ph)
     def update(st_,p):
-        E=A+st_['u']*(st_['e']+0.06); q=st_['ph']/PHM; X=-0.30*smooth(min(1.0,q*1.6)); y=E.y+0.02; Z=E.z; L=[A,E,E+Vector((X*0.35,0.02,-0.05)),E+Vector((X*0.85,0.03,-0.13)),E+Vector((X,0.03,-0.26))]; B=L[-1]; L.append(Vector((B.x,B.y,0.05))); L.append(Vector((B.x-0.05,B.y-0.05,0.02))); L.append(Vector((B.x-0.30,B.y-0.12,0.02))); put(L)
+        E=A+st_['u']*(st_['e']+0.06); q=smooth(max(0.0,min(1.0,(st_['ph']-3.0)/34.0))); r=0.0185; top=Vector((0.0,YB+0.004,HB+0.014+r)); V=Vector((E.x,E.y-0.004,top.z)); B=V.lerp(top,q); sag=0.10*q      # standing: the tail hangs in front of the bar; leaning back: it runs along the body and over the bar between the feet
+        L=[A,E]+[E.lerp(B,k/8)+Vector((0,0,-sag*4*(k/8)*(1-k/8)*(0.35+0.65*q))) for k in range(1,9)]; F0=Vector((B.x,min(B.y,YB-0.014-r-0.004) if q>0.05 else B.y,B.z)); K=B.lerp(Vector((B.x,YB-0.014-r,HB)),q); L+=[K,Vector((K.x,K.y-0.01,HB-0.25)),Vector((K.x,K.y-0.02,0.10)),Vector((K.x+0.01,K.y-0.05,0.03)),Vector((K.x+0.05,K.y-0.10,0.02))]; use=sum((b-a).length for a,b in zip(L,L[1:])); lf=max(0.05,4.25-use); a0=L[-1]
+        for k in range(1,15): g=k/14*lf; w=g/0.16; L.append(a0+Vector((0.16*math.sin(w)+0.05*g,-0.16*(1-math.cos(w))*0.9,0.0)) if False else a0+Vector((min(g,0.55),-0.05*math.sin(g*9.0),0.0)) if g<0.55 else a0+Vector((0.55+0.10*math.sin((g-0.55)/0.10),-0.10*(1-math.cos((g-0.55)/0.10)),0.0)))
+        put(L)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('lb_cam',((3.65,Y0-1.55,1.95),(0.0,Y0+0.42,1.52),27))))
 
 @ex
@@ -206,7 +212,7 @@ def heavy_bag_thrust():
         for b in ('spine1','spine2','spine3','chest'): rot(b,R(-0.65*tw/4),(PB[b].tail-PB[b].head).normalized())
         rot('neck',R(0.8*tw),'Z'); rot('neck',R(-6),'X'); upd(); hl=dr*24
         leg('R',-1,(-0.15,Y0-0.15,0.071),(-0.25,-1,0.1),(-0.10,-0.93,-0.36)); _ball_leg('L',1,(0.17,Y0+0.36,BZ0+0.002),-10-hl,x_out=0.30,pole=(0.4,-1,0.1),toe=(0.30,-1,0))
-        upd(); air=max(0.0,th-16.5)/19.5; ct=min(th,16.5); C,n=pt(ct); C=C+Vector((0,0.05*math.sin(math.pi*min(1.0,air)*0.5),0.0)); W=C+n*0.05+Vector((0,0,-0.07)); _flat_palm('L',1,W,Vector((0.12,-0.10,1)).normalized(),-n,lambda v:(v-C).dot(n)-0.004,(0.75,0.6,-0.75),(0,-1,0.35),bar=(1,0,0))
+        upd(); air=smooth(max(0.0,min(1.0,(th-10)/26.0))); ct=th if th<10 else 10+7.0*(1-math.exp(-(th-10)/7.0)); C,n=pt(ct); C=C+Vector((0,0.05*air,0.0)); W=C+n*0.05+Vector((0,0,-0.07)); _flat_palm('L',1,W,Vector((0.12,-0.10,1)).normalized(),-n,lambda v:(v-C).dot(n)-0.004,(0.75,0.6,-0.75),(0,-1,0.35),bar=(1,0,0))
         sh=PB['upperR'].head.copy(); k=(tw+24)/50; arm('R',-1,sh+Vector((-0.05-0.05*k,-0.30+0.20*k,-0.20-0.06*k)),(-0.55,0.9,-0.8),(1,0,0),grab=False)
         if OPT.get('gdbg'): print('HB %.3f th %.1f'%(t,th),'arm',round((PB['handL'].head-PB['upperL'].head).length,3),[(s,round((PB['foot'+s].head-PB['thigh'+s].head).length,3)) for s in 'LR'])
         return dict(th=th)
