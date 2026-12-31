@@ -556,3 +556,8 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 - `fxb`: atlas_stone_trainer, cable_judo_flip, keg_load, sandbag_load, log_lift, circus_bell, muscle_up, kipping_muscle_up, drop_push, incline_push_up_depth_jump, london_bridges, heavy_bag_thrust, turkish_get_up_lunge, turkish_get_up_squat, tire_flip, linear_3_part_start, open_palm_kettlebell_clean, one_arm_open_palm_kettlebell_clean.
 Після них — партії 78 і 79 (партнерські розтяжки), це останні вправи без анімації.
 - `fxc` (ривки, знайдені аудитом усієї бази): triceps_stretch, isometric_neck_sides, sledgehammer_swings, on_your_back_quad_stretch, dumbbell_clean, medicine_ball_chest_pass, kneeling_chest_push, 7 ривків штанги, power_stairs, clean_and_press, clean_and_jerk, ankle_on_the_knee, spider_crawl, one_arm_kettlebell_jerk, plyo_kettlebell_pushups, smith_hang_power_clean, push_up_to_side_plank. Рендериться після партій 78 і 79.
+
+## 31.12 — огляд 10 зауважень
+- Черга `fxe` (виправлення за відгуком): kipping_muscle_up, worlds_greatest_stretch, supine_one_arm_throw, smr_brachialis, plate_hand_squeeze, drop_push, turkish_get_up_lunge, tire_flip, open_palm_kettlebell_clean, one_arm_open_palm_kettlebell_clean (усі в застосунку, anim-v123), далі turkish_get_up_squat.
+- Черга `fxf` (перекид скінінгу, знайдений скануванням): sled_overhead_triceps_extension, rocket_jump, upward_stretch, groin_and_back_stretch, frog_hops, standing_overhead_bb_tri_ext, standing_low_pulley_one_arm_tri_ext, standing_db_tri_ext, speed_band_overhead_triceps, seated_triceps_press, one_arm_db_tri_ext.
+- Після партій 78–79 і `fxc`: перерендерити останні 18% кадрів у вправах `cycle`, зроблених до 31.12.

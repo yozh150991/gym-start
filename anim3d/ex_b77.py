@@ -153,14 +153,14 @@ def _overhead_arm(YH,elev,fl,ret,Pyaw=0.0):
     """sitting, legs apart, right hand on the floor beside the hip, the left arm up with the elbow bent and the hand behind the neck"""
     _sit(YH,2,2,z=0.137); rot('spine2',R(-2-ret*0.3),'Y'); rot('spine3',R(-2-ret*0.4),'Y'); rot('neck',R(3+ret*0.5),'Y'); _legs_out(0.32); _clav('L',1,2,20)
     sR=PB['upperR'].head.copy(); w=Vector((-0.30,YH+0.03,0.045)); d=w-sR; w=sR+d*min(1.0,0.508/d.length); _palms_mat('R',-1,w,hd=(-0.8,-0.6,0),pole=(0.6,0.9,0.1))
-    sh=PB['upperL'].head.copy(); a=R(elev); u=Vector((math.sin(a)*0.92,-0.10+0.004*ret*6,-math.cos(a))).normalized(); k=R(fl); bk=Vector((-0.42,0.90,0)); bk=(bk-u*bk.dot(u)).normalized(); f=(u*math.cos(k)+bk*math.sin(k)).normalized(); lu=PB['upperL'].bone.length; lf=(PB['fore3L'].bone.tail_local-PB['fore1L'].bone.head_local).length; E=sh+u*lu; W=E+f*lf
+    sh=PB['upperL'].head.copy(); a=R(elev); u=Vector((math.sin(a)*0.92,OPT.get('oa_f',-0.36)+0.004*ret*6,-math.cos(a))).normalized(); k=R(fl); bk=Vector((OPT.get('oa_b',-0.80),0.90,0)); bk=(bk-u*bk.dot(u)).normalized(); f=(u*math.cos(k)+bk*math.sin(k)).normalized(); lu=PB['upperL'].bone.length; lf=(PB['fore3L'].bone.tail_local-PB['fore1L'].bone.head_local).length; E=sh+u*lu; W=E+f*lf
     arm('L',1,W,tuple(E-(sh+W)/2),(-0.2,-1,0),curl=(0.25,0.35,0.25),grab=False,via=(0.35,-1,0.4)); _orient('L',f,Vector((-0.1,-1,-0.15))); _hook('L',(0.15,0.2,0.15)); return sh,E,W
 @ex
 def overhead_lat_partner():
     # Overhead_Lat: sitting, one arm up with the elbow bent; the partner behind holds the upper arm near the elbow and the wrist and draws the elbow further up and over
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.10; floor_mat(YH-0.15,2.0); _partner(0.10,YH+0.50); activate(('latissimus dorsi left','teres major left'),('long head of triceps brachii left','external oblique left','serratus anterior left','infraspinatus left'))
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.10; floor_mat(YH-0.15,2.0); _partner(0.12,YH+0.465); activate(('latissimus dorsi left','teres major left'),('long head of triceps brachii left','external oblique left','serratus anterior left','infraspinatus left'))
     def pose(p):
-        e=smooth(p); sh,E,W=_overhead_arm(YH,146+22*e,112,10*e)
+        e=smooth(p); sh,E,W=_overhead_arm(YH,140+17*e,112,12*e)
         with _As():
             _half_kneel('R',lean=2,cv=3,front=0.40,wx=0.13,fx=0.21,toe=0.2,nk=14,dy=0.0)
             _clasp('L',1,_pl(sh),_pl(E),0.050,0.86,_pd((0.9,-0.35,0.1)),_pd((-0.1,-0.9,0.35)),(1.0,0.5,-0.4)); _clasp('R',-1,_pl(E),_pl(W),0.032,0.90,_pd((-0.35,0.9,0.1)),_pd((-0.2,0.0,-1.0)),(-1.0,0.4,-0.2))
@@ -171,7 +171,7 @@ def overhead_triceps_partner():
     # Overhead_Triceps: the same position; the partner keeps the elbow in place and presses the wrist down so that the elbow bends further
     OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.10; floor_mat(YH-0.15,2.0); _partner(0.10,YH+0.50); activate(('triceps brachii&left',),('latissimus dorsi left','teres major left'))
     def pose(p):
-        e=smooth(p); sh,E,W=_overhead_arm(YH,160+4*e,96+40*e,4)
+        e=smooth(p); sh,E,W=_overhead_arm(YH,150+4*e,96+40*e,4)
         with _As():
             _half_kneel('R',lean=2,cv=3,front=0.40,wx=0.13,fx=0.21,toe=0.2,nk=14,dy=0.0)
             _clasp('L',1,_pl(sh),_pl(E),0.050,0.86,_pd((0.9,-0.35,0.1)),_pd((-0.1,-0.9,0.35)),(1.0,0.5,-0.4)); _clasp('R',-1,_pl(E),_pl(W),0.032,0.90,_pd((-0.35,0.9,0.1)),_pd((-0.2,0.0,-1.0)),(-1.0,0.4,-0.2))

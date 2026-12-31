@@ -72,9 +72,10 @@ def smr_brachialis():
     OPT.setdefault('pronfix',1); box('mat',(-0.12,Y0-0.05,0.006),(0.90,2.1,0.012),MATM,None,0.003); OPT.setdefault('smr_len',0.34); activate(('brachialis right','lateral head of triceps brachii right','biceps brachii right'),('gluteus medius right','external oblique right')); AY=[None]
     def body(D,h):
         _on_side(Y0+D,h+0.03); rot('pelvis',R(-3),'X'); rot('neck',R(12),'X'); _clav('R',-1,-26,0); upd(); sh=PB['upperR'].head.copy(); arm('R',-1,sh+Vector((-0.115,-0.485,0.015)),(-0.7,0.1,0.35),(0.3,0,1),curl=FLAT,grab=False); _orient('R',(-0.05,-1,0.02),(0.5,0,0.8))
-    def free(D):      # both feet lie on the mat: the height of the ankle follows the small roll of the body
+    def free(D):      # the lower foot lies on the mat: the height of the ankle follows the small roll of the body
         w=max(0.0,min(1.0,(1+D/0.05)/2))
-        for sgn,s,dx,dz in ((1,'L',OPT.get('br_lx',-0.30),0.033-0.034*w),(-1,'R',0.03,0.078-0.028*w)): h=PB['thigh'+s].head.copy(); leg(s,sgn,(dx,Y0-(0.735 if s=='R' else 0.665),dz),(-1,0,0.1),(-0.86,-0.50,-0.02)); aim('toe'+s,(-0.92,-0.38,-0.02))
+        for sgn,s,dx,dz in ((-1,'R',0.03,0.078-0.028*w),): h=PB['thigh'+s].head.copy(); leg(s,sgn,(dx,Y0-0.735,dz),(-1,0,0.1),(-0.86,-0.50,-0.02)); aim('toe'+s,(-0.92,-0.38,-0.02))
+        leg('L',1,(OPT.get('br_lx',-0.40),Y0+OPT.get('br_ly',-0.26),0.012+0.071),(-0.50,-0.15,1.0),(-0.62,-0.68,-0.36)); aim('toeL',(-0.66,-0.74,-0.02))      # the sole of the top leg stands on the mat in front of the hips: this leg pushes the body along the roller and pulls it back
         hp=PB['thighL'].head.copy(); u=(PB['chest'].head-PB['pelvis'].head).normalized(); arm('L',1,hp+u*0.085+Vector((-0.02,0,0.105)),(-0.25,0.35,1),(0,0,-1),curl=FLAT,grab=False); _orient('L',tuple(-u+Vector((-0.12,0,-0.12))),(0,0,-1))
     pose,update=_smr('brachialis',body,(OPT.get('br_x',-0.06),Y0+0.30),free,0.05,half=0.17,soft=0.010); return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('sm_cam',((-2.35,Y0-1.05,1.05),(0.0,Y0+0.02,0.26),37))))
 
@@ -164,6 +165,13 @@ def finger_curls():
         m=(G['L']+G['R'])/2; return dict(g={s:Vector((G[s].x,m.y,m.z)) for s in 'LR'})
     return dict(F=0.0,pose=pose,update=d['update'],cam=tuple(OPT.get('fc_cam',((1.15,Y0-1.65,1.22),(0.05,Y0-0.32,0.66),49))))
 
+def _platepen(s,sgn,c,PR,p):
+    import numpy as _np
+    V=_skin_co(); C=_np.array([c[0],c[1],c[2]-(PR-0.012)]); m=_np.linalg.norm(V-_np.array(c),axis=1)<0.16; X=V[m]-C; x=X[:,0]*sgn; r=_np.hypot(X[:,1],X[:,2]); o={}
+    inside=_np.zeros(len(x)); q=_np.hypot(x,r-(PR-0.012)); inside=_np.maximum(inside,0.012-q); a=(x>-0.046)&(x<-0.032)&(r<PR-0.006); inside=_np.where(a,_np.maximum(inside,_np.minimum(_np.minimum(x+0.046,-0.032-x),PR-0.006-r)),inside); w=(x>-0.042)&(x<-0.002)&(r<PR-0.003)&(r>PR-0.015); inside=_np.where(w,_np.maximum(inside,_np.minimum(PR-0.003-r,r-PR+0.015)),inside)
+    B=[b for b in PB if b.name.endswith(s) and b.name[:4] in('hand','thum','inde','midd','ring','litt')]; W=X+C
+    D=_np.stack([_np.linalg.norm(W-_np.array((b.head+b.tail)/2),axis=1) for b in B],1); k=D.argmin(1)
+    print('PEN %.2f %s'%(p,s),{B[i].name:(int((inside[k==i]>0.001).sum()),round(1000*float(inside[k==i].max()),1)) for i in range(len(B)) if (k==i).any() and (inside[k==i]>0.001).any()})
 @ex
 def plate_hand_squeeze():
     # Standing_Olympic_Plate_Hand_Squeeze: a plate in each hand held by the lip at arm's length, palms in; let the fingers open until they almost let go, then close the hands
@@ -172,10 +180,11 @@ def plate_hand_squeeze():
         k=1-_osc(p); _tall(dz=0.015,wx=0.13); g={}; OPT['breath']=0.0
         for sgn,s in ((1,'L'),(-1,'R')):
             _clav(s,sgn,0,1); upd(); sh=PB['upper'+s].head.copy(); W=sh+Vector((sgn*0.150,-0.02,-0.480)); arm(s,sgn,W,(sgn*0.4,0.9,0),(-sgn,0,0),curl=FLAT,grab=False,bar=(0,-1,0)); _orient(s,Vector((sgn*0.02,-0.02,-1)).normalized(),Vector((-sgn,0,0))); upd()
-            g[s]=_pocket_path('ps',s,sgn,OPT.get('ps_o',(0.05,0.30,0.95)),OPT.get('ps_c',(1.0,1.25,0.80)),0.012,(0,1,0),k); t0=PB['thumb0'+s]; aim('thumb0'+s,(t0.tail-t0.head).normalized()+Vector((-sgn*0.25,-0.2,-0.2))); aim('thumb1'+s,(-sgn*0.30,-0.35,-1)); aim('thumb2'+s,(-sgn*0.15,0.10,-1))
+            g[s]=_pocket_path('ps',s,sgn,OPT.get('ps_o',(0.05,0.30,0.95)),OPT.get('ps_c',(0.64,1.02,0.85)),0.0138,(0,1,0),k); TH_=OPT.get('ps_t',((0.10,-0.90,-0.40),(0.25,-0.90,-0.35),(0.20,-0.85,-0.50))); [aim('thumb%d'%q_+s,(sgn*d_[0],d_[1],d_[2])) for q_,d_ in enumerate(TH_)]      # the thumb lies forward along the top of the rim: across it, it went through the plate
         if OPT.get('gdbg'): print('PS %.2f k %.2f'%(p,k),tuple(round(v,3) for v in g['L']),'reach %.3f'%(PB['handL'].head-PB['upperL'].head).length)
         return dict(g=g)
     def update(st_,p):
+        for sgn,s in ((1,'L'),(-1,'R')) if OPT.get('pen') else (): _platepen(s,sgn,st_['g'][s],PR,p)
         for sgn,s in ((1,'L'),(-1,'R')): c=st_['g'][s]; pl[s].location=c+Vector((0,0,-(PR-0.012))); pl[s].rotation_euler=(0,0,0 if sgn>0 else math.pi)
     return dict(F=0.0,pose=pose,update=update,cam=tuple(OPT.get('ps_cam',((1.45,Y0-1.75,1.02),(0.17,Y0-0.02,0.78),60))))
 def _rim_plate(R_,th,hub=0.045):

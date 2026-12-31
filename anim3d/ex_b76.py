@@ -94,22 +94,23 @@ def tire_flip():
     def E(a,d=0.0,o=0.0):
         """point of the bottom face at the angle a: d from the lifted edge toward the pivot, o out of the face (toward the athlete)"""
         b=R(a); m=mid(a); return (m[0]-(RT-d)*math.cos(b)-o*math.sin(b),m[1]+(RT-d)*math.sin(b)-o*math.cos(b))
-    BODY=[(0.0,-0.27,0,0.392),(0.09,-0.26,0,0.395),(0.17,-0.13,0,0.510),(0.27,0.06,0,0.690),(0.35,0.20,0,0.735),(0.42,0.36,0,0.755),(0.50,0.64,0,0.765),(0.57,0.86,0,0.775),(0.63,1.02,0,0.780),(0.69,1.14,0,0.785),(0.77,1.24,0,0.760),(0.86,1.20,0,0.500),(0.94,S-0.27,0,0.392)]
+    BODY=[(0.0,-0.205,0,0.392),(0.09,-0.195,0,0.395),(0.17,-0.065,0,0.505),(0.27,0.08,0,0.690),(0.35,0.31,0,0.735),(0.42,0.49,0,0.750),(0.50,0.76,0,0.760),(0.57,0.97,0,0.770),(0.63,1.08,0,0.780),(0.69,1.14,0,0.785),(0.77,1.24,0,0.760),(0.86,1.24,0,0.500),(0.94,S-0.205,0,0.392)]
     FEET={'L':[(0.27,0.37,0.46,0.17,0.0,0.13,-20),(0.545,0.655,S-0.10,0.18,0.0,0.10,-26),(0.80,0.85,S,0.20,0.0,0.03,-10)],'R':[(0.40,0.51,0.76,-0.17,0.0,0.10,-24),(0.665,0.765,S,-0.20,0.0,0.07,-20)]}
-    LEAN=[(0.0,80),(0.09,79),(0.17,62),(0.27,40),(0.35,30),(0.42,26),(0.50,26),(0.57,24),(0.66,8),(0.75,14),(0.86,62),(0.94,80)]
+    LEAN=[(0.0,80),(0.09,79),(0.17,62),(0.27,42),(0.35,36),(0.42,31),(0.50,28),(0.57,24),(0.66,8),(0.75,14),(0.86,62),(0.94,80)]
     def hands(t,W):
         a=al(t)
-        for sgn,s,c0 in ((1,'L',0.270),(-1,'R',0.335)):
+        for sgn,s,c0 in ((1,'L',0.235),(-1,'R',0.315)):
             sh=PB['upper'+s].head.copy(); wz=lambda q,w0=0.0:Vector((0,Y0-(q[0]+w0-W),TZ*0+q[1]))
             def grip(g,a_,w0=0.0,rel=0.0):
                 """palm on the tyre: g=0 under the rounded lower edge, fingers toward the far side; g=1 higher on the face, fingers up; between them the hand opens outward and turns about the palm while the elbow drops under it"""
-                b=R(a_); no=Vector((0,math.sin(b),-math.cos(b))); eo=Vector((0,math.cos(b),math.sin(b))); dl=R(48*(1-g)); n=no*math.cos(dl)+eo*math.sin(dl); rho=0.075; P=(wz(E(a_,rho),w0)-no*rho+n*rho)*(1-g)+wz(E(a_,0.20),w0)*g+xs*sgn*(0.27-0.04*g); f1=-eo; f1=(f1-n*f1.dot(n)).normalized(); m=n.cross(f1); q=1 if m.x*sgn>0 else -1; f=Matrix.Rotation(q*math.pi*g,3,n)@f1; P2=P+n*(0.055*math.sin(math.pi*g)+rel)
+                b=R(a_); no=Vector((0,math.sin(b),-math.cos(b))); eo=Vector((0,math.cos(b),math.sin(b))); ga=1-smooth(min(1.0,max(0.0,a_)/14.0)); dl=R((48+26*ga)*(1-g)); n=no*math.cos(dl)+eo*math.sin(dl); rho=0.075; rd=lambda x_:RT-math.sqrt(RT*RT-x_*x_); P=(wz(E(a_,rho+rd(0.25)-0.012),w0)-no*rho+n*rho)*(1-g)+Vector((0,0,0.050*ga*(1-g)))+wz(E(a_,OPT.get('tf_d',0.115)),w0)*g+xs*sgn*(0.25-0.05*g); f1=-eo; f1=(f1-n*f1.dot(n)).normalized(); m=n.cross(f1); q=1 if m.x*sgn>0 else -1; f=Matrix.Rotation(q*math.pi*g,3,n)@f1; P2=P+n*(0.055*math.sin(math.pi*g)+rel)
+                if OPT.get('gdbg'): print('TG %.3f %s want %.3f'%(t,s,(P2+n*0.03-f*0.06-sh).length),'dy %.3f dz %.3f'%(P2.y-sh.y,P2.z-sh.z),'face gap y',round(P2.y-sh.y,3))
                 _shape_hand(s,sgn,P2,n,f,tuple(-f*0.9*(1-math.sin(math.pi*g))+Vector((0,0,-0.9))*math.sin(math.pi*g)+n*0.55+xs*sgn*0.30),lambda v:(v-P2).dot(n))
             def free(): arm(s,sgn,sh+Vector((sgn*0.08,-0.16,-0.42)),(sgn*0.5,0.9,-0.2),(-sgn,0,0),curl=(0.25,0.3,0.25),grab=False); _orient(s,Vector((0,-0.55,-0.85)),Vector((-sgn,0,0)))
-            g=smooth(max(0.0,min(1.0,(t-c0)/0.085))); fr=max(0.0,min(1.0,(t-0.570)/0.10)); gb=max(0.0,min(1.0,(t-0.79)/0.12))
+            g=max(0.0,min(1.0,(t-c0)/0.095)); fr=max(0.0,min(1.0,(t-0.570)/0.10)); gb=max(0.0,min(1.0,(t-0.79)/0.12))
             if gb>0: _mixarm(s,sgn,free,lambda:grip(0.0,0.0,S),gb,(sgn*0.05,0.03,0))
             elif fr>0: _mixarm(s,sgn,lambda:grip(1.0,min(a,99)),free,fr)
-            else: grip(g,a)
+            else: _mixarm(s,sgn,lambda:grip(0.0,a),lambda:grip(1.0,a),g,(sgn*0.05,0.065,-0.02),via=((-sgn*0.10,-0.75,0.65),(-sgn,-0.10,0.0)))      # one hand at a time: off the edge, a half turn through the thumb-up hand, palm on the face
             d=PB['hand'+s].head-sh
             if OPT.get('gdbg'): print('TF %.3f %s d %.3f a %.0f'%(t,s,d.length,a))
     def extra(t,W):
@@ -130,9 +131,10 @@ def _get_up(style):
         PX=[0,0,-0.02,-0.02,-0.03,-0.01,0,0,0]; PY=[0,0,0.02,0.02,-0.08,-0.24,-0.29,-0.34,-0.43]; PZ=[0.150,0.150,0.143,0.143,0.215,0.300,0.360,0.58,0.795]; PT=[-90,-88,-40,-38,-12,20,27,20,2]; RL=[0,0,-10,-10,-14,-4,0,0,0]
         RF=[(0.0,-0.17,-0.728,0.075),(0.345,-0.17,-0.728,0.075),(0.43,-0.19,-0.62,0.110),(0.50,-0.19,-0.44,0.078),(1.0,-0.19,-0.44,0.078)]; FA=[(0.0,-78),(0.36,-78),(0.44,0),(0.50,21),(1.0,21)]
         HR=[(0.0,0.0),(0.47,0.0),(0.60,1.0),(1.0,1.0)]
+    WP=[(0.0,0.0),(0.05,0.0721),(0.1,0.1442),(0.15,0.2147),(0.2,0.2864),(0.25,0.3548),(0.3,0.3915),(0.35,0.417),(0.4,0.4447),(0.45,0.4761),(0.5,0.4985),(0.55,0.5173),(0.6,0.5426),(0.65,0.5864),(0.7,0.6488),(0.75,0.6957),(0.8,0.7237),(0.85,0.7838),(0.9,0.8558),(0.95,0.9279),(1.0,1.0)]      # the sweep of the free leg took 6 frames (26 deg per frame): time is spread so that no bone turns faster than about 10 deg per frame
     kv=lambda A,t:_cr1(list(zip(T,A)),t); rv=lambda K,i,t:_cr1([(k[0],k[i]) for k in K],t)
     def pose(p):
-        t=p; pt=kv(PT,t); rl=kv(RL,t); reset(); rot('pelvis',R(pt),'X'); rot('pelvis',R(rl),'Y'); move('pelvis',(kv(PX,t),YP+kv(PY,t),kv(PZ,t)+fl*0.5)); up=max(0.0,min(1.0,(pt+90)/50))
+        t=_cr1(WP,p) if lunge else p; pt=kv(PT,t); rl=kv(RL,t); reset(); rot('pelvis',R(pt),'X'); rot('pelvis',R(rl),'Y'); move('pelvis',(kv(PX,t),YP+kv(PY,t),kv(PZ,t)+fl*0.5)); up=max(0.0,min(1.0,(pt+90)/50))
         cv=_cr1([(0.0,0.0),(0.12,10.0),(0.28,9.0),(0.45,2.0),(1.0,0.0)],t)
         for b in ('spine1','spine2','spine3','chest'): rot(b,R(cv),'X')
         rot('neck',R(-8*up-6*(1-up)),'X'); rot('neck',R(-10*math.sin(math.pi*min(1.0,max(0.0,(t-0.05)/0.9)))),'Y'); rot('clavL',R(-12*up),'Y'); upd()
@@ -163,7 +165,7 @@ def turkish_get_up_squat():
 
 def _open_palm(two):
     """clean a kettlebell, let go of the handle at chest height so that it turns over once, catch the ball in the open palm(s), toss it forward, catch the handle and lower it to the floor"""
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); OPT.setdefault('hingemax',45); activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gluteus maximus','rectus femoris','vastus','clavicular part of&deltoid','longissimus','iliocostalis')+(() if two else ('flexor carpi&left','flexor digitorum superficialis&left')),through=ERECT); BR=0.095; kb=kettlebell(BR); HH=BR*1.6; xs=Vector((1,0,0)); SD=(('L',1),('R',-1)) if two else (('L',1),); TA,TB,TD,TE=0.255,0.365,0.555,0.655
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); OPT.setdefault('hingemax',45); activate(('long head of biceps femoris','semitendinosus','semimembranosus'),('gluteus maximus','rectus femoris','vastus','clavicular part of&deltoid','longissimus','iliocostalis')+(() if two else ('flexor carpi&left','flexor digitorum superficialis&left')),through=ERECT); BR=0.095; kb=kettlebell(BR); HH=BR*1.6; xs=Vector((1,0,0)); SD=(('L',1),('R',-1)) if two else (('L',1),); TA,TB,TD,TE=0.255,0.365,0.555,0.633
     HK=[(0.0,1.0),(0.05,1.0),(0.21,0.10),(0.265,0.0),(0.36,0.03),(0.42,0.13),(0.51,0.02),(0.60,0.0),(0.66,0.04),(0.75,0.35),(0.90,1.0)]
     def body(t):
         h=max(0.0,_wrapk(HK,t)); reset(); rot('pelvis',R(54*h),'X'); move('pelvis',(0,Y0+0.02+0.27*h,0.808-0.335*h)); rot('neck',R(-30*h),'X')
@@ -174,7 +176,7 @@ def _open_palm(two):
         sm=_shmid(); X=0.0 if two else PB['upperL'].head.x-0.06; fl=Vector((0,Y0-0.07,BR+HH)); K=[(0.06,-0.10,-0.55),(0.21,-0.17,-0.53),(TA,-0.31,-0.34),(TE,-0.42,-0.30),(0.75,-0.20,-0.52),(0.88,-0.10,-0.55)]; y=_cr1([(a,b) for a,b,c in K],t); z=_cr1([(a,c) for a,b,c in K],t); q=sm+Vector((0,y,z)); k=smooth(max(0.0,min(1.0,(t-0.055)/0.13)))*(1-smooth(max(0.0,min(1.0,(t-0.77)/0.125)))); P=fl.lerp(q,k); P.x=X*k*k
         d=P-sm; return sm+d*min(1.0,(0.555 if two else 0.570)/d.length)
     def palm_c(t):
-        sm=_shmid(); X=0.0 if two else PB['upperL'].head.x-0.035; y=_cr1([(TB,-0.265),(0.42,-0.255),(0.50,-0.26),(TD,-0.33)],t); z=_cr1([(TB,-0.075),(0.42,-0.145),(0.50,-0.125),(TD,-0.01)],t); return Vector((X,sm.y+y,sm.z+z+(0.0 if two else 0.03)))
+        sm=_shmid(); X=0.0 if two else PB['upperL'].head.x-0.035; y=_cr1([(TB,-0.265),(0.42,-0.255),(0.50,-0.26),(TD,-0.35)],t); z=_cr1([(TB,-0.075),(0.42,-0.145),(0.50,-0.135),(TD,-0.095)],t); return Vector((X,sm.y+y,sm.z+z+(0.0 if two else 0.03)))
     def cap(s): _,_,pn=hand_frame(s); return PB['hand'+s].head-PB['upper'+s].head,(PB['hand'+s].tail-PB['hand'+s].head).normalized(),pn.copy(),(PB['fore1'+s].head-(PB['upper'+s].head+PB['hand'+s].head)/2).normalized(),PB['hand'+s].matrix.to_quaternion()
     def handle(H):
         for s,sgn in SD: d=H-PB['upper'+s].head; arm(s,sgn,H+(xs*sgn*0.040 if two else Vector((0,0,0))),(sgn*0.7,0.55,-0.45),(0,0.8,-0.5) if d.z>-0.45 else (0,1,-0.15),bar=(1,0,0),curl=CURL_RING)
@@ -195,7 +197,7 @@ def _open_palm(two):
         if t<=TA or t>=TE: H=grip_at(t); handle(H); c=H-Vector((0,0,HH))
         elif t<TB: v=(t-TA)/(TB-TA); c=C_['A'].lerp(C_['B'],v)+Vector((0,0,0.20*4*v*(1-v))); rl=-360*v; A=handle(grip_at(TA)); B=palms(palm_c(TB)); mix(A,B,min(1.0,v/0.85),1)
         elif t<=TD: c=palm_c(t); palms(c)
-        else: v=(t-TD)/(TE-TD); c=C_['D'].lerp(C_['E'],v)+Vector((0,0,0.17*4*v*(1-v))); A=palms(palm_c(TD)); B=handle(grip_at(TE)); mix(A,B,min(1.0,v/0.90),-1)
+        else: v=(t-TD)/(TE-TD); c=C_['D'].lerp(C_['E'],v)+Vector((0,0,OPT.get('op_up',0.035)*4*v*(1-v))); A=palms(palm_c(TD)); B=handle(grip_at(TE)); mix(A,B,min(1.0,v/0.90),-1)
         if not two: _free_arm(1-max(0.0,min(1.0,_wrapk(HK,t))))
         if OPT.get('gdbg'): print('OP %.3f'%t,'c',tuple(round(x,2) for x in c),'arm %.3f'%(PB['handL'].head-PB['upperL'].head).length,'leg',round((PB['footL'].head-PB['thighL'].head).length,3))
         return dict(c=c,rl=rl)

@@ -655,7 +655,7 @@ def shoulder_lbs(r0=0.09,r1=0.20):
             idx=np.nonzero(q==k)[0].tolist()
             if idx: vg.add(idx,k/20.0,'REPLACE')
     m1=body.modifiers['arm']; m1.use_deform_preserve_volume=False
-    m2=body.modifiers.new('armDQS','ARMATURE'); m2.object=m1.object; m2.use_deform_preserve_volume=True; m2.use_multi_modifier=True; m2.vertex_group='dqs'
+    m2=body.modifiers.new('armDQS','ARMATURE'); m2.object=m1.object; m2.use_deform_preserve_volume=True; m2.use_multi_modifier=True; m2.vertex_group=OPT.get('dqg','dqt' if body.vertex_groups.get('dqt') is not None else 'dqs')
     m2.show_viewport=bool(OPT.get('check') or OPT.get('bulge') or OPT.get('save') or OPT.get('thick')); m2.show_render=True      # posing only needs bones: the second deform pass runs at render time only
     i1=list(body.modifiers).index(m1)
     while list(body.modifiers).index(m2)>i1+1: bpy.ops.object.modifier_move_up({'object':body},modifier='armDQS') if False else body.modifiers.move(list(body.modifiers).index(m2),list(body.modifiers).index(m2)-1)
@@ -685,14 +685,19 @@ def _capdump(i,p):
         for sx,s_ in ((1,'l'),(-1,'r')): Q[b+s_]=T@Vector((sx*0.075,-0.075,z))
     Q['headc']=tf('head')@Vector((0,-0.085,1.62)); Q['neckc']=tf('neck')@Vector((0,-0.05,1.48)); print('CAP',i,'%.4f'%p,json.dumps({k:[round(c,4) for c in v] for k,v in Q.items()}))
 E['update'](E['pose'](E.get('p0',0.0)),E.get('p0',0.0))
+import glob
+CYC=OPT.get('cyc',any(l.split('|')[0]==EX and 'cycle' in l for f in glob.glob('b[0-9]*.txt') for l in open(f)))      # a looped exercise: glow and breathing must come back before the loop closes, or the muscles jump between the last frame and the first
+def _loopq(p): return p if not CYC or p<0.82 else 0.82*smooth((1-p)/0.18)
 for i,p in enumerate(PS):
     st_=E['pose'](p)
     if _LT: _leg_apply(p)
     if _AT: _arm_apply(p)
     E['update'](st_,p)
-    glow.outputs[0].default_value=OPT.get('glow',0.07)*E.get('glowf',lambda q:q)(p)
-    if 'breath' in body.modifiers: body.modifiers['breath'].strength=OPT.get('breath',0.0045)*E.get('breathf',lambda q:1-q)(p)
+    glow.outputs[0].default_value=OPT.get('glow',0.07)*E.get('glowf',lambda q:q)(_loopq(p))
+    if 'breath' in body.modifiers: body.modifiers['breath'].strength=OPT.get('breath',0.0045)*E.get('breathf',lambda q:1-q)(_loopq(p))
     print('frame',i,p,'grip err',{k:round(v,4) for k,v in ERR.items()})
+    if OPT.get('dqdbg'):      # total turn of the upper arm against the chest and the collarbone: when it passes 180 deg the dual quaternion skinning takes the other way round and the lat, the armpit and the chest jump
+        upd(); print('DQ %.3f'%p,{s_:tuple(round(math.degrees(2*math.acos(max(-1,min(1,(M_.to_quaternion().w)))))) for M_ in [(PB[b_].matrix@PB[b_].bone.matrix_local.inverted()).to_3x3().inverted()@(PB['upper'+s_].matrix@PB['upper'+s_].bone.matrix_local.inverted()).to_3x3() for b_ in ('chest','clav'+s_)]) for s_ in 'LR'},[tuple(round(c,2) for c in ((PB['chest'].matrix@PB['chest'].bone.matrix_local.inverted()).to_3x3().inverted()@(PB['upper'+s_].matrix@PB['upper'+s_].bone.matrix_local.inverted()).to_3x3()).to_quaternion()) for s_ in 'LR'])
     if OPT.get('capdbg'): _capdump(i,p)      # tools/capaudit.py: limbs inside the body, sudden turns of the arm bones
     if OPT.get('ka'): print('KA',i,{k:tuple(round(c,2) for c in v) for k,v in KA.items()})
     if OPT.get('hddbg'): print('HD',i,round(p,4),{s_:(tuple(round(x,3) for x in PB['hand'+s_].head),tuple(round(x,3) for x in PB['middle1'+s_].head),tuple(round(x,3) for x in PB['index0'+s_].head)) for s_ in 'LR'})      # wrist, middle knuckle, index base: hands sliding
