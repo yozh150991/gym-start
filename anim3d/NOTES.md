@@ -561,3 +561,4 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 - Черга `fxe` (виправлення за відгуком): kipping_muscle_up, worlds_greatest_stretch, supine_one_arm_throw, smr_brachialis, plate_hand_squeeze, drop_push, turkish_get_up_lunge, tire_flip, open_palm_kettlebell_clean, one_arm_open_palm_kettlebell_clean (усі в застосунку, anim-v123), далі turkish_get_up_squat.
 - Черга `fxf` (перекид скінінгу, знайдений скануванням): sled_overhead_triceps_extension, rocket_jump, upward_stretch, groin_and_back_stretch, frog_hops, standing_overhead_bb_tri_ext, standing_low_pulley_one_arm_tri_ext, standing_db_tri_ext, speed_band_overhead_triceps, seated_triceps_press, one_arm_db_tri_ext.
 - Після партій 78–79 і `fxc`: перерендерити останні 18% кадрів у вправах `cycle`, зроблених до 31.12.
+- Партія 78 інтегрована (anim-v124, 775 відео); tire_flip і turkish_get_up_squat замінено (anim-v125). Далі партія 79, `fxf`, `fxc`, потім стики циклів.

@@ -94,20 +94,20 @@ def tire_flip():
     def E(a,d=0.0,o=0.0):
         """point of the bottom face at the angle a: d from the lifted edge toward the pivot, o out of the face (toward the athlete)"""
         b=R(a); m=mid(a); return (m[0]-(RT-d)*math.cos(b)-o*math.sin(b),m[1]+(RT-d)*math.sin(b)-o*math.cos(b))
-    BODY=[(0.0,-0.205,0,0.392),(0.09,-0.195,0,0.395),(0.17,-0.065,0,0.505),(0.27,0.08,0,0.690),(0.35,0.31,0,0.735),(0.42,0.49,0,0.750),(0.50,0.76,0,0.760),(0.57,0.97,0,0.770),(0.63,1.08,0,0.780),(0.69,1.14,0,0.785),(0.77,1.24,0,0.760),(0.86,1.24,0,0.500),(0.94,S-0.205,0,0.392)]
+    BODY=[(0.0,-0.205,0,0.392),(0.09,-0.195,0,0.395),(0.17,-0.065,0,0.505),(0.27,0.10,0,0.680),(0.35,0.33,0,0.720),(0.42,0.49,0,0.750),(0.50,0.76,0,0.760),(0.57,0.97,0,0.770),(0.63,1.08,0,0.780),(0.69,1.14,0,0.785),(0.77,1.24,0,0.760),(0.86,1.24,0,0.500),(0.94,S-0.205,0,0.392)]
     FEET={'L':[(0.27,0.37,0.46,0.17,0.0,0.13,-20),(0.545,0.655,S-0.10,0.18,0.0,0.10,-26),(0.80,0.85,S,0.20,0.0,0.03,-10)],'R':[(0.40,0.51,0.76,-0.17,0.0,0.10,-24),(0.665,0.765,S,-0.20,0.0,0.07,-20)]}
-    LEAN=[(0.0,80),(0.09,79),(0.17,62),(0.27,42),(0.35,36),(0.42,31),(0.50,28),(0.57,24),(0.66,8),(0.75,14),(0.86,62),(0.94,80)]
+    LEAN=[(0.0,80),(0.09,79),(0.17,62),(0.27,52),(0.35,46),(0.42,35),(0.50,28),(0.57,24),(0.66,8),(0.75,14),(0.86,62),(0.94,80)]
     def hands(t,W):
         a=al(t)
-        for sgn,s,c0 in ((1,'L',0.235),(-1,'R',0.315)):
+        for sgn,s,c0 in ((1,'L',0.195),(-1,'R',0.265)):
             sh=PB['upper'+s].head.copy(); wz=lambda q,w0=0.0:Vector((0,Y0-(q[0]+w0-W),TZ*0+q[1]))
             def grip(g,a_,w0=0.0,rel=0.0):
                 """palm on the tyre: g=0 under the rounded lower edge, fingers toward the far side; g=1 higher on the face, fingers up; between them the hand opens outward and turns about the palm while the elbow drops under it"""
                 b=R(a_); no=Vector((0,math.sin(b),-math.cos(b))); eo=Vector((0,math.cos(b),math.sin(b))); ga=1-smooth(min(1.0,max(0.0,a_)/14.0)); dl=R((48+26*ga)*(1-g)); n=no*math.cos(dl)+eo*math.sin(dl); rho=0.075; rd=lambda x_:RT-math.sqrt(RT*RT-x_*x_); P=(wz(E(a_,rho+rd(0.25)-0.012),w0)-no*rho+n*rho)*(1-g)+Vector((0,0,0.050*ga*(1-g)))+wz(E(a_,OPT.get('tf_d',0.115)),w0)*g+xs*sgn*(0.25-0.05*g); f1=-eo; f1=(f1-n*f1.dot(n)).normalized(); m=n.cross(f1); q=1 if m.x*sgn>0 else -1; f=Matrix.Rotation(q*math.pi*g,3,n)@f1; P2=P+n*(0.055*math.sin(math.pi*g)+rel)
                 if OPT.get('gdbg'): print('TG %.3f %s want %.3f'%(t,s,(P2+n*0.03-f*0.06-sh).length),'dy %.3f dz %.3f'%(P2.y-sh.y,P2.z-sh.z),'face gap y',round(P2.y-sh.y,3))
-                _shape_hand(s,sgn,P2,n,f,tuple(-f*0.9*(1-math.sin(math.pi*g))+Vector((0,0,-0.9))*math.sin(math.pi*g)+n*0.55+xs*sgn*0.30),lambda v:(v-P2).dot(n))
+                _shape_hand(s,sgn,P2,n,f,tuple((-f*0.9+n*0.55+xs*sgn*0.30).lerp(Vector((sgn*0.45,0.9,-0.75)),(1-g)*smooth(min(1.0,max(0.0,(a_-4)/16.0))))),lambda v:(v-P2).dot(n))
             def free(): arm(s,sgn,sh+Vector((sgn*0.08,-0.16,-0.42)),(sgn*0.5,0.9,-0.2),(-sgn,0,0),curl=(0.25,0.3,0.25),grab=False); _orient(s,Vector((0,-0.55,-0.85)),Vector((-sgn,0,0)))
-            g=max(0.0,min(1.0,(t-c0)/0.095)); fr=max(0.0,min(1.0,(t-0.570)/0.10)); gb=max(0.0,min(1.0,(t-0.79)/0.12))
+            g=max(0.0,min(1.0,(t-c0)/0.120)); fr=max(0.0,min(1.0,(t-0.565)/0.095)); gb=max(0.0,min(1.0,(t-0.79)/0.12))
             if gb>0: _mixarm(s,sgn,free,lambda:grip(0.0,0.0,S),gb,(sgn*0.05,0.03,0))
             elif fr>0: _mixarm(s,sgn,lambda:grip(1.0,min(a,99)),free,fr)
             else: _mixarm(s,sgn,lambda:grip(0.0,a),lambda:grip(1.0,a),g,(sgn*0.05,0.065,-0.02),via=((-sgn*0.10,-0.75,0.65),(-sgn,-0.10,0.0)))      # one hand at a time: off the edge, a half turn through the thumb-up hand, palm on the face
