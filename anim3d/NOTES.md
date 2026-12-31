@@ -563,3 +563,4 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 - Після партій 78–79 і `fxc`: перерендерити останні 18% кадрів у вправах `cycle`, зроблених до 31.12.
 - Партія 78 інтегрована (anim-v124, 775 відео); tire_flip і turkish_get_up_squat замінено (anim-v125). Далі партія 79, `fxf`, `fxc`, потім стики циклів.
 - Партія 79 інтегрована (anim-v126, 783 відео): анімацію мають усі 880 вправ бази. `lying_hamstring_partner`: партнер далі від ноги (x 0.33, y −0.64), бо стопа заходила в його плече. Перевірка `check` бачить і другу фігуру.
+- Черга `fxh` (камера ширша): rocket_jump, star_jump, knee_tuck_jump, scissors_jump, split_jump. Порядок черг: fxf → fxh → fxc → стики циклів.

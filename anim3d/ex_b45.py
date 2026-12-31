@@ -54,7 +54,7 @@ def _lunge_jump(mode):
             w=sh+Vector((sgn*(0.06+0.08*max(0.0,math.cos(a))),-math.sin(a)*L,-math.cos(a)*L))      # arms swing forward and up for lift
             arm(s,sgn,w,(sgn*1.0,0.2,0.0),Vector((-sgn,0,0)),grab=False,curl=FLAT,via=(0,-1,0)); flat_hand(s,(w-sh).normalized())
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('lj_cam',((2.55,Y0-1.85,1.40),(0.0,Y0+0.02,0.95),40))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('lj_cam',((3.15,Y0-2.30,1.45),(0.0,Y0+0.02,1.08),35))))
 
 @ex
 def split_jump():

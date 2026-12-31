@@ -163,7 +163,7 @@ def _jump(mode):
                 a=R(8+170*am) if am>=0 else R(8+120*am); w=sh+Vector((sgn*(0.04+0.12*max(0.0,math.cos(a))),-math.sin(a)*L,-math.cos(a)*L))      # arms swing forward and up to straight overhead
                 arm(s,sgn,w,(sgn*1.0,0.2,0.0),Vector((-sgn,0,0)),grab=False,curl=FLAT,via=(0,-1,0)); flat_hand(s,(w-sh).normalized())
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('jp_cam',((2.30,Y0-2.50,1.50),(0.0,Y0+0.05,1.12),42))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('jp_cam',((2.15,Y0-3.46,1.55),(0.0,Y0,1.13),36))))
 
 @ex
 def knee_tuck_jump():
