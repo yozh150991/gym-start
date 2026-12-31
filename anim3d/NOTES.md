@@ -562,3 +562,4 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 - Черга `fxf` (перекид скінінгу, знайдений скануванням): sled_overhead_triceps_extension, rocket_jump, upward_stretch, groin_and_back_stretch, frog_hops, standing_overhead_bb_tri_ext, standing_low_pulley_one_arm_tri_ext, standing_db_tri_ext, speed_band_overhead_triceps, seated_triceps_press, one_arm_db_tri_ext.
 - Після партій 78–79 і `fxc`: перерендерити останні 18% кадрів у вправах `cycle`, зроблених до 31.12.
 - Партія 78 інтегрована (anim-v124, 775 відео); tire_flip і turkish_get_up_squat замінено (anim-v125). Далі партія 79, `fxf`, `fxc`, потім стики циклів.
+- Партія 79 інтегрована (anim-v126, 783 відео): анімацію мають усі 880 вправ бази. `lying_hamstring_partner`: партнер далі від ноги (x 0.33, y −0.64), бо стопа заходила в його плече. Перевірка `check` бачить і другу фігуру.

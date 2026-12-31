@@ -59,13 +59,13 @@ def lying_glute_partner():
 @ex
 def lying_hamstring_partner():
     # Lying_Hamstring: on the back, the straight left leg raised; the partner kneels by the leg, one hand behind the ankle, the other above the knee, and moves the leg toward the head
-    OPT.setdefault('pronfix',1); YH=Y0+0.05; floor_mat(YH+0.02,2.15); _partner(0.29,YH-0.57,180); activate(tuple(m+' left' for m in HAMS),('gluteus maximus&left','gastrocnemius&left','medial head of gastrocnemius left','lateral head of gastrocnemius left'))
+    OPT.setdefault('pronfix',1); YH=Y0+0.05; floor_mat(YH+0.02,2.15); _partner(0.33,YH-0.64,180); activate(tuple(m+' left' for m in HAMS),('gluteus maximus&left','gastrocnemius&left','medial head of gastrocnemius left','lateral head of gastrocnemius left'))
     def pose(p):
         e=smooth(p); supine(0.135,YH); aim('neck',(0,1,0.22)); aim('head',(0,1,0.22)); hR=PB['thighR'].head.copy(); d=Vector((-0.03,-0.80,0.095-hR.z)).normalized(); aim('thighR',d); aim('shinR',d); aim('footR',(-0.12,-0.36,0.93))
         hL=PB['thighL'].head.copy(); a=R(58+28*e); d=Vector((0.05,-math.cos(a),math.sin(a))).normalized(); aim('thighL',d); aim('shinL',d); up=Vector((0,math.sin(a),math.cos(a))); aim('footL',up*0.95+d*0.30); k,an=_shank('L')
         for sgn,s in _XS: sh=PB['upper'+s].head.copy(); arm(s,sgn,(sh.x+sgn*0.20,sh.y-0.45,0.045),(sgn*0.6,0.5,0.3),(0,0,-1),curl=FLAT,grab=False); _orient(s,Vector((sgn*0.25,-1,0)),Vector((0,0,-1)))
         with _As():
-            _half_kneel('R',lean=12+16*e,cv=6,front=0.36,wx=0.12,fx=0.17,toe=0.1,ky=0.0,dy=0.02-0.16*e,nk=2)
+            _half_kneel('R',lean=20-2*e,cv=6,front=0.36,wx=0.12,fx=0.17,toe=0.1,ky=0.0,dy=0.02-0.12*e,nk=2)
             _clasp('L',1,_pl(k),_pl(an),0.040,0.88,_pd(-up+Vector((0.25,0,0))),_pd((-1.0,0.0,0.0)),(1.0,0.4,-0.4)); _clasp('R',-1,_pl(k),_pl(an),0.052,0.36,_pd(up*0.35+Vector((1.0,0,0))),_pd(up+Vector((-0.35,0,0.0))),(-1.0,0.3,-0.6))
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('lhp_cam',((-2.55,YH-1.75,1.45),(0.05,YH-0.10,0.52),43))))
