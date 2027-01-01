@@ -568,3 +568,4 @@ chair_upper_body_stretch, on_your_side_quad_stretch, standing_elevated_quad_stre
 - `fxh` (anim-v129) і `fxi` (anim-v130) готові. Далі `fxc`, потім стики циклів.
 - `fxc`: перші 6 у застосунку (anim-v131). `push_up_to_side_plank`: ширша камера, рука у верхній точці виходила за кадр.
 - `fxc`: 16 з 23 у застосунку (anim-v133). Стики циклів: `tools/seamlist.py` (166 вправ, 1903 кадри) → `tools/seam.py` (перерендерює p ≥ 0.82, порівнює попередній кадр зі старим; результат у `seam_done/`: OK / FULL / ERROR).
+- `fxc` завершено (anim-v135). Стики: 21 зі 166 у застосунку (anim-v136), публікація `tools/seampub.sh VER N`. Повний рендер потрібен: db_side_bend (рука тепер прямовисна), jump_squat (кисть правої руки висить біля обличчя).
