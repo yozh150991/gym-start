@@ -170,7 +170,7 @@ def push_up_to_side_plank():
             w=a.lerp(top,rr)+Vector((sgf*0.15*bul,-0.05*bul,0.10*bul))      # the free arm lifts off the floor and reaches up to the ceiling
             arm(fs,sgf,w,(sgf*1.0,0.6,0.3),Vector((0,1,0)).lerp(Vector((-sgf,0,0)),rr).normalized(),grab=False,curl=FLAT,tw=R(157+(OPT.get('ps2_ftw',100)-157)*rr)); flat_hand(fs,Vector((0,-1,-0.05)).lerp((w-shf).normalized(),min(1.0,rr*2)).normalized())      # twist eased from the flat palm (157): the free one flipped 12 -> 172
         return {}
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('ps2_cam',((1.75,Y0-2.75,1.55),(0.0,Y0+0.05,0.58),48))))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('ps2_cam',((2.9,Y0-2.26,1.55),(0.0,Y0+0.09,0.60),35))))
 
 def _fitball(R=0.275):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0,segments=48,ring_count=24); b=bpy.context.object; b.name='fitball'; b.data.materials.append(mat('fitball',(0.12,0.30,0.62),0.45)); bpy.ops.object.shade_smooth(); b.scale=(R,R,R); return b
