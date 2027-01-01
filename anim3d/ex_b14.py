@@ -205,7 +205,7 @@ def jump_squat():
             leg(s,sgn,an_,knee_over_toes(s,sgn,tuple(an_),18) if h<0.01 else (sgn*0.2,-1,0.1),(sgn*0.20,-0.88+0.4*tp,fz))
         Tc=tf('chest'); T3=Tc.to_3x3(); g={}
         for sgn,s in ((1,'L'),(-1,'R')):      # arms crossed: each hand on the opposite shoulder, the left forearm in front of the right
-            w=Tc@Vector((-sgn*0.13,-OPT.get('js_f',0.215)-(0.05 if s=='L' else 0.0),1.335 if s=='L' else 1.30))
-            arm(s,sgn,w,T3@Vector((sgn*0.3,-1.0,-0.6)),T3@Vector((0,1,0)),grab=False)
+            lf=s=='L'; w=Tc@Vector(OPT.get('js_w',(-0.10,-0.20,1.36)) if lf else (0.060,-0.210,1.318)); f_=(T3@Vector(OPT.get('js_fd',(-0.75,0.62,0.15)) if lf else (0.72,0.14,0.52))).normalized(); pn=T3@Vector(OPT.get('js_pn',(-0.2,0.7,-0.65)) if lf else (0.12,1.0,-0.10)); pn=(pn-f_*pn.dot(f_)).normalized()
+            arm(s,sgn,w,T3@Vector((sgn*0.45,-0.8,-0.85)),pn,curl=(0.15,0.25,0.2),grab=False); _orient(s,f_,pn)      # the palm lies on the opposite shoulder; before, the hand kept the line of the forearm and hung in the air
         return dict(g=g)
-    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.30,Y0-2.20,1.35),(0.0,Y0+0.05,0.88),38))
+    return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=((2.55,Y0-2.45,1.40),(0.0,Y0+0.04,0.98),37))
