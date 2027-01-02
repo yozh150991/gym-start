@@ -296,7 +296,7 @@ def knee_over_toes(s,sgn,ank,toe_deg,pz=0.05):
 def spine(deg,w=(0.45,0.18,0.18,0.19)):
     for b,k in zip(('pelvis','spine1','spine2','spine3'),w): rot(b,R(deg*k),'X')
 _ARM=('biceps brachii','triceps brachii','brachialis','brachioradialis','anconeus','deltoid','coracobrachialis','flexor','extensor','pronator','supinator','palmaris')
-ONESIDE={e:_ARM+('pectoralis',) for e in ('one_arm_db_tri_ext','standing_low_pulley_one_arm_tri_ext','one_arm_db_bench','one_arm_db_preacher','one_arm_flat_fly')}; ONESIDE.update({'one_arm_kettlebell_'+e:_ARM for e in ('jerk','snatch','split_snatch','clean_and_jerk','split_jerk')})
+ONESIDE={e:_ARM+('pectoralis',) for e in ('one_arm_db_tri_ext','banded_overhead_triceps','standing_low_pulley_one_arm_tri_ext','one_arm_db_bench','one_arm_db_preacher','one_arm_flat_fly')}; ONESIDE.update({'one_arm_kettlebell_'+e:_ARM for e in ('jerk','snatch','split_snatch','clean_and_jerk','split_jerk')})
 def activate(prim,sec,through=None,tdist=0.028,tlev=0.95):
     pid=np.zeros(len(body.data.vertices),np.int32); body.data.attributes['pid'].data.foreach_get('value',pid)
     def hit(n,keys): return any(all(t in n for t in k.split('&')) for k in keys)

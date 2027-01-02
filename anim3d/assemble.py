@@ -29,3 +29,5 @@ for n,k in enumerate(seq): shutil.copy('%s/flat/%03d.png'%(tmp,k),'%s/seq/%03d.p
 subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','25','-i',tmp+'/seq/%03d.png','-c:v','libx264','-pix_fmt','yuv420p','-crf','22','-movflags','+faststart',out+'.mp4'],check=True)
 subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate','25','-i',tmp+'/seq/%03d.png','-vf','fps=12.5,split[a][b];[a]palettegen=max_colors=200[p];[b][p]paletteuse=dither=sierra2_4a','-loop','0',out+'.gif'],check=True)
 print('frames',len(seq),os.path.getsize(out+'.mp4'),os.path.getsize(out+'.gif'))
+
+shutil.rmtree(tmp,ignore_errors=True)      # the flat and seq frames are rebuilt from FRAMES_DIR every time; kept, 800 exercises took 40 GB

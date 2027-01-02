@@ -1,0 +1,10 @@
+bear_plank_shoulder_taps|Торкання плечей з ведмежої планки|ps96c.txt|cycle2
+copenhagen_plank|Копенгагенська планка|ps41.txt|pull
+pike_push_up|Пік-віджимання|ps41.txt|pull
+plank_side_plank_rotation|Планка з переходом у бічну планку|ps128c.txt|cycle2
+prone_w_raise|W-підйоми лежачи на животі|ps41.txt|pull
+plank_ball_roll|Перекочування мяча в планці|ps128c.txt|cycle2
+lying_ball_reach|Підйом мяча лежачи з відривом плеча|ps41.txt|pull
+seated_knee_tuck_rows|Підтягування колін із рухом рук гребля|ps41.txt|pull
+dumbbell_weighted_sit_up|Скручування з гантеллю|ps41.txt|pull
+kneeling_db_lean_back|Розгинання ніг на колінах з гантеллю|ps41.txt|pull

@@ -1,0 +1,10 @@
+banded_bulgarian_split_squat|Болгарські випади зі стрічкою|ps41.txt|pull
+banded_crunch|Скручування зі стрічкою|ps41.txt|pull
+banded_floor_press|Жим зі стрічкою лежачи на підлозі|ps41.txt|pull
+banded_overhead_triceps|Розгинання руки над головою зі стрічкою|ps41.txt|pull
+banded_push_up|Віджимання зі стрічкою на спині|ps41.txt|pull
+banded_seated_row|Тяга гуми до пояса сидячи|ps41.txt|pull
+banded_chest_fly_low_high|Зведення рук зі стрічкою знизу вгору стоячи|ps41.txt|pull
+banded_standing_chest_fly|Зведення рук стоячи зі стрічкою|ps41.txt|pull
+banded_seated_face_pull|Тяга стрічки до обличчя сидячи|ps41.txt|pull
+kneeling_banded_overhead_triceps|Французький жим зі стрічкою стоячи на колінах|ps41.txt|pull
