@@ -1,0 +1,10 @@
+banded_biceps_curl|Згинання рук на біцепс зі стрічкою|ps41.txt|pull
+banded_bent_over_row|Тяга стрічки в нахилі|ps41.txt|pull
+banded_romanian_deadlift|Румунська тяга зі стрічкою|ps41.txt|pull
+bodyweight_calf_raise|Підйоми на носки стоячи з власною вагою|ps41.txt|pull
+bodyweight_hip_thrust|Сідничний місток з лави|ps41.txt|pull
+bodyweight_reverse_lunge|Зворотні випади з власною вагою|ps64p.txt|pull
+knee_push_up|Віджимання з колін|ps41.txt|pull
+captains_chair_knee_raise|Підйоми колін у вертикальному тренажері|ps41.txt|pull
+shoulder_width_pulldown|Тяга верхнього блока хватом на ширині плечей|ps41.txt|pull
+straight_arm_plank|Планка на прямих руках|ps41.txt|pull

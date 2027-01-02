@@ -440,7 +440,7 @@ def bench_x(xc,yc,BT,L=1.20,W=0.30):
     """flat bench running along X"""
     box('pad',(xc,yc,BT-0.04),(L,W,0.08),PAD); box('frame',(xc,yc,BT-0.10),(L-0.1,0.07,0.05),STEEL)
     for x in (xc-L/2+0.12,xc+L/2-0.12):
-        box('leg',(x,yc,(BT-0.12)/2),(0.06,0.06,BT-0.12),STEEL); box('foot',(x,yc,0.025),(0.06,0.50,0.05),STEEL)
+        box('leg',(x,yc,(BT-0.12)/2),(0.056,0.06,BT-0.12),STEEL); box('foot',(x,yc,0.025),(0.06,0.50,0.05),STEEL)
 
 @ex
 def hip_thrust():

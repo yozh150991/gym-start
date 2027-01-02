@@ -125,7 +125,7 @@ def knee_hip_raise_on_parallel_bars():
     activate(('rectus abdominis','iliacus','psoas'),('rectus femoris','external oblique','tensor fasciae','sartorius'))
     PZ=OPT.get('kh_pz',1.20); C_={}
     def pose(p):
-        e=smooth(p); reset(); move('pelvis',(0,Y0,PZ)); rot('pelvis',R(-OPT.get('kh_tilt',0)*e),'X'); rot('neck',R(-4),'X')      # no pelvis tilt: it swung the whole trunk and the hands came off the handles fixed at the first frame (user)
+        e=smooth(p); reset(); move('pelvis',(0,Y0,PZ)); rot('pelvis',R(-OPT.get('kh_tilt',0)*e),'X'); rot('neck',R(-4),'X'); cu=R(OPT.get('kh_curl',0))*e; cu and _tail_tuck(cu,C_)      # kh_curl: pelvis rolls up at the top with the shoulders kept still (captain's chair knee raise). no pelvis tilt: it swung the whole trunk and the hands came off the handles fixed at the first frame (user)
         a=R(OPT.get('kh_a0',4)+OPT.get('kh_rng',84)*e)
         for sgn,s in ((1,'L'),(-1,'R')):
             d=Vector((sgn*0.02,-math.sin(a),-math.cos(a))); aim('thigh'+s,d); aim('shin'+s,Vector((sgn*0.02,-math.sin(a-R(3)),-math.cos(a-R(3)))))

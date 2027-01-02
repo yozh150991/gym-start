@@ -405,14 +405,14 @@ def lat_pulldown():
     st=Stack(ty,F,H); py=Y0-0.06; pz=F+H-0.11
     beam('arm',(0,ty,F+H),(0,py+0.10,F+H),0.07,STEEL); pulley((0,py,pz)); cable((0,py+0.055,pz+0.055),(0,ty,pz+0.055))
     bar=cyl('bar',(-0.62,0,0),(0.62,0,0),RB,STEEL); gL=cyl('gl',(0,0,0),(0.14,0,0),RB,PAD); gR=cyl('gr',(0,0,0),(0.14,0,0),RB,PAD); c1=cable((0,0,0),(0,0,1))
-    Z0=ZH+1.02; Z1=ZH+0.44; HX=0.37
+    Z0=ZH+1.02; Z1=ZH+0.44; HX=OPT.get('lp_hx',0.37)
     def pose(p):
         reset(); spine(-(5+9*p)); rot('chest',R(-5*p),'X'); rot('neck',R(4+3*p),'X'); rot('head',R(-10*(1-p)+4),'X')
         bz=Z0+(Z1-Z0)*p; by=Y0-0.02-0.20*p-0.05*math.sin(math.pi*p); g={}
         for sgn,s in ((1,'L'),(-1,'R')):
             rot('clav'+s,R(-sgn*(14-22*p)),'Y'); rot('clav'+s,R(sgn*(4*p)),'Z')
             leg(s,sgn,(sgn*0.12,Y0-0.40,F+0.065),(0,0,1))
-            g[s]=arm(s,sgn,(sgn*HX,by,bz),(sgn*1.0,0.35+0.25*p,-0.25-0.45*p),(0,-1,0),sq=0.05*p,bar=(1,0,0))
+            g[s]=arm(s,sgn,(sgn*HX,by,bz),(sgn*OPT.get('lp_px',1.0),0.35+0.25*p,-0.25-0.45*p),(0,-1,0),sq=0.05*p,bar=(1,0,0))
         return dict(g=g,b=(g['L']+g['R'])/2)
     z_top=[None]
     def update(st_,p):

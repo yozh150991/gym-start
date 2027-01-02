@@ -1,0 +1,10 @@
+straight_leg_reverse_crunch|Підйоми прямих ніг із відривом таза|ps48p.txt|pull
+pike_sit_up|Складка лежачи|ps41.txt|pull
+double_crunch|Подвійне скручування|ps41.txt|pull
+seated_leg_raise|Підйом прямих ніг в упорі сидячи ззаду|ps41.txt|pull
+seated_leg_ups|Підйоми ніг сидячи з упором на руки|ps48c.txt|cycle3
+ball_in_and_outs|Збір і розведення ніг із мячем|ps41.txt|pull
+side_crunch|Бічні скручування лежачи|ps41.txt|pull
+six_inch_hold_ball|Утримання ніг на 15 см із мячем|ps41.txt|pull
+ball_on_knees_crunch|Скручування з мячем на колінах|ps41.txt|pull
+leg_open_and_raise|Розведення ніг і підйом таза|ps96c.txt|cycle2
