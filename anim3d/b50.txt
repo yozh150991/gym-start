@@ -1,0 +1,10 @@
+side_jackknife|Бічне складання|ps41.txt|pull
+ab_crunch_machine|Скручування на тренажері для преса|ps41.txt|pull
+weighted_ball_side_bend|Бічні нахили на мячі з обтяженням|ps41.txt|pull
+lying_machine_squat|Присідання лежачи в тренажері|ps41.txt|pull
+jefferson_squats|Присідання Джефферсона|ps41.txt|pull
+one_arm_incline_lateral_raise|Підйом гантелі в сторону на похилій лаві однією рукою|ps41.txt|pull
+cable_russian_twists|Російські скручування на блоці|ps41.txt|pull
+iron_cross|Залізний хрест|ps41.txt|pull
+chain_handle_extension|Розгинання рук з ланцюгами на блокових рукоятках|ps41.txt|pull
+bodyweight_flyes|Розведення з роликами EZ-грифів|ps41.txt|pull

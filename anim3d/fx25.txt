@@ -1,0 +1,7 @@
+platform_hamstring_slides|Ковзання пятою для задньої поверхні стегна|ps41.txt|pull
+band_prone_pull_apart|Розведення гумки лежачи на животі|ps41.txt|pull
+one_arm_kettlebell_jerk|Поштовх гирі однією рукою|ps96c.txt|cycle1
+band_good_morning|Нахили з гумою на плечах good morning|ps41.txt|pull
+band_good_morning_pull_through|Нахили з гумою pull through|ps41.txt|pull
+suspended_split_squat|Болгарський присід у петлях TRX|ps41.txt|pull
+suspended_reverse_crunch|Зворотне скручування на підвісних петлях|ps41.txt|pull

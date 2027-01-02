@@ -1,0 +1,5 @@
+low_pulley_delt_raise|Підйом руки в бік у стійці на нижньому блоці|ps41.txt|pull
+rear_delt_head_on_bench|Підйом гантелей на задні дельти в нахилі з головою на лаві|ps41.txt|pull
+bent_low_pulley_lateral|Розведення в бік на нижньому блоці в нахилі|ps41.txt|pull
+pallof_press_rotation|Жим Паллофа з поворотом|ps41.txt|pull
+standing_cable_lift|Підйом на блоці стоячи по діагоналі|ps41.txt|pull

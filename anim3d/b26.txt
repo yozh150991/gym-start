@@ -1,0 +1,10 @@
+bb_incline_shoulder_raise|Підйом плечей зі штангою на похилій лаві|ps41.txt|pull
+smith_incline_shoulder_raise|Підйом плечей на похилій лаві в машині Сміта|ps41.txt|pull
+bent_arm_bb_pullover|Пуловер зі штангою на зігнутих руках|ps41.txt|pull
+lying_high_bench_bb_curl|Згинання штанги лежачи на високій лаві|ps41.txt|pull
+straight_raises_incline|Підйом прямої штанги на похилій лаві лежачи грудьми|ps41.txt|pull
+zottman_preacher_curl|Згинання Зоттмана на лаві Скотта|ps64c.txt|cycle1
+oblique_crunches|Скручування на косі мязи живота з ногами на лаві|ps41.txt|pull
+jackknife_situp|Складка jackknife|ps41.txt|pull
+butt_ups|Підйом сідниць в упорі на передпліччях|ps41.txt|pull
+bb_step_ups|Степ-ап зі штангою|ps41.txt|pull

@@ -1,0 +1,10 @@
+spider_curl|Павуче згинання на лаві Скотта|ps41.txt|pull
+reverse_bb_preacher_curl|Зворотне згинання рук зі штангою на лаві Скотта|ps41.txt|pull
+seated_palms_up_wrist_curl|Згинання запястків зі штангою долонями вгору сидячи|ps41.txt|pull
+seated_palms_down_wrist_curl|Згинання запястків зі штангою долонями вниз сидячи|ps41.txt|pull
+push_press|Швунг жимовий|ps41.txt|pull
+floor_press|Жим штанги лежачи на підлозі|ps41.txt|pull
+seated_good_morning|Нахили зі штангою сидячи|ps41.txt|pull
+alternating_cable_shoulder_press|Почерговий жим на плечі в блоці|ps64c.txt|cycle1
+cable_chest_press|Жим на блоках сидячи|ps41.txt|pull
+cable_rope_rear_delt_row|Тяга канату до задніх дельт на блоці|ps41.txt|pull

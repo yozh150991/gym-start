@@ -1,0 +1,9 @@
+zottman_curl|Згинання Зоттмана|ps64c.txt|cycle1
+standing_db_reverse_curl|Зворотне згинання з гантелями стоячи|ps41.txt|pull
+drag_curl|Згинання штанги з протягуванням уздовж тулуба|ps41.txt|pull
+upright_cable_row|Тяга блока до підборіддя|ps41.txt|pull
+lying_db_tri_ext|Французький жим гантелей лежачи|ps41.txt|pull
+one_arm_db_upright|Тяга гантелі до підборіддя однією рукою|ps41.txt|pull
+single_db_front_raise|Підйом однієї гантелі|ps41.txt|pull
+one_arm_db_preacher|Згинання руки з гантеллю на лаві Скотта|ps41.txt|pull
+lying_rear_lateral|Підйом гантелей у сторони лежачи на похилій лаві обличчям вниз|ps41.txt|pull

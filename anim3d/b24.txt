@@ -1,0 +1,10 @@
+seated_bb_behind_neck_press|Жим штанги з-за голови сидячи|ps41.txt|pull
+bb_press_behind_neck|Жим штанги з-за голови стоячи|ps41.txt|pull
+reverse_grip_bench|Жим лежачи вузьким підхватом на трицепс|ps41.txt|pull
+jm_press|JM-жим|ps41.txt|pull
+incline_db_fly_twist|Розведення гантелей на похилій лаві з поворотом|ps41.txt|pull
+single_arm_cable_crossover|Схрещення рук у блоках однією рукою|ps41.txt|pull
+cable_hip_adduction|Приведення стегна на блоці|ps41.txt|pull
+cable_shoulder_press|Жим на плечі на блоках стоячи|ps41.txt|pull
+kneeling_cable_crunch_twist|Скручування на колінах на блоці з поворотами|ps64c.txt|cycle1
+cable_wood_chop|Рубання дров на блоці стоячи|ps41.txt|pull

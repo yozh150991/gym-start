@@ -1,0 +1,10 @@
+cocoons|Коконі|ps41.txt|pull
+body_up|Відтискання з упору на передпліччях|ps41.txt|pull
+alternating_renegade_row|Поперемінна тяга гир у упорі лежачи|ps64c.txt|cycle2
+isometric_neck_front_back|Ізометрична вправа для шиї спереду та ззаду|ps64c.txt|cycle2
+isometric_neck_sides|Ізометрична вправа для шиї збоку|ps64c.txt|cycle2
+knee_tuck_jump|Стрибок з підтягуванням колін|ps64c.txt|cycle2
+star_jump|Стрибок зіркою|ps64c.txt|cycle2
+rocket_jump|Стрибок ракетою|ps64c.txt|cycle2
+barbell_ab_rollout|Розкочування штанги для преса|ps41.txt|pull
+hyperextensions_no_bench|Гіперекстензія без лави для гіперекстензії|ps41.txt|pull

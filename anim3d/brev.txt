@@ -1,0 +1,28 @@
+weighted_ball_side_bend|Бічні нахили на мячі з обтяженням|ps41.txt|pull
+lying_machine_squat|Присідання лежачи в тренажері|ps41.txt|pull
+jefferson_squats|Присідання Джефферсона|ps41.txt|pull
+one_arm_incline_lateral_raise|Підйом гантелі в сторону на похилій лаві однією рукою|ps41.txt|pull
+cable_russian_twists|Російські скручування на блоці|ps41.txt|pull
+chain_handle_extension|Розгинання рук з ланцюгами на блокових рукоятках|ps41.txt|pull
+band_prone_lat_pulldown|Тяга гуми до пояса лежачи на животі|ps41.txt|pull
+band_prone_one_arm_lat_pulldown|Тяга гуми однією рукою лежачи на животі|ps41.txt|pull
+squat_with_plate_movers|Присідання з млинцем під стопою|ps41.txt|pull
+downward_facing_balance|Баланс на фітболі лежачи на животі|ps41.txt|pull
+ankle_on_the_knee|Щиколотка на коліні|ps41.txt|pull
+triceps_stretch|Розтягування трицепса|ps41.txt|pull
+side_neck_stretch|Бокова розтяжка шиї|ps41.txt|pull
+upward_stretch|Розтягування рук угору|ps41.txt|pull
+elbows_back|Відведення ліктів назад|ps41.txt|pull
+runners_stretch|Розтяжка бігуна|ps41.txt|pull
+windmills|Вітряки|ps64c.txt|cycle2
+groin_and_back_stretch|Розтягування пахвинної ділянки та спини|ps41.txt|pull
+iron_crosses_stretch|Залізні хрести (розтягування)|ps64c.txt|cycle2
+kneeling_forearm_stretch|Розтягування передпліч на колінах|ps41.txt|pull
+hamstring_stretch|Розтягування задньої поверхні стегна|ps41.txt|pull
+it_band_and_glute_stretch|Розтяжка здухвинно-великогомілкового тракту та сідниць|ps41.txt|pull
+peroneals_stretch|Розтягування малогомілкових мязів|ps41.txt|pull
+push_press_behind_the_neck|Швунг жимовий із-за голови|ps41.txt|pull
+spider_crawl|Повзання павука|ps64c.txt|cycle2
+looking_at_ceiling|Погляд на стелю|ps41.txt|pull
+side_wrist_pull|Бокова розтяжка із тягою за запястя|ps41.txt|pull
+leg_up_hamstring_stretch|Розтягування задньої поверхні стегна з піднятою ногою|ps41.txt|pull

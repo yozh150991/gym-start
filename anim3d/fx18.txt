@@ -1,0 +1,9 @@
+chair_squat|Присідання до стільця|ps41.txt|pull
+good_morning_off_pins|Нахили зі штангою на плечах із упорів|ps41.txt|pull
+front_raise_and_pullover|Підйом штанги перед собою з пулловером|ps41.txt|pull
+smith_machine_leg_press|Жим ногами в тренажері Сміта|ps41.txt|pull
+rear_delt_head_on_bench|Підйом гантелей на задні дельти в нахилі з головою на лаві|ps41.txt|pull
+pallof_press_rotation|Жим Паллофа з поворотом|ps41.txt|pull
+hanging_bar_good_morning|Нахили зі штангою на ланцюгах|ps41.txt|pull
+weighted_bench_dip|Зворотні віджимання від лави з обтяженням|ps41.txt|pull
+pallof_press|Палоф-прес|ps41.txt|pull

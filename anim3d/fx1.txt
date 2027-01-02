@@ -1,0 +1,12 @@
+seated_bb_behind_neck_press|Жим штанги з-за голови сидячи|ps41.txt|pull
+bb_press_behind_neck|Жим штанги з-за голови стоячи|ps41.txt|pull
+incline_db_fly_twist|Розведення гантелей на похилій лаві з поворотом|ps41.txt|pull
+standing_cable_lift|Підйом на блоці стоячи по діагоналі|ps41.txt|pull
+kneeling_high_pulley_row|Тяга верхнього блока на колінах|ps41.txt|pull
+kneeling_single_arm_row|Тяга верхнього блока однією рукою на колінах|ps41.txt|pull
+db_tri_ext_pronated|Розгинання рук з гантелями лежачи нахватом|ps41.txt|pull
+one_arm_pronated_tri_ext|Розгинання руки з гантеллю лежачи прямим хватом|ps41.txt|pull
+one_arm_supinated_tri_ext|Розгинання руки з гантеллю лежачи зворотним хватом|ps41.txt|pull
+butt_ups|Підйом сідниць в упорі на передпліччях|ps41.txt|pull
+front_squat_to_bench|Фронтальні присідання зі штангою на лаву|ps41.txt|pull
+bottoms_up|Підйом таза лежачи|ps41.txt|pull

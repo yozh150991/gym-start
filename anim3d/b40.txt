@@ -1,0 +1,10 @@
+close_grip_ez_curl_with_band|Згинання з EZ-грифом вузьким хватом з еспандером|ps41.txt|pull
+band_pull_apart|Розведення гумової стрічки перед собою|ps41.txt|pull
+back_flyes_with_bands|Розведення на задні дельти з еспандерами|ps41.txt|pull
+cross_over_with_bands|Зведення рук з еспандерами|ps41.txt|pull
+squats_with_bands|Присідання з еспандером|ps41.txt|pull
+weighted_squat|Присідання з поясом з обтяженням на лавах|ps41.txt|pull
+knee_hip_raise_on_parallel_bars|Підйом прямих ніг в упорі на передпліччя|ps41.txt|pull
+hanging_pike|Складка у висі|ps41.txt|pull
+bb_behind_back_wrist_curl|Згинання кистей зі штангою за спиною стоячи|ps41.txt|pull
+donkey_calf_raises|Підйоми на литки в тренажері віслюк|ps41.txt|pull

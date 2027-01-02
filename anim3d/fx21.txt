@@ -1,0 +1,7 @@
+band_pull_apart|Розведення гумової стрічки перед собою|ps41.txt|pull
+back_flyes_with_bands|Розведення на задні дельти з еспандерами|ps41.txt|pull
+weighted_squat|Присідання з поясом з обтяженням на лавах|ps41.txt|pull
+knee_hip_raise_on_parallel_bars|Підйом прямих ніг в упорі на передпліччя|ps41.txt|pull
+hanging_pike|Складка у висі|ps41.txt|pull
+external_rotation_with_band|Зовнішня ротація плеча з еспандером|ps41.txt|pull
+seated_band_hamstring_curl|Згинання ніг сидячи з еспандером|ps41.txt|pull

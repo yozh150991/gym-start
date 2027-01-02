@@ -1,0 +1,10 @@
+medicine_ball_chest_pass|Передача медбола від грудей|ps96c.txt|cycle1
+catch_and_overhead_throw|Ловіння та кидок мяча з-за голови|ps96c.txt|cycle1
+two_arm_overhead_throw|Кидок медичного мяча двома руками з-за голови стоячи|ps96c.txt|cycle1
+supine_two_arm_throw|Кидок мяча двома руками з-за голови лежачи на спині|ps96c.txt|cycle1
+supine_one_arm_throw|Кидок мяча однією рукою з-за голови лежачи на спині|ps96c.txt|cycle1
+kneeling_chest_push|Поштовх мяча від грудей з колін|ps96c.txt|cycle1
+return_push_from_stance|Повернення мяча поштовхом зі стійки|ps96c.txt|cycle1
+scoop_throw|Кидок медбола знизу назад|ps96c.txt|cycle1
+backward_ball_throw|Кидок медичболу назад|ps96c.txt|cycle1
+one_arm_ball_slam|Удар медболом об підлогу однією рукою|ps96c.txt|cycle1

@@ -1,0 +1,10 @@
+db_curl|Згинання рук з гантелями|ps41.txt|pull
+bodyweight_squat|Присідання з власною вагою|ps41.txt|pull
+db_bent_row|Тяга двох гантелей у нахилі|ps41.txt|pull
+db_rdl|Румунська тяга з гантелями|ps41.txt|pull
+barbell_shrug|Шраги зі штангою|ps41.txt|pull
+vbar_pushdown|Розгинання рук на блоці з V-рукояттю|ps41.txt|pull
+reverse_barbell_curl|Згинання рук зі штангою зворотним хватом|ps41.txt|pull
+bench_dips|Зворотні віджимання від лави|ps41.txt|pull
+pallof_press|Палоф-прес|ps41.txt|pull
+single_leg_glute_bridge|Сідничний місток на одній нозі|ps41.txt|pull

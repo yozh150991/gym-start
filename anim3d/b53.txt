@@ -1,0 +1,10 @@
+hug_knees_to_chest|Притягування колін до грудей|ps41.txt|pull
+one_knee_to_chest|Коліно до грудей по черзі|ps41.txt|pull
+ankle_on_the_knee|Щиколотка на коліні|ps41.txt|pull
+triceps_stretch|Розтягування трицепса|ps41.txt|pull
+shoulder_stretch|Розтягування плечей|ps41.txt|pull
+side_neck_stretch|Бокова розтяжка шиї|ps41.txt|pull
+calf_stretch_hands_against_wall|Розтягування литок з упором руками в стіну|ps41.txt|pull
+middle_back_stretch|Розтяжка середини спини|ps41.txt|pull
+overhead_stretch|Розтягування з руками над головою|ps41.txt|pull
+lower_back_curl|Скручування для нижньої частини спини|ps41.txt|pull

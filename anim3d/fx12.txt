@@ -1,0 +1,2 @@
+close_grip_db_press|Жим гантелі вузьким хватом|ps41.txt|pull
+one_arm_long_bar_row|Тяга довгої штанги однією рукою|ps41.txt|pull

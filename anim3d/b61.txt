@@ -1,0 +1,10 @@
+snatch|Ривок із повним присідом|ps96c.txt|cycle1
+snatch_from_blocks|Ривок з блоків|ps96c.txt|cycle1
+hang_snatch|Ривок зі вису|ps96c.txt|cycle1
+hang_snatch_below_knees|Ривок зі вису нижче колін|ps96c.txt|cycle1
+power_snatch|Силовий ривок штанги|ps96c.txt|cycle1
+power_snatch_from_blocks|Силовий ривок з блоків|ps96c.txt|cycle1
+snatch_balance|Баланс у ривку|ps96c.txt|cycle1
+split_jerk|Поштовх штанги з розніжкою|ps96c.txt|cycle1
+squat_jerk|Поштовх штанги з присідом|ps96c.txt|cycle1
+jerk_balance|Баланс у поштовху|ps96c.txt|cycle1

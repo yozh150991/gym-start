@@ -1,0 +1,2 @@
+alt_kb_press|Поперемінний жим гирі стоячи|ps64c.txt|cycle2
+kb_thruster|Трастер з гирями|ps48c.txt|cycle2

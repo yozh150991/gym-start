@@ -1,0 +1,10 @@
+advanced_kettlebell_windmill|Просунутий вітряк з гирею|ps41.txt|pull
+double_kettlebell_windmill|Млин з двома гирями|ps41.txt|pull
+single_arm_push_up|Віджимання на одній руці|ps41.txt|pull
+pushups_close_and_wide|Віджимання (вузька і широка постановка рук)|ps64c.txt|cycle2
+isometric_wipers|Ізометричні двірники|ps64c.txt|cycle2
+crunch_legs_on_ball|Скручування з ногами на фітболі|ps41.txt|pull
+janda_sit_up|Скручування за Яндою|ps41.txt|pull
+wrist_rotations_straight_bar|Обертання зап'ястями з прямим грифом|ps64c.txt|cycle2
+gorilla_chin_crunch|Підтягування з скручуванням (горила)|ps41.txt|pull
+one_arm_floor_press|Жим однією рукою лежачи на підлозі|ps41.txt|pull

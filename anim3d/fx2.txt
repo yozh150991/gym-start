@@ -1,0 +1,3 @@
+drag_curl|Згинання штанги з протягуванням уздовж тулуба|ps41.txt|pull
+cable_one_arm_pushdown|Розгинання однієї руки на трицепс на блоці|ps41.txt|pull
+smith_incline|Жим у машині Сміта на нахиленій лаві|ps41.txt|pull

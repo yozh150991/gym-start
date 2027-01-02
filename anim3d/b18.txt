@@ -1,0 +1,10 @@
+smith_shrug_behind|Шраги за спиною в машині Сміта|ps41.txt|pull
+smith_split_squat|Сплит-присідання на одній нозі в тренажері Сміта|ps41.txt|pull
+decline_db_tri_ext|Французький жим гантелей лежачи на лаві з негативним нахилом|ps41.txt|pull
+one_arm_flat_fly|Розведення гантелі однією рукою на горизонтальній лаві|ps41.txt|pull
+db_scaption|Скейпшн з гантелями|ps41.txt|pull
+alt_db_press|Жим гантелей стоячи по черзі|ps48c.txt|cycle2
+bb_side_bend|Нахили вбік зі штангою|ps64c.txt|cycle2
+seated_bb_twist|Скручування зі штангою сидячи|ps64c.txt|cycle2
+hands_overhead_crunch|Скручування з руками над головою|ps41.txt|pull
+bb_seated_calf|Підйом на литки сидячи зі штангою|ps41.txt|pull

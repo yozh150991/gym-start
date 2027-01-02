@@ -1,0 +1,3 @@
+chest_press|Жим від грудей у тренажері|ps41.txt|pull
+leverage_incline_chest_press|Жим від грудей вгору в важільному тренажері|ps41.txt|pull
+leverage_decline_chest_press|Жим від грудей у важільному тренажері вниз головою|ps41.txt|pull

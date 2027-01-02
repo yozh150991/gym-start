@@ -1,0 +1,10 @@
+rope_sa_pulldown|Тяга верхнього блока канатом на прямих руках|ps41.txt|pull
+cable_rear_delt_fly|Розведення на блоках на задню дельту|ps41.txt|pull
+incline_hammer_curl|Молоткові згинання на похилій лаві|ps41.txt|pull
+preacher_hammer_curl|Молоткові згинання на лаві Скотта|ps41.txt|pull
+reverse_grip_pulldown|Тяга верхнього блока зворотним хватом|ps41.txt|pull
+alt_hammer_curl|Почергові молоткові згинання|ps48c.txt|cycle2
+barbell_lunge|Випади зі штангою|ps41.txt|pull
+standing_rope_crunch|Скручування з канатом стоячи|ps41.txt|pull
+kb_thruster|Трастер з гирями|ps48c.txt|cycle2
+kb_row_2arm|Тяга двох гир у нахилі|ps41.txt|pull

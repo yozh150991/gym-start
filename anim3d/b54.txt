@@ -1,0 +1,10 @@
+upward_stretch|Розтягування рук угору|ps41.txt|pull
+shoulder_raise|Підйом плечей|ps41.txt|pull
+elbows_back|Відведення ліктів назад|ps41.txt|pull
+dynamic_chest_stretch|Динамічне розтягування грудей|ps41.txt|pull
+standing_hip_flexors|Розтягування згиначів стегна стоячи|ps41.txt|pull
+scissor_kick|Ножиці лежачи|ps64c.txt|cycle2
+hip_circles_prone|Кола стегном у упорі на колінах|ps64c.txt|cycle2
+hamstring_stretch|Розтягування задньої поверхні стегна|ps41.txt|pull
+runners_stretch|Розтяжка бігуна|ps41.txt|pull
+sit_squats|Присідання із сідом|ps41.txt|pull

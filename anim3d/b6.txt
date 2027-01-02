@@ -1,0 +1,10 @@
+seated_leg_curl|Згинання ніг сидячи в тренажері
+cable_crossover|Зведення рук на блоках (кросовер)
+split_squat_db|Болгарські присідання з гантелями
+thigh_abductor|Відведення стегон у тренажері
+thigh_adductor|Зведення стегон у тренажері
+preacher_curl|Згинання на лаві Скотта
+concentration_curl|Концентроване згинання з гантеллю
+straight_arm_pulldown|Тяга верхнього блока прямими руками
+reverse_crunch|Зворотні скручування
+smith_squat|Присідання в тренажері Сміта

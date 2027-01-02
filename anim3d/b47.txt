@@ -1,0 +1,10 @@
+crucifix|Розпʼяття|ps41.txt|pull
+isometric_chest_squeezes|Ізометричне стискання грудей|ps41.txt|pull
+overhead_slam|Удар мячем об підлогу з-над голови|ps64c.txt|cycle2
+supine_chest_throw|Кидок мяча від грудей лежачи на спині|ps64c.txt|cycle2
+kneeling_arm_drill|Робота руками в положенні на коліні|ps64c.txt|cycle2
+handstand_push_ups|Віджимання в стійці на руках|ps41.txt|pull
+platform_hamstring_slides|Ковзання пятою для задньої поверхні стегна|ps41.txt|pull
+seated_head_harness_neck|Згинання шиї з обтяженням у шлейці сидячи|ps41.txt|pull
+speed_band_overhead_triceps|Швидке розгинання рук над головою з гумою|ps41.txt|pull
+band_prone_pull_apart|Розведення гумки лежачи на животі|ps41.txt|pull

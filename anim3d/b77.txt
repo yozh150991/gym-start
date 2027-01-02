@@ -1,0 +1,8 @@
+seated_hamstring_partner|Розтягування задньої поверхні стегна сидячи з партнером|ps48p.txt|pull
+seated_glute_partner|Розтягування сідничних мязів сидячи|ps48p.txt|pull
+seated_biceps_partner|Біцепс сидячи з партнером|ps48p.txt|pull
+seated_front_deltoid_partner|Розтягування переднього пучка дельтоподібних мязів сидячи|ps48p.txt|pull
+behind_head_chest_partner|Розтяжка грудних мязів із руками за головою|ps48p.txt|pull
+overhead_lat_partner|Розтягування найширшого мяза спини над головою з партнером|ps48p.txt|pull
+overhead_triceps_partner|Розтягування трицепса над головою з партнером|ps48p.txt|pull
+standing_towel_triceps_extension|Розгинання рук з рушником над головою стоячи|ps48p.txt|pull

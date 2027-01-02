@@ -1,0 +1,10 @@
+db_squat|Присідання з гантелями|ps41.txt|pull
+sit_up|Підйом корпусу з положення лежачи|ps41.txt|pull
+push_up_wide|Віджимання широким хватом|ps41.txt|pull
+push_up_close|Віджимання з вузькою постановкою рук|ps41.txt|pull
+db_floor_press|Жим гантелей лежачи на підлозі|ps41.txt|pull
+seated_db_curl|Згинання рук з гантелями сидячи|ps41.txt|pull
+seated_lateral_raise|Підйом гантелей убік сидячи|ps41.txt|pull
+alt_db_curl|Почергове згинання рук з гантелями|ps64c.txt|cycle2
+reverse_pushdown|Розгинання рук на блоці зворотним хватом|ps41.txt|pull
+reverse_bent_row|Тяга штанги в нахилі зворотним хватом|ps41.txt|pull

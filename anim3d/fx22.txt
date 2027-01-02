@@ -1,0 +1,3 @@
+band_skull_crusher|Французький жим з еспандером лежачи|ps41.txt|pull
+band_single_leg_glute_bridge|Сідничний місток на одній нозі з еспандером|ps41.txt|pull
+janda_sit_up|Скручування за Яндою|ps41.txt|pull

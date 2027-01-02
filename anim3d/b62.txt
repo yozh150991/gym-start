@@ -1,0 +1,10 @@
+clean|Взяття штанги на груди з присідом|ps96c.txt|cycle1
+clean_from_blocks|Взяття штанги на груди з блоків з присідом|ps96c.txt|cycle1
+hang_clean|Підхват зі вису|ps96c.txt|cycle1
+hang_clean_below_knees|Підхват зі вису нижче колін|ps96c.txt|cycle1
+power_clean|Силове взяття штанги на груди|ps96c.txt|cycle1
+power_clean_from_blocks|Силове взяття на груди з блоків|ps96c.txt|cycle1
+clean_and_jerk|Поштовх штанги від грудей|ps128c.txt|cycle1
+clean_and_press|Взяття на груди та жим|ps128c.txt|cycle1
+dumbbell_clean|Взяття гантелей на груди|ps96c.txt|cycle1
+rack_delivery|Подача штанги в положення на грудях|ps41.txt|pull

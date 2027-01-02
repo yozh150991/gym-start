@@ -1,0 +1,10 @@
+smith_close_bench|Жим лежачи вузьким хватом в машині Сміта|ps41.txt|pull
+smith_calf_raise|Підйом на литки в машині Сміта|ps41.txt|pull
+close_bb_curl|Згинання штанги стоячи вузьким хватом|ps41.txt|pull
+kb_sumo_high_pull|Сумо-тяга гирі до підборіддя|ps41.txt|pull
+alt_kb_press|Поперемінний жим гирі стоячи|ps64c.txt|cycle2
+kb_row_1arm|Тяга гирі однією рукою в нахилі|ps41.txt|pull
+rear_delt_bb_row|Тяга штанги до грудей на задні дельти|ps41.txt|pull
+kb_front_squat|Фронтальні присідання з двома гирями|ps41.txt|pull
+bb_shrug_behind|Шраги зі штангою за спиною|ps41.txt|pull
+jump_squat|Стрибкові присідання без обтяження|ps64c.txt|cycle2

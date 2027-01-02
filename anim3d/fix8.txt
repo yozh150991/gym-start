@@ -1,0 +1,9 @@
+split_squat_db|Болгарські присідання з гантелями
+preacher_curl|Згинання на лаві Скотта
+smith_squat|Присідання в тренажері Сміта
+db_upright_row|Тяга гантелей до підборіддя стоячи
+back_squat|Присідання зі штангою
+goblet_squat|Присідання з гантеллю (гоблет)
+sumo_deadlift|Станова тяга сумо
+leg_press|Жим ногами
+good_morning|Нахили зі штангою (good morning)

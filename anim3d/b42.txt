@@ -1,0 +1,10 @@
+one_arm_kb_floor_press|Жим гирі лежачи на підлозі однією рукою|ps41.txt|pull
+leg_over_floor_press|Жим гирі лежачи на підлозі із закинутою ногою|ps41.txt|pull
+extended_range_kb_floor_press|Жим гирі однією рукою лежачи на підлозі з розширеною амплітудою|ps41.txt|pull
+one_arm_kb_press_to_side|Армійський жим гирі однією рукою вбік|ps41.txt|pull
+one_arm_kb_para_press|Жим гирі однією рукою з ліктем убік|ps41.txt|pull
+one_arm_overhead_kb_squat|Присідання з гирею над головою на одній руці|ps41.txt|pull
+kettlebell_pistol_squat|Присідання «пістолетик» з гирею|ps41.txt|pull
+kettlebell_windmill|Млин з гирею|ps41.txt|pull
+kettlebell_pirate_ships|Піратські кораблі з гирею|ps64c.txt|cycle2
+plate_twist|Скручування з блином|ps41.txt|pull

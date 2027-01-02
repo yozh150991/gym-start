@@ -1,0 +1,10 @@
+cable_incline_pushdown|Пулловер на блоці лежачи на похилій лаві|ps41.txt|pull
+around_the_worlds|Розведення гантелей по колу лежачи|ps41.txt|pull
+side_lying_external_rotation|Зовнішня ротація плеча з гантеллю|ps41.txt|pull
+db_lying_pronation|Пронація з гантеллю лежачи|ps41.txt|pull
+alternating_kb_row|Поперемінна тяга гирі в нахилі|ps64c.txt|cycle2
+shotgun_row|Тяга shotgun на нижньому блоці|ps41.txt|pull
+kneeling_cable_tri_ext|Розгинання рук на трицепс на колінах на блоці|ps41.txt|pull
+barbell_incline_prone_curl|Згинання рук зі штангою лежачи на похилій лаві|ps41.txt|pull
+close_grip_db_press|Жим гантелі вузьким хватом|ps41.txt|pull
+one_arm_long_bar_row|Тяга довгої штанги однією рукою|ps41.txt|pull

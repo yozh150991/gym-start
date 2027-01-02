@@ -1,0 +1,4 @@
+reverse_barbell_curl|Згинання рук зі штангою зворотним хватом|ps41.txt|pull
+reverse_cable_curl|Зворотне згинання рук на нижньому блоці|ps41.txt|pull
+standing_db_reverse_curl|Зворотне згинання з гантелями стоячи|ps41.txt|pull
+drag_curl|Згинання штанги з протягуванням уздовж тулуба|ps41.txt|pull

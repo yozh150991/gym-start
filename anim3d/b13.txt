@@ -1,0 +1,10 @@
+decline_push_up|Віджимання з піднятими ногами|ps41.txt|pull
+db_neutral_bench|Жим гантелей лежачи нейтральним хватом|ps41.txt|pull
+db_incline_neutral|Жим гантелей нейтральним хватом на похилій лаві|ps41.txt|pull
+close_ez_curl|Згинання з EZ-грифом вузьким хватом|ps41.txt|pull
+db_incline_row|Тяга гантелей лежачи на похилій лаві|ps41.txt|pull
+leg_pull_in|Підтягування колін до грудей лежачи|ps41.txt|pull
+box_squat|Присідання на тумбу|ps41.txt|pull
+rack_pull|Тяга з плінтів|ps41.txt|pull
+smith_bench|Жим лежачи в машині Сміта|ps41.txt|pull
+db_one_arm_press|Жим гантелі однією рукою стоячи|ps41.txt|pull

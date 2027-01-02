@@ -1,0 +1,10 @@
+sled_push|Штовхання саней|ps24c.txt|cycle5
+prowler_sprint|Спринт із санями|ps18c.txt|cycle7
+sled_drag_harness|Тягнення саней у шлейках|ps28c.txt|cycle4
+sled_overhead_backward_walk|Хода назад із санями над головою|ps28c.txt|cycle4
+backward_drag|Тягнення саней задом|ps24c.txt|cycle5
+forward_drag_with_press|Тягнення саней уперед з жимом|ps40c.txt|cycle3
+bear_crawl_sled_drags|Тягнення саней рухом ведмедя|ps28c.txt|cycle4
+sled_row|Тяга саней|ps80c.txt|cycle2
+sled_reverse_flye|Зворотні розведення із санями|ps80c.txt|cycle2
+sled_overhead_triceps_extension|Розгинання рук над головою з санями на трицепс|ps80c.txt|cycle2

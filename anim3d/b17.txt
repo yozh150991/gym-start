@@ -1,0 +1,10 @@
+one_arm_db_bench|Жим гантелі лежачи однією рукою|ps41.txt|pull
+decline_db_fly|Розведення гантелей лежачи на лаві з негативним нахилом|ps41.txt|pull
+decline_smith_press|Жим на лаві з негативним нахилом в машині Сміта|ps41.txt|pull
+smith_sldl|Станова тяга на прямих ногах у Сміті|ps41.txt|pull
+palm_in_db_press|Жим гантелі однією рукою стоячи нейтральним хватом|ps41.txt|pull
+tuck_crunch|Скручування з підтягнутими колінами|ps41.txt|pull
+cross_body_crunch|Діагональні скручування|ps48c.txt|cycle2
+standing_conc_curl|Концентроване згинання стоячи|ps41.txt|pull
+two_arm_db_preacher|Згинання рук з гантелями на лаві Скотта двома руками|ps41.txt|pull
+one_arm_db_tri_ext|Розгинання однієї руки з гантеллю на трицепс стоячи|ps41.txt|pull

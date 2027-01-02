@@ -1,0 +1,10 @@
+wide_stance_bb_squat|Присідання зі штангою з широкою постановкою ніг|ps41.txt|pull
+front_squat_to_bench|Фронтальні присідання зі штангою на лаву|ps41.txt|pull
+zercher_squat|Присідання Зерхера|ps41.txt|pull
+bb_side_split_squat|Бокові випади зі штангою|ps41.txt|pull
+elevated_back_lunge|Зворотний випад з підвищення|ps41.txt|pull
+cuban_press|Кубинський жим|ps41.txt|pull
+see_saw_press|Жим гантелей гойдалка|ps64c.txt|cycle1
+bottoms_up|Підйом таза лежачи|ps41.txt|pull
+frog_situp|Підйоми корпусу жабка|ps41.txt|pull
+decline_oblique_crunch|Скручування на косі мязи на лаві з негативним нахилом|ps41.txt|pull

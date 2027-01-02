@@ -1,0 +1,4 @@
+kb_sumo_high_pull|Сумо-тяга гирі до підборіддя|ps41.txt|pull
+rear_delt_bb_row|Тяга штанги до грудей на задні дельти|ps41.txt|pull
+lying_rear_lateral|Підйом гантелей у сторони лежачи на похилій лаві обличчям вниз|ps41.txt|pull
+close_bb_curl|Згинання штанги стоячи вузьким хватом|ps41.txt|pull

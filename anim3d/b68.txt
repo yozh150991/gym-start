@@ -1,0 +1,10 @@
+bench_sprint|Спринт на лаві|ps36c.txt|cycle4
+side_to_side_box_shuffle|Бокові перестрибування через бокс|ps36c.txt|cycle4
+single_leg_hop_progression|Стрибки на одній нозі через конуси|ps24c.txt|cycle5
+single_leg_push_off|Відштовхування однією ногою з боксу|ps40c.txt|cycle3
+single_leg_stride_jump|Стрибок із випадом на одній нозі з боксу|ps40c.txt|cycle3
+box_jump_multiple_response|Стрибок на тумбу (серія стрибків)|ps48c.txt|cycle3
+box_skip|Скіпінг через тумби|ps48c.txt|cycle3
+stride_jump_crossover|Стрибок з перехресною зміною ніг на бокс|ps64c.txt|cycle2
+linear_depth_jump|Лінійний глибинний стрибок|ps64c.txt|cycle2
+quick_leap|Швидкий стрибок на тумбу|ps64c.txt|cycle2

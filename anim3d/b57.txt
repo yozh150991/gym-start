@@ -1,0 +1,10 @@
+wrist_circles|Кругові рухи запястями|ps64c.txt|cycle2
+ankle_circles|Кругові рухи стопою|ps64c.txt|cycle2
+iron_crosses_stretch|Залізні хрести (розтягування)|ps64c.txt|cycle2
+standing_gastrocnemius_calf_stretch|Розтягування литкового мяза стоячи|ps41.txt|pull
+dancers_stretch|Розтяжка танцівника|ps41.txt|pull
+olympic_squat|Олімпійське присідання|ps41.txt|pull
+chair_lower_back_stretch|Розтяжка попереку на стільці|ps41.txt|pull
+chair_leg_extended_stretch|Розтяжка з витягнутою ногою на стільці|ps41.txt|pull
+kneeling_forearm_stretch|Розтягування передпліч на колінах|ps41.txt|pull
+intermediate_groin_stretch|Розтяжка привідних мязів стегна середнього рівня|ps41.txt|pull
