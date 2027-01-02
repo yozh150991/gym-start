@@ -11,7 +11,7 @@ const CACHE='start-u-zali-v61';
 // v54: 3D-модель мʼязів (anatomy/*, ≈2,6 МБ) живе в ОКРЕМОМУ кеші, який не скидається з бампом CACHE —
 // вантажиться один раз, коли користувач уперше вмикає 3D. Оновив файли в anatomy/ — підніми ANAT.
 const ANAT='start-u-zali-anatomy-v1';
-const ANIM='start-u-zali-anim-v146';
+const ANIM='start-u-zali-anim-v147';
 // Ядро: без цих файлів додаток не стартує — ставимо атомарно.
 const ASSETS=['./','./index.html','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 // Важке, але потрібне офлайн (бібліотека вправ): тягнемо окремо, щоб збій мережі
