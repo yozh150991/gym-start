@@ -131,11 +131,11 @@ def smith_ohp():
     # Smith_Machine_Overhead_Shoulder_Press: sitting on a bench with an upright back under a Smith machine, bar in front of the face;
     # press it from chin height to straight arms and lower it back
     OPT.setdefault('pronfix',1)
-    ST=0.45; PZ=ST+0.13; YH=Y0; PH=Vector((0,YH,PZ)); incline_bench(PH,ST,80)
+    ST=0.45; PZ=ST+0.13; YH=Y0; PH=Vector((0,YH,PZ)); incline_bench(PH,ST,OPT.get('so_A',80))
     activate(('clavicular part of&deltoid','acromial part of&deltoid'),('triceps brachii','descending part of&trapezius','serratus anterior'))
     bb=barbell(); sl={sx:box('slide',(0,0,0),(0.07,0.09,0.12),STEEL) for sx in (1,-1)}; st0={}
     def pose(p):
-        e=smooth(p); reset(); rot('pelvis',R(-10),'X'); move('pelvis',(0,YH,PZ)); rot('neck',R(-4),'X')
+        e=smooth(p); reset(); rot('pelvis',R(OPT.get('so_A',80)-90),'X'); move('pelvis',(0,YH,PZ)); rot('neck',R(-4),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.24,YH-0.46,0.068),(sgn*0.3,-1,0.4),(sgn*0.08,-0.93,-0.36))
         shL,shR=shoulders(); sm=(shL+shR)/2
         if 'cy' not in st0: st0['cy']=sm.y-OPT.get('so_y',0.14); _smith_frame(st0['cy'])

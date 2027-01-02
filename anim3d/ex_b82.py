@@ -4,7 +4,7 @@ def _hull_mask(kind):
     """skin vertices that can carry a band: 'trunk' = chest, spine, pelvis, collarbones; 'back' = trunk and upper arms; 'legs' adds the thighs and shins"""
     import numpy as np
     if kind not in _HM:
-        me=body.data; K={'trunk':('chest','spine','pelvis'),'back':('chest','spine','pelvis','clav','upper'),'legs':('chest','spine','pelvis','thigh','shin','neck','head')}[kind]; ok={g.index for g in body.vertex_groups if g.name.startswith(K)}; w=np.zeros(len(me.vertices),np.float32)
+        me=body.data; K={'trunk':('chest','spine','pelvis'),'back':('chest','spine','pelvis','clav','upper'),'all':('chest','spine','pelvis','clav','upper','thigh','shin','neck'),'legs':('chest','spine','pelvis','thigh','shin','neck','head')}[kind]; ok={g.index for g in body.vertex_groups if g.name.startswith(K)}; w=np.zeros(len(me.vertices),np.float32)
         for v in me.vertices: w[v.index]=sum(g.weight for g in v.groups if g.group in ok)
         _HM[kind]=w>(0.5 if kind!='trunk' else 0.75)
     return _HM[kind]
@@ -79,7 +79,7 @@ def banded_overhead_triceps():
     def pose(p): st_=f0(1-p); st_['ka']=KA['L'].copy(); a=PB['footL'].head; st_['ft']=Vector((a.x+0.0,a.y+0.045,0.010)); return st_
     def update(st_,p):
         A=st_['g']['L']; B=st_['ft']; Q=_hull_even(_hull_band(A,B,(A+B)/2+Vector((0,1.0,0)),'legs')); d=(Q[7]-A).normalized(); _trx_set(H,A,st_['ka'],A+d*0.13,0.09); _set_tube(tb,[A+d*0.11]+[q for q in Q if (q-A).length>0.14]+[B+Vector((0,-0.10,0))],rnd=0.01)
-    r.update(pose=pose,update=update,cam=tuple(OPT.get('bot_cam',((2.75,Y0+1.95,1.70),(0.0,Y0-0.02,1.03),42)))); return r
+    r.update(pose=pose,update=update,cam=tuple(OPT.get('bot_cam',((2.75,Y0+1.95,1.70),(0.0,Y0-0.02,1.00),35)))); return r
 @ex
 def banded_push_up():
     # Banded_Push_Up: the band lies across the upper back and its ends are held down under the palms; chest to the floor and back up

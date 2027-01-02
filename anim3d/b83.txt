@@ -1,0 +1,10 @@
+seated_banded_shoulder_press|Жим зі стрічкою сидячи над головою|ps41.txt|pull
+seated_banded_overhead_triceps|Французький жим зі стрічкою сидячи|ps41.txt|pull
+prone_banded_lower_trap_pull|Тяга стрічки лежачи на животі|ps41.txt|pull
+banded_kettlebell_deadlift|Станова тяга з гирею та гумою|ps41.txt|pull
+banded_push_up_chair|Віджимання від стільця зі стрічкою на спині|ps41.txt|pull
+l_sit_bars|L-sit на брусах|ps41.txt|pull
+chest_supported_lateral_raise|Бічні підйоми гантелей з упором грудьми на лаві|ps41.txt|pull
+dumbbell_hex_press|Гекс-прес з гантелями|ps41.txt|pull
+dumbbell_lying_leg_curl|Згинання ніг лежачи з гантеллю|ps41.txt|pull
+back_supported_db_curl|Згинання гантелей на біцепс стоячи зі спиною на опорі|ps41.txt|pull

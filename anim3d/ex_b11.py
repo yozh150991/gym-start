@@ -166,14 +166,14 @@ def incline_push_up():
         for sgn,s in ((1,'L'),(-1,'R')): aim('thigh'+s,PB['thigh'+s].tail-PB['thigh'+s].head); aim('foot'+s,(0,-0.30,-0.95)); aim('toe'+s,(0,-1,0.15))
         upd(); toe=(PB['toeL'].tail+PB['toeR'].tail)/2; P=PB['pelvis'].head.copy(); move('pelvis',P+Vector((0,TY-toe.y,OPT.get('toe_z',0.046)-toe.z)))      # toe-tip bone 4.6 cm up: at 1.2 cm the toes sank 3.4 cm into the floor (FLOOR check)
         return PB['upperL'].head.copy()
-    W0=lambda: Vector((0.27,HB-0.075,C_.get('wz',BT+0.03)))
+    W0=lambda: Vector((OPT.get('ip_hx',0.27),HB-0.075,C_.get('wz',BT+0.03)))
     def solve(e_,TY):
         c=_chord(lu,lf,OPT.get('ip_f0',8)+(OPT.get('ip_f1',92)-OPT.get('ip_f0',8))*e_)
         _bisect(lambda b: (body(b,TY)-W0()).length,R(10),R(80),c)
     def hands():
         W=None
         for sgn,s in ((1,'L'),(-1,'R')):
-            W=_flat_palm(s,sgn,Vector((sgn*0.27,HB-0.075,BT+0.03)),Vector((sgn*0.10,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-BT,(sgn*0.55,1.0,0.35),(0,1,0),bar=(1,0,0))
+            W=_flat_palm(s,sgn,Vector((sgn*OPT.get('ip_hx',0.27),HB-0.075,BT+0.03)),Vector((sgn*0.10,-1,0)).normalized(),Vector((0,0,-1)),lambda q: q.z-BT,(sgn*0.55,1.0,0.35),(0,1,0),bar=(1,0,0))
         return W.z
     def pose(p):
         e=smooth(p)

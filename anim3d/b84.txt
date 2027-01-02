@@ -1,0 +1,10 @@
+close_grip_inverted_row|Інвертована тяга вузьким хватом|ps41.txt|pull
+wide_grip_inverted_row|Інвертована тяга широким хватом|ps41.txt|pull
+incline_bench_leg_raise|Підйом ніг на похилій лаві з підкручуванням тазу|ps48p.txt|pull
+incline_db_overhead_triceps|Французький жим гантелей з-за голови на похилій лаві|ps41.txt|pull
+kelso_shrug|Шрагі Кельсо на тренажері з упором грудьми|ps41.txt|pull
+machine_hip_thrust|Ягодичний міст у тренажері|ps41.txt|pull
+back_extension_barbell|Розгинання спини під 45 градусів зі штангою|ps41.txt|pull
+cable_hip_abduction|Відведення ноги в бік у кросовері|ps41.txt|pull
+wide_grip_cable_row|Горизонтальна тяга блока широким хватом сидячи|ps41.txt|pull
+lever_bench_press|Жим лежачи в важільному тренажері з дисками|ps41.txt|pull

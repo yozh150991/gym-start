@@ -25,7 +25,7 @@ def place(e,c,ax=(1,0,0)):
 def flat_bench(yc,BT,L=1.20,W=0.29,x=0.0):
     box('pad',(x,yc,BT-0.04),(W,L,0.08),PAD); box('frame',(x,yc,BT-0.10),(0.07,L-0.1,0.05),STEEL)
     for y in (yc-L/2+0.12,yc+L/2-0.12):
-        box('leg',(x,y,(BT-0.12)/2),(0.06,0.06,BT-0.12),STEEL); box('foot',(x,y,0.025),(0.50,0.06,0.05),STEEL)
+        box('leg',(x,y,(BT-0.12)/2),(0.06,0.056,BT-0.12),STEEL); box('foot',(x,y,0.025),(0.50,0.06,0.05),STEEL)
         for sx in (1,-1): box('cap',(x+sx*0.25,y,0.025),(0.045,0.07,0.056),RUB)
 def supine(PZ,YH=None,tilt=0.0):
     reset(); rot('pelvis',R(-90+tilt),'X'); move('pelvis',(0,Y0 if YH is None else YH,PZ))
@@ -793,9 +793,9 @@ def barbell_curl():
 
 @ex
 def inverted_row():
-    BZ=0.98
+    BZ=OPT.get('ir_bz',0.98)
     activate(('latissimus dorsi','rhomboid','transverse part of&trapezius','scapular spinal part of deltoid'),('biceps brachii','brachialis','teres major','infraspinatus','rectus abdominis','gluteus maximus'))
-    HEEL=Vector((0,Y0-0.55,0.075)); BY=[None]
+    HEEL=Vector((0,Y0-0.55,OPT.get('ir_hz',0.075))); BY=[None]
     for sx in (1,-1): box('upr',(sx*0.64,0,BZ/2+0.15),(0.07,0.07,BZ+0.30),STEEL); box('ubase',(sx*0.64,0,0.03),(0.12,0.70,0.06),STEEL)
     rbar=cyl('rbar',(-0.70,0,BZ),(0.70,0,BZ),RB,KNURL); posts=[o for o in bpy.data.objects if o.name.startswith(('upr','ubase'))][-4:]
     def body(beta):
@@ -806,11 +806,11 @@ def inverted_row():
         e=smooth(p)
         if BY[0] is None:
             def f(b): body(b); return BZ-_shmid().z
-            _bisect(f,R(-89),R(-35),0.14); BY[0]=_shmid().y-0.11
+            _bisect(f,R(-89),R(-35),OPT.get('ir_by',0.14)); BY[0]=_shmid().y-0.11
         def g_(b): body(b); return (Vector((0,BY[0],BZ))-_shmid()).length
-        _bisect(g_,R(-89),R(-35),0.545+(0.17-0.545)*e)
+        _bisect(g_,R(-89),R(-35),0.545+(OPT.get('ir_d1',0.17)-0.545)*e)
         g={}
-        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,(sgn*0.30,BY[0],BZ),(sgn*0.6,0.1,-1.0),(0,-1,0),bar=(1,0,0))
+        for sgn,s in ((1,'L'),(-1,'R')): g[s]=arm(s,sgn,(sgn*OPT.get('ir_x',0.30),BY[0],BZ),(sgn*OPT.get('ir_px',0.6),0.1,-1.0),(0,-1,0),bar=(1,0,0))
         return dict(g=g,by=BY[0])
     def update(st_,p):
         y=st_['by']; setcyl(rbar,Vector((-0.70,y,BZ)),Vector((0.70,y,BZ)))

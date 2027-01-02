@@ -191,7 +191,7 @@ def lying_rear_lateral():
     # sides to shoulder level (rear delts), lower them
     activate(('scapular spinal part of deltoid',),('rhomboid','transverse part of&trapezius','infraspinatus','teres minor','acromial part of deltoid'))
     dbs={s:dumbbell(0.045,0.06,0.06) for s in 'LR'}
-    TH=R(52); YP=Y0+0.10; PZ=0.80; built={}
+    TH=R(OPT.get('lr_th',52)); YP=Y0+0.10; PZ=OPT.get('lr_pz',0.80); built={}
     def pose(p):
         e=smooth(p); reset(); rot('pelvis',TH,'X'); move('pelvis',(0,YP,PZ)); rot('neck',R(-20),'X')
         for sgn,s in ((1,'L'),(-1,'R')): leg(s,sgn,(sgn*0.15,YP+0.30,0.068),(sgn*0.15,-1,0.1),(sgn*0.10,-0.93,-0.36))

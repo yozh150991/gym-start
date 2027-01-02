@@ -1,0 +1,6 @@
+incline_cable_rope_triceps|Розгинання рук з канатом на блоці сидячи на похилій лаві|ps41.txt|pull
+single_arm_lateral_cable_curl|Бічне згинання руки на блоці|ps41.txt|pull
+single_arm_cable_curl_across|Згинання руки на блоці поперед тіла|ps41.txt|pull
+single_arm_kneeling_cable_row|Тяга одною рукою на блоці стоячи на коліні|ps41.txt|pull
+single_arm_reverse_pec_deck|Зворотне розведення на тренажері однією рукою|ps41.txt|pull
+smith_incline_shoulder_press|Жим на плечі в Сміті на похилій лаві|ps41.txt|pull
