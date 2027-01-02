@@ -137,7 +137,7 @@ def worlds_greatest_stretch():
         return {}
     return dict(F=0.0,pose=pose,update=lambda st_,p:None,cam=tuple(OPT.get('wg_cam',((2.70,Y0-1.30,1.25),(0.0,Y0+0.0,0.48),34))))
 
-BELT=mat('beltc',(0.62,0.30,0.06),0.7) if False else mat('strapc',(0.62,0.30,0.06),0.7)
+STRAPC=mat('strapc',(0.62,0.30,0.06),0.7)
 def _belt_foot(o,s,f,top,an,G,mid=None):
     """a belt round the instep of the foot; both tails run to the fists G (list of points)"""
     X=top.cross(f).normalized(); c=an+f*0.075; r=0.040; P=[c+X*r+top*0.010,c+top*0.052+X*0.020,c+top*0.052-X*0.020,c-X*r+top*0.010]
@@ -147,7 +147,7 @@ def _belt_foot(o,s,f,top,an,G,mid=None):
 @ex
 def quad_stretch_belt():
     # Quad_Stretch: on the side with a belt round the top foot; knee bent, the belt runs over the shoulder, both hands pull it past the head so the foot comes to the buttock and the hip extends
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.03; floor_mat(YH+0.04,2.2,0.80); activate(QUADS,HIPF); st=_tube('beltq',0.0075,BELT)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.03; floor_mat(YH+0.04,2.2,0.80); activate(QUADS,HIPF); st=_tube('beltq',0.0075,STRAPC)
     def pose(p):
         e=smooth(p); _on_side(YH,0.190); rot('spine2',R(5),'X'); rot('spine3',R(6),'X'); rot('neck',R(-2),'X'); hR=PB['thighR'].head.copy(); d=Vector((-0.80,-0.58,(0.092-hR.z)/0.42)).normalized(); aim('thighR',d); aim('shinR',Vector((0.25,-0.97,-0.02))); aim('footR',Vector((-0.80,-0.55,0.0)))
         a=R(6+22*e); d=Vector((math.sin(a),-math.cos(a),0.03)).normalized(); f,top,an=_fold_leg('L',1,d,(1,0.2,0),112+28*e); upd(); G={}
@@ -160,7 +160,7 @@ def quad_stretch_belt():
 @ex
 def hip_flexor_quad_belt():
     # Intermediate_Hip_Flexor_and_Quad_Stretch: face down, a belt round one foot; knee bent, both hands pull the belt over the shoulders so the knee and the hip come off the floor
-    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.45; floor_mat(Y0+0.05,2.2,0.80); activate(QUADS,HIPF); st=_tube('belth',0.0075,BELT)
+    OPT.setdefault('pronfix',1); OPT.setdefault('hinge',1); YH=Y0-0.45; floor_mat(Y0+0.05,2.2,0.80); activate(QUADS,HIPF); st=_tube('belth',0.0075,STRAPC)
     def pose(p):
         e=smooth(p); _prone_lie(YH,8+4*e,-14); upd(); a=R(4+20*e); f,top,an=_fold_leg('L',1,(0.03,math.cos(a),math.sin(a)-0.02),(0,0,1),92+28*e); G={}
         for sgn,s in ((1,'L'),(-1,'R')): sh=PB['upper'+s].head.copy(); c=Vector((sgn*0.135+0.02,sh.y-0.24-0.02*e,sh.z+0.20+0.015*e)); G[s]=arm(s,sgn,c,(sgn*0.8,-0.6,0.25),(0,0.3,-1),bar=(c-an).normalized(),curl=(0.9,1.1,0.8))

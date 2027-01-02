@@ -71,13 +71,13 @@ def linear_3_part_start():
         [(0.0,103),(0.30,104),(0.37,82),(0.44,46),(0.55,24),(0.66,14),(0.76,10),(0.84,34),(0.93,101)],S=S,scr=scr,wk=[(0.0,0.0),(0.32,0.02),(0.55,1.15),(0.76,2.40),(0.90,2.78)],hands=lambda t,W:[_hkeys(H[s],t,W,S,s,sg) for sg,s in ((1,'L'),(-1,'R'))],cam=((3.35,Y0-2.05,1.40),(0.0,Y0-0.30,0.76),32))
 
 def _tyre(R_,w):
-    """a tractor tyre as a group: axis along local Z, origin in the middle of its bottom face"""
+    """(the lugs lean the same way on both halves, so the turned tyre looks as before the flip and the loop closes) a tractor tyre as a group: axis along local Z, origin in the middle of its bottom face"""
     T_=mat('tyre',(0.022,0.022,0.024),0.85); e=group('tyreg'); r=w/2*0.62
     for z in (r,w-r): bpy.ops.mesh.primitive_torus_add(major_radius=R_-r-0.012,minor_radius=r,major_segments=72,minor_segments=20,location=(0,0,z)); o=bpy.context.object; o.name='tyre'; o.data.materials.append(T_); bpy.ops.object.shade_smooth(); attach(o,e)
     bpy.ops.mesh.primitive_torus_add(major_radius=R_-w*0.40,minor_radius=w*0.33,major_segments=72,minor_segments=20,location=(0,0,w/2)); o=bpy.context.object; o.name='tyre'; o.data.materials.append(T_); bpy.ops.object.shade_smooth(); attach(o,e)
     for i in range(26):
         a=2*math.pi*i/26
-        for q in (1,-1): attach(box('trd',((R_-0.014)*math.cos(a+0.045*q),(R_-0.014)*math.sin(a+0.045*q),w/2+q*w*0.23),(0.036,0.055,w*0.40),T_,rot_=(0.35*q,0,a),bev=0.006),e)
+        for q in (1,-1): attach(box('trd',((R_-0.014)*math.cos(a+0.045*q),(R_-0.014)*math.sin(a+0.045*q),w/2+q*w*0.23),(0.036,0.055,w*0.40),T_,rot_=(0.35,0,a),bev=0.006),e)
     return e
 
 @ex

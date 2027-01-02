@@ -130,7 +130,7 @@ def lunge_pass_through():
     def pose(p):
         t=p%1.0; half=0 if t<0.5 else 1; u=(t*2)%1.0; m=1 if half==0 else -1; f=_keys(ST,u); d=_keys(DN,u); l=_keys(LF,u); reset(); rot('pelvis',R(3+43*d),'X'); move('pelvis',(0.015*m*d,Y0+0.0-0.215*f,0.806-0.375*d)); rot('spine2',R(7*d),'X'); rot('spine3',R(8*d),'X'); [rot(b,R(-m*4*d),'Z') for b in ('spine2','spine3','chest')]; rot('neck',R(-26*d),'X'); upd()
         for sgn,s in ((1,'L'),(-1,'R')):
-            if sgn==m: _ball_leg(s,sgn,(sgn*0.115,Y0-0.150-0.56*f,BZ0+0.002+0.085*l),-16*l*(1 if u<0.35 else 1),x_out=0.06,pole=(0.12,-1,0.2),toe=(sgn*0.06,-1,-0.02))
+            if sgn==m: fs=min(1.0,max(f,l)); _ball_leg(s,sgn,(sgn*(0.105+0.010*fs),Y0-0.150-0.56*f,BZ0+0.002+0.085*l),-16*l,x_out=0.05+0.01*fs,pole=(0.05+0.07*fs,-1,0.2*fs),toe=(sgn*(0.05+0.01*fs),-1,-0.02*fs))      # the same stance as the other leg when it stands: a different one made both feet jump 1 cm when the roles change
             else: _ball_leg(s,sgn,(sgn*0.105,Y0-0.150,BZ0+0.002+0.016*d),-58*smooth(min(1.0,d*1.1)),x_out=0.05,pole=(0.05,-1,-0.35*d),toe=(sgn*0.05,-1,0.0))
         upd(); give='R' if m>0 else 'L'; take='L' if m>0 else 'R'; own=give if u<0.51 else take; g={}
         for sgn,s in ((1,'L'),(-1,'R')):
