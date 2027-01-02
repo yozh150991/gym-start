@@ -1,7 +1,7 @@
 # «Старт у залі» — документація проєкту
 
 > Передавальний документ для продовження в новому чаті Claude.
-> Актуальна версія: **service-worker `CACHE = 'start-u-zali-v60'`** (+ окремі кеші `ANAT = 'start-u-zali-anatomy-v1'` і `ANIM = 'start-u-zali-anim-v1'`).
+> Актуальна версія: **service-worker `CACHE = 'start-u-zali-v61'`** (+ окремі кеші `ANAT = 'start-u-zali-anatomy-v1'` і `ANIM = 'start-u-zali-anim-v143'`).
 > Оновлено після додавання: запису результатів, екрана входу, **системи планів**
 > та **4 способів додавання вправ** (пошук, опис українською, відео, фото/ШІ, своя вправа).
 > **v19:** base64-фото власних вправ винесено з `progress.data` у **Supabase Storage**
@@ -355,6 +355,244 @@
 > Пастки: немає файла/мережі → `_a56bad`, відео знімається, лишається фото; `prefers-reduced-motion` → у картці лише кадр, рух тільки в оверлеї;
 > у вбудованому плані без анімацій лишились `bench`, `incline`, `birddog` (відео для них ще не рендерились); аналоги вбудованого плану шукаються
 > за українською назвою, тож у PL/EN анімація аналога не показується. SW: `anim/` кешується в окремому `ANIM` при першому перегляді.
+> **v56, партія 2:** ще 10 анімацій — `bench-press`, `incline-press`, `bird-dog` (тепер покритий увесь вбудований план A/B), `db-bench-press`, `db-incline-press`,
+> `db-row`, `bent-row`, `glute-bridge`, `side-plank`, `dead-bug` (аналоги вбудованого плану й відповідні id бібліотеки). Робочий мʼяз під шортами (сідниці)
+> тепер підсвічується червоним відтінком тканини.
+> **v56, партія 3:** `superman`, `smith-incline`, `close-pulldown`, `assisted-pullup` (тепер з анімаціями й усі аналоги вбудованого плану),
+> `leg-extension`, `lateral-raise`, `back-squat`, `romanian-deadlift`, `db-lunge`, `calf-raise` (лише бібліотека/власні плани).
+> **v56, партія 4:** `hip-thrust`, `deadlift`, `pec-deck`, `db-shrug`, `hammer-curl`, `skull-crusher`, `floor-crunch`, `hanging-knee-raise`, `goblet-squat`,
+> `chest-supported-row` (бібліотека/власні плани); `back-squat` перерендерено — гриф лежить у пальцях, а не проходить крізь кисть.
+> **v56, партія 5:** `push-up`, `pull-up`, `dips`, `overhead-press`, `db-shoulder-press`, `db-fly`, `reverse-fly`, `barbell-curl`, `inverted-row`, `lying-leg-raise`
+> (у `_A56_LIB` — ID бібліотеки, у `_A56_ALT` — укр. назви). Разом 51 анімація.
+> **anim-v2 / anim-v3:** перерендер усіх відео з анатомічним хватом (гриф 30 мм), потім — з виправленими вагами коліна (25 відео), французький жим з EZ-грифом,
+> пташиний пес без скрученого плеча, горизонтальні ручки в згинанні ніг і жимі ногами. Конвеєр, модель і правила рендеру — у PR #8, тека `anim3d/` (`RULES.md`).
+> **anim-v4:** 12 відео без «роздутих» плечей (лінійне скінування плеча) і без перекрученого передпліччя: віджимання, тяга вузьким хватом, пташиний пес,
+> мертвий жук, тяга верхнього блоку, підтягування, гравітрон, підйоми колін у висі, жим стоячи, жим гантелей сидячи, жим у тренажері, супермен.
+> **v56, партія 6 (anim-v5):** `chin-up`, `close-grip-bench`, `front-raise`, `step-up`, `seated-calf-raise`, `incline-db-fly`, `good-morning`, `sumo-deadlift`,
+> `russian-twist`, `mountain-climbers`. Разом 61 анімація.
+> **anim-v6:** передпліччя без «джгута» й без повного оберту (аудит `tools/twcheck.sh`): станова, тяга в нахилі, трицепс, румунська тяга, тяга гантелі,
+> сідничний місток, підйоми ніг лежачи, планка, бічна планка, присідання (зовнішня ротація плеча). Скелелаз перероблено: ноги по черзі, рух кутами суглобів.
+> `hip-thrust` не перерендерено: відхилення лише 3–7°.
+> **v56, партія 7 (anim-v7):** `seated-leg-curl`, `cable-crossover`, `split-squat-db`, `thigh-abductor`, `thigh-adductor`, `preacher-curl`,
+> `concentration-curl`, `straight-arm-pulldown`, `reverse-crunch`, `smith-squat`. Разом 71 анімація.
+> **anim-v8:** болгарські присідання (передня стопа більше не висить, задня нога не проходить крізь лавку), лава Скотта (подушка під руками),
+> присідання в Сміті (стопи на підлозі, глибина до паралелі); вісь коліна вирівняна (`leg(hinge)`) у присіданнях зі штангою, гоблет, сумо, жимі ногами, good morning.
+> **anim-v9:** гоблет-присідання з правильним хватом (долоні під верхнім диском); докрутку стегна обмежено 30° (у сумо стегно сплющувалось).
+> **v56, партія 8 (anim-v10):** `arnold-press`, `db-upright-row`, `cable-crunch`, `glute-kickback`, `incline-db-curl`, `calf-press-lp`, `rope-overhead-ext`,
+> `db-kickback`, `db-pullover`, `hack-squat`. Разом 81 анімація.
+> **anim-v11:** сумо (вісь коліна з фіксованим знаком: раніше стегно перекручувалось «дзеркально» й перескакувало посеред підйому;
+> коліна над носками, камера спереду), гак-присідання (стопа лежить на похилій платформі), гоблет (гантель упритул, камера спереду),
+> французький жим канату з-за голови (верхній блок, прямий трос), пуловер (діапазон до лінії тулуба, найширший м'яз не скручується).
+> **v56, партія 9 (anim-v12):** `rope-pushdown`, `rope-hammer-curl`, `low-cable-crossover`, `one-arm-pulldown`, `db-rear-lunge`, `front-squat`,
+> `kb-swing`, `tbar-row`, `farmers-walk` (цикл кроків), `box-jump` (стрибок і крок униз). Разом 91 анімація.
+> **v56, партія 10 (anim-v13):** `rope-sa-pulldown`, `cable-rear-delt-fly`, `incline-hammer-curl`, `preacher-hammer-curl`, `reverse-grip-pulldown`,
+> `alt-hammer-curl` (цикл), `barbell-lunge`, `standing-rope-crunch`, `kb-thruster` (цикл), `kb-row-2arm`. Разом 101 анімація.
+> **v56, партія 11 (anim-v14):** `db-curl`, `bodyweight-squat`, `db-bent-row`, `db-rdl`, `barbell-shrug`, `vbar-pushdown`,
+> `reverse-barbell-curl`, `bench-dips`, `pallof-press` (антиротація: вага піднята весь час), `single-leg-glute-bridge`. Разом 111 анімацій.
+> **anim-v15:** `bench-dips` v3 — висота тіла від довжини рук (кисті не висять над лавою), ноги витягнуті, упор на п'ятах.
+> **anim-v16:** `pallof-press` v3 — руки випрямляються майже повністю (лікоть ~11°), камера спереду збоку від стійки: жим іде від блока, трос тягне вбік.
+> **v56, партія 12 (anim-v17):** `standing-db-tri-ext`, `ez-curl`, `incline-push-up`, `air-bike` (цикл), `db-step-up`, `barbell-upright-row`,
+> `barbell-glute-bridge`, `ab-roller`, `kb-sl-deadlift`, `db-side-bend` (цикл). `Seated_Dumbbell_Press` тепер показує наявне `db-shoulder-press`. Разом 121 анімація.
+> **v56, партія 13 (anim-v18):** `db-squat`, `sit-up`, `push-up-wide`, `push-up-close`, `db-floor-press`, `seated-db-curl`,
+> `seated-lateral-raise`, `alt-db-curl` (цикл), `reverse-pushdown`, `reverse-bent-row`. `Incline_Push-Up_Medium` показує `incline-push-up`.
+> Перероблено після перегляду: `ez-curl` (ривок унизу), `db-step-up` (задня нога стає на платформу), `barbell-upright-row` (ривок біля верху),
+> `barbell-glute-bridge` (штанга з подушкою лежить у складці стегна й рухається з тазом). Разом 131 анімація.
+> **anim-v19:** `reverse-bent-row` v2 — нахил майже паралельно підлозі (за описом), штанга йде від гомілок до низу живота, руки внизу не замкнені.
+> **v56, партія 14 (anim-v20):** `decline-push-up`, `db-neutral-bench`, `db-incline-neutral`, `close-ez-curl`, `db-incline-row`, `leg-pull-in`,
+> `box-squat`, `rack-pull` (диски стартують з підставок), `smith-bench`, `db-one-arm-press`. Аліаси: `Decline_Push-Up`, `Incline_Dumbbell_Bench_With_Palms_Facing_In`,
+> `Front_Two-Dumbbell_Raise` (наявне `front-raise`). Разом 141 анімація.
+> **v56, партія 15 (anim-v21):** `smith-close-bench`, `smith-calf-raise`, `close-bb-curl`, `kb-sumo-high-pull`, `alt-kb-press` (цикл), `kb-row-1arm`,
+> `rear-delt-bb-row`, `kb-front-squat`, `bb-shrug-behind`, `jump-squat` (цикл зі стрибком). Аліас `Rope_Crunch` → `cable-crunch`. Разом 151 анімація.
+> **v56, партія 16 (anim-v22):** `smith-bent-row`, `db-squat-bench`, `seated-rear-delt-raise`, `one-arm-lateral` (вільна рука тримає круглу ручку на стійці), `incline-pushup-close`,
+> `incline-pushup-wide`, `narrow-squat`, `single-leg-ext`, `seated-leg-tuck`, `db-bent-row-neutral`. Аліаси `Seated_Flat_Bench_Leg_Pull-In` → `seated-leg-tuck`, `Flat_Bench_Leg_Pull-In` → `leg-pull-in`, `Barbell_Walking_Lunge` → `barbell-lunge`, `Calf_Press` → `calf-press-lp`. Разом 161 анімація.
+> **v56, партія 17 (anim-v23):** `standing-db-press`, `decline-db-press`, `decline-bb-press` (лава з негативним нахилом, ноги під валиками), `bb-calf-raise`, `wide-bb-curl`,
+> `cross-hammer-curl` (почергово, цикл), `smith-ohp`, `smith-upright-row`, `plie-db-squat`, `seated-triceps-press`. У `i18n/exercises.uk.json` виправлено 7 назв зі змішаними літерами («на triceps» → «на трицепс», «лікtem», «Пулover»). Разом 171 анімація.
+> **v56, партія 18 (anim-v24):** `one-arm-db-bench`, `decline-db-fly`, `decline-smith-press`, `smith-sldl`, `palm-in-db-press`, `tuck-crunch`,
+> `cross-body-crunch` (почергово, цикл), `standing-conc-curl`, `two-arm-db-preacher`, `one-arm-db-tri-ext`. Аліаси `Decline_Smith_Press` → `decline-smith-press`, `Stiff_Leg_Barbell_Good_Morning` → `good-morning`, `3_4_Sit-Up` → `sit-up`. Разом 181 анімація.
+> **v56, виправлення після перегляду (anim-v25):** `seated-triceps-press` і `standing-db-tri-ext` — хват: долоні лежать під верхнім диском (диск 7,5 см замість 5,5 см, долоні були за його краєм), пальці обхоплюють край, великі пальці — гриф під диском; згинання внизу до 116°.
+> **v56, партія 19 (anim-v26):** `smith-shrug-behind`, `smith-split-squat`, `decline-db-tri-ext` (після перегляду: плечі нерухомі, лікоть до 140°, гантелі до вух), `one-arm-flat-fly`, `db-scaption`,
+> `alt-db-press` (цикл), `bb-side-bend` (цикл), `seated-bb-twist` (цикл), `hands-overhead-crunch`, `bb-seated-calf`. Аліаси `Elbow_to_Knee` → `cross-body-crunch`, `Bent-Knee_Hip_Raise` → `reverse-crunch`, `Rocking_Standing_Calf_Raise` → `bb-calf-raise`. Разом 191 анімація.
+> **v56, виправлення (anim-v27):** `standing-conc-curl` — плече тепер нерухоме (було відхилення на 37° за рух); лікоть утримується в одній точці так само, як у `decline-db-tri-ext`.
+> **v56, виправлення після перегляду (anim-v28):** `decline-db-tri-ext` — без ривка біля повного розгинання (старт із м'яким ліктем 12°, стабільний полюс ліктя), гантелі проходять обабіч голови; `hands-overhead-crunch` — плечова кістка повернута як у природному положенні над головою (було на 180° інакше: зім'яті плечі й пахви), руки трохи над підлогою в лінію з тулубом.
+> **v56, партія 20 (anim-v29):** `reverse-cable-curl`, `cable-preacher-curl`, `cable-shrugs`, `standing-cable-chest-press`, `decline-ez-tri-ext`, `flutter-kicks` (цикл), `oblique-floor-crunch`,
+> `db-one-leg-calf`, `seated-inner-curl`; перероблено `standing-conc-curl` (рука більше не «замикається» внизу). Аліаси `Triceps_Overhead_Extension_with_Rope` → `rope-overhead-ext`, `Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension` → `db-kickback`. Разом 200 анімацій.
+> **v56, виправлення після перегляду (anim-v30):** `oblique-floor-crunch` — нижня рука витягнута вперед по підлозі й нерухома (раніше проходила крізь груди й килимок), грудна клітка спирається на нижнє плече вище за таз, підсвічено лише робочий (верхній) бік.
+> **v56, партія 21 (anim-v31):** `zottman-curl` (цикл), `standing-db-reverse-curl`, `drag-curl`, `upright-cable-row`, `lying-db-tri-ext`, `one-arm-db-upright`, `single-db-front-raise`,
+> `one-arm-db-preacher`, `lying-rear-lateral`. Аліаси: `Barbell_Full_Squat` → `back-squat`, `Wide-Grip_Barbell_Bench_Press` → `bench-press`, `Wide-Grip_Decline_Barbell_Bench_Press` → `decline-bb-press`, `Stiff-Legged_Barbell_Deadlift` → `romanian-deadlift`, `Narrow_Stance_Leg_Press` → `leg-press`, `Narrow_Stance_Hack_Squats` → `hack-squat`, `Dumbbell_One-Arm_Triceps_Extension` → `one-arm-db-tri-ext`, `Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension` → `db-kickback`, `Standing_Dumbbell_Calf_Raise` → `calf-raise`, `Elevated_Cable_Rows` → `seated-row`. Разом 209 анімацій.
+> **v56, партія 22 (anim-v32):** `prone-incline-curl`, `middle-back-shrug`, `lying-supine-db-curl`, `incline-inner-curl`, `front-incline-db-raise`, `db-incline-shoulder-raise`,
+> `side-lat-front-raise` (цикл), `standing-one-arm-cable-curl`, `front-cable-raise`, `low-pulley-delt-raise`. Аліаси: `Alternate_Incline_Dumbbell_Curl` → `incline-db-curl`, `Front_Barbell_Squat` → `front-squat`, `Barbell_Squat_To_A_Bench` → `box-squat`, `Straight-Arm_Dumbbell_Pullover` → `db-pullover`. Разом 219 анімацій.
+> **v56, партія 23 (anim-v33):** `standing-inner-curl`, `cable-one-arm-pushdown`, `external-rotation-cable`, `cable-internal-rotation`, `high-cable-curl`, `tate-press`,
+> `alt-heel-touchers` (цикл), `decline-crunch`, `standing-palms-in-press`, `seated-bent-tri-ext`. Аліаси: `Power_Partials` → `lateral-raise`, `Close-Grip_EZ-Bar_Press` → `close-grip-bench`, `Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension` → `seated-bent-tri-ext`, `Overhead_Cable_Curl` → `high-cable-curl`. Разом 229 анімацій.
+> **v56, партія 24 (anim-v34):** `front-delt-raise-overhead`, `bb-front-raise-overhead`, `rear-delt-head-on-bench`, `curl-over-incline-bench`, `flat-bench-cable-fly`, `incline-cable-fly`,
+> `lying-cable-curl`, `seated-cable-shoulder-press`, `leg-lift`, `alt-deltoid-raise` (цикл). Аліаси: `Lying_Rear_Delt_Raise`, `Dumbbell_Lying_One-Arm_Rear_Lateral_Raise` → `lying-rear-lateral`. Разом 239 анімацій.
+> **v56, партія 25 (anim-v35):** `seated-bb-behind-neck-press`, `bb-press-behind-neck`, `reverse-grip-bench`, `jm-press`, `incline-db-fly-twist`, `single-arm-cable-crossover`,
+> `cable-hip-adduction`, `cable-shoulder-press`, `kneeling-cable-crunch-twist` (цикл), `cable-wood-chop`. Разом 249 анімацій.
+> **v56, партія 26 (anim-v36):** `standing-cable-lift`, `pallof-press-rotation`, `one-leg-cable-kickback`, `cable-lying-tri-ext`, `kneeling-high-pulley-row`, `kneeling-single-arm-row`,
+> `bent-low-pulley-lateral`, `db-tri-ext-pronated`, `one-arm-supinated-tri-ext`, `one-arm-pronated-tri-ext`. Разом 259 анімацій.
+> **v56, партія 27 (anim-v37):** `bb-incline-shoulder-raise`, `smith-incline-shoulder-raise`, `bent-arm-bb-pullover`, `lying-high-bench-bb-curl`, `straight-raises-incline`, `zottman-preacher-curl` (цикл),
+> `oblique-crunches`, `jackknife-situp`, `butt-ups`, `bb-step-ups`. Аліас `Barbell_Ab_Rollout_-_On_Knees` → `ab-roller`. Разом 269 анімацій.
+> **v56, партія 28 (anim-v38):** `wide-stance-bb-squat`, `front-squat-to-bench`, `zercher-squat`, `bb-side-split-squat`, `elevated-back-lunge`, `cuban-press`,
+> `see-saw-press` (цикл), `bottoms-up`, `frog-situp`, `decline-oblique-crunch`. Разом 279 анімацій.
+> **v56, виправлення після перегляду (anim-v39):** `seated-bb-behind-neck-press`, `bb-press-behind-neck` — хват ширший, у нижній точці кисті й гриф більше не стрибають (IK не сходився через перекидання повороту передпліччя), голова не заходить у гриф; `incline-db-fly-twist` — вгорі руки прямовисно над грудьми, гантелі торець до торця, плавний поворот кистей, камера спереду; `standing-cable-lift` — прямі руки по діагоналі від правого коліна до лівого плеча, кисті поруч (не навхрест); `kneeling-high-pulley-row`, `kneeling-single-arm-row` — атлет далі від блока, руки вперед-угору; `db-tri-ext-pronated`, `one-arm-pronated-tri-ext`, `one-arm-supinated-tri-ext` — без ривка у верхній точці (лікоть 18°); `butt-ups` — передпліччя нерухомі на маті, долоні пласкі, нічого під підлогою; `front-squat-to-bench` — хват навхрест за інструкцією; `bottoms-up` — коліна ледь зігнуті, стегна більше не провертаються.
+> **v56, партія 29 (anim-v40):** `neck-press` (+ гільйотинний жим), `one-leg-bb-squat`, `smith-one-arm-upright-row`, `close-grip-pushup-db`,
+> `lying-cg-tri-press-to-chin`, `incline-bench-pull`, `lying-cambered-bb-row`, `seated-cg-conc-bb-curl`, `smith-reverse-calf-raise`,
+> `standing-bradford-press` (цикл). Прив'язки: швидкі присідання → `back-squat`, присідання на тумбу з ланцюгами → `box-squat`. Разом 289 анімацій.
+> **v56, виправлення за автоматичною перевіркою ривків (anim-v41):** `drag-curl` (старт трохи вище — рука не на межі довжини), `cable-one-arm-pushdown` (у кінці лікоть 18°), `smith-incline` (хід грифа в межах досяжності) — кулак більше не «стрибає» до руків'я/грифа.
+> **v56, партія 30 (anim-v42):** `bradford-rocky-press` (цикл), `lying-one-arm-lateral-raise`, `reverse-flyes-ext-rotation`,
+> `lying-cg-bar-curl-high-pulley`, `body-tricep-press`, `incline-pushup-reverse-grip`, `bb-hack-squat`, `spell-caster` (цикл), `cable-iron-cross`.
+> Прив'язка: згинання на похилій лаві з акцентом на згиначі → `incline-db-curl`. Разом 298 анімацій.
+> **v56, перевірка підлоги (anim-v43):** 24 вправи на підлозі/маті більше не заходять під підлогу — віджимання ×4, віджимання від підвищення ×3,
+> скелелаз (носки 3,4 см під підлогою), вправи на колінах ×4 (стопи), підйом корпусу, діагональні та косі скручування (кисті під головою — голова тепер лежить на кистях),
+> зворотні скручування, підтягування колін, підйоми ніг (долоні), сідничні містки ×3 (голова), бокові скручування (плече), бічна планка й «супермен» (стопи).
+> **v56, партія 31 (anim-v44):** `spider-curl`, `reverse-bb-preacher-curl`, `seated-palms-up-wrist-curl`, `seated-palms-down-wrist-curl`,
+> `push-press`, `floor-press`, `seated-good-morning`, `alternating-cable-shoulder-press` (цикл), `cable-chest-press` (сидячи, за описом),
+> `cable-rope-rear-delt-row`; аліаси: жими/тяги/присідання з ланцюгами й гумами, гирьові жими, варіанти згинань зап'ясть.
+> Перерендер `reverse-barbell-curl`, `reverse-cable-curl`, `standing-db-reverse-curl` (світились гомілки: ключ `extensor digitorum`
+> збігався з `extensor digitorum longus`) і `drag-curl` (задній дельт не світився: неіснуюча назва).
+> **v56, партія 32 (anim-v45):** `reverse-machine-flyes`, `machine-preacher-curl`, `incline-cable-chest-press`, `seated-one-arm-cable-row`,
+> `low-pulley-row-to-neck`, `standing-overhead-bb-tri-ext`, `incline-bb-tri-ext` (коротка спинка — гриф проходить за головою над нею),
+> `cable-incline-tri-ext`, `pulldown-behind-neck`, `cable-palms-up-wrist-curl`; аліаси: Cable_Wrist_Curl, Dumbbell_Raise → db-upright-row,
+> Double_Kettlebell_Push_Press → push-press.
+> **v56, партія 33 (anim-v46):** `calf-machine-shrug`, `leverage-shrug`, `pull-through`, `wide-grip-rear-pullup` (фіксований поворот
+> передпліч — вільний ішов у супінацію), `v-bar-pullup`, `lying-cg-bb-tri-ext-behind-head`, `straight-bar-bench-mid-rows`,
+> `standing-low-pulley-one-arm-tri-ext`, `cable-reverse-crunch`, `smith-machine-hip-raise`; аліас Low_Cable_Triceps_Extension → cable-lying-tri-ext.
+> **v56, виправлення після перегляду партії 33 (anim-v47):** `wide-grip-rear-pullup` і `standing-overhead-bb-tri-ext` (гриф проходив крізь
+> долоні: кисті були розвернуті впоперек грифа), `lying-cg-bb-tri-ext-behind-head` (передпліччя прокручувалось), `straight-bar-bench-mid-rows`
+> (ривок унизу від випрямленої руки), `standing-low-pulley-one-arm-tri-ext` (вільна рука перетинала обличчя, ліва перекидалась у суглобі),
+> `smith-machine-hip-raise` (стопи з'їжджали з-під грифа). Нова перевірка `kadbg`: кут лінії кісточок до грифа.
+> **v56, підйом стегон у Сміті (anim-v48):** стопи були розвернуті підошвами вниз — ноги підняті з тазостегновим 90°, тож колінні чашечки й носки дивляться до голови, підошви вгору під грифом.
+> **v56, партія 34 (anim-v49):** `machine-bicep-curl`, `machine-triceps-extension`, `dip-machine`, `natural-glute-ham-raise`,
+> `cable-seated-crunch`, `weighted-sissy-squat`, `two-arm-kb-military-press`, `one-arm-kb-push-press`, `kb-seated-press`,
+> `alternating-kb-floor-press` (цикл). Перерендер `alt-kb-press` і `kb-thruster`: передпліччя перекидалось біля верхньої точки жиму.
+> **v56, перевірка хвату (anim-v50):** `kadbg` по 135 вправах зі штангою/грифом: `standing-bradford-press` і `bradford-rocky-press`
+> (гриф ~41° навскіс через долоні; поворот передпліччя тепер за траєкторією), `reverse-grip-pulldown` (32° → 24° унизу).
+> **v56, партія 35 (anim-v51):** `trap-bar-deadlift`, `cable-deadlifts` (спільний `_side_dead`), `front-plate-raise` (долоні плазом на ободі),
+> `reverse-plate-curls`, `svend-press`, `car-drivers` (цикл), `leverage-incline-chest-press`, `leverage-decline-chest-press`, `lying-t-bar-row`,
+> `one-arm-high-pulley-side-bend`; аліаси Parallel_Bar_Dip → dips, Weighted_Pull_Ups → pull-up.
+> **v56, перегляд партії 35 (anim-v52):** `svend-press` (млинці йшли далі за випрямлені руки), `leverage-incline-chest-press` і
+> `leverage-decline-chest-press` (важелі розтягувались — тепер жорсткі, рукоятки по дузі навколо осі), `lying-t-bar-row` (млинці в площині важеля),
+> `one-arm-high-pulley-side-bend` (нахил був від блока, трос не витягувався — блок над рукою, нахил до блока).
+> **v56, перегляд партії 35, друге коло (anim-v53):** `lying-t-bar-row` (млинці стояли біля осі — тепер на бічних втулках переднього кінця важеля),
+> `chest-press` і `shoulder-press` (та сама помилка, що й у важільних жимах: рукоятки йшли по прямій і важіль розтягувався — тепер жорсткі важелі по дузі).
+> **v56, перегляд 19.12 (anim-v54):** `chest-press` — важелі прокручувались навколо власної осі (до 160° за повтор), бо орієнтація труби
+> перераховувалась від вертикалі; тепер вона прив'язана до осі обертання важеля. Те саме в `leverage-incline-chest-press` і `leverage-decline-chest-press` (≈15°).
+> **v56, партія 36 (anim-v55):** `cable-incline-pushdown`, `around-the-worlds`, `side-lying-external-rotation` (лежачи на боці, голова на руці),
+> `db-lying-pronation`, `alternating-kb-row` (цикл, друга гиря на підлозі), `shotgun-row`, `kneeling-cable-tri-ext`, `barbell-incline-prone-curl`,
+> `close-grip-db-press` (поперек лави, тримає верхню частину гантелі), `one-arm-long-bar-row`; аліаси Dumbbell_Lying_Supination → side-lying-external-rotation
+> (інструкції однакові), Bent_Over_One-Arm_Long_Bar_Row → one-arm-long-bar-row.
+> **v56, перегляд партії 36 (anim-v56):** `close-grip-db-press` (гантель піднімалась далі, ніж руки, — тепер іде за долонями, верхня точка без
+> блокування ліктів), `one-arm-long-bar-row` (кулак упирався у втулку біля млинців і хват не було видно — тепер 15 см голого грифа до втулки).
+> **v56, партія 37 (anim-v57):** `chair-squat` (Сміт, стопи попереду), `deficit-deadlift`, `good-morning-off-pins`, `front-raise-and-pullover`,
+> `kneeling-squat`, `smith-machine-leg-press`, `wide-grip-decline-bb-pullover`, `press-sit-up`, `barbell-rollout-from-bench`, `leverage-deadlift`;
+> аліаси для варіантів з ланцюгами й гумами (як раніше Deadlift_with_Bands → deadlift): Squat_with_Chains/Bands → back-squat,
+> Sumo_Deadlift_with_Bands/Chains → sumo-deadlift, Rack_Pull_with_Bands → rack-pull, Floor_Press_with_Chains → floor-press,
+> Bench_Press_-_With_Bands → bench-press, Speed_Box_Squat → box-squat. Перероблено `deadlift`: руки не діставали грифа на 2–2.6 см.
+> **v56, перевірка хвату в базових вправах (anim-v58):** у 10 старих відео кисті не діставали снаряда на 5–70 мм (ціль на 0.60 м від плеча,
+> а рука дістає ~0.555): `romanian-deadlift` (до 7 см), `rack-pull`, `db-shrug`, `leg-extension` (ще й сидіння врізалось у стегна), `bent-row`,
+> `db-lunge`, `calf-raise`, `db-row`, `reverse-fly`, `leg-press`. Решта 50 базових вправ ≤ 4 мм.
+> **v56, перевірка хвату в партіях 6–13 (anim-v59):** ще 11 відео, де кисті не діставали снаряда на 7–20 мм: `seated-leg-curl`,
+> `thigh-abductor`, `thigh-adductor` (ще й подушки заходили в стегна на 4 см), `split-squat-db`, `db-rear-lunge` (ще й задня стопа на 5 см під
+> підлогою), `farmers-walk`, `db-squat`, `tbar-row`, `pallof-press`, `kb-sl-deadlift`, `db-side-bend`. Звисла рука тепер рахується через `_hang_z`.
+> **v56, перевірка хвату в партіях 14–20 (anim-v60):** `kb-sumo-high-pull` (31 мм унизу), `rear-delt-bb-row`, `lying-rear-lateral` (16 мм), `close-bb-curl` (7 мм).
+> **v56, перевірка хвату в партіях 21–36 (anim-v61):** `low-pulley-delt-raise` (69 мм на старті), `rear-delt-head-on-bench`, `bent-low-pulley-lateral` (16 мм), `pallof-press-rotation` (12 мм), `standing-cable-lift` (7 мм). Тепер усі 368 відео ≤ 7 мм.
+> **v56, партія 38 (anim-v62):** `romanian-deadlift-from-deficit`, `wide-stance-stiff-legs`, `snatch-deadlift`, `jerk-dip-squat`, `frankenstein-squat`,
+> `overhead-squat`, `one-arm-side-deadlift`, `snatch-shrug` (вихід на носки), `hanging-bar-good-morning` (ланцюги провисають угорі),
+> `bent-over-two-arm-long-bar-row`; аліас Clean_Deadlift → deadlift.
+> **v56, партія 39 (anim-v63):** `mixed-grip-chin`, `gironda-sternum-chins`, `ring-dips` (кільця нахилені назовні), `inverted-row-with-straps`,
+> `suspended-row` (плече, кисть і анкер на одній лінії), `suspended-push-up`, `weighted-bench-dip`, `standing-leg-curl` (права нога, опорна на сходинці),
+> `reverse-hyperextension`, `wrist-roller`.
+> **v56, виправлення після перегляду (anim-v64):** chair-squat (стопи відривались), good-morning-off-pins і hanging-bar-good-morning (стійки рами на шляху штанги; ланцюги з ланок сталої довжини), front-raise-and-pullover (передпліччя прокручувалось 172→53°), smith-machine-leg-press (коліна над стопами), rear-delt-head-on-bench (лава), pallof-press і pallof-press-rotation (трос крізь руку), weighted-bench-dip (друга лава рухалась).
+> **v56, виправлення (anim-v65):** hanging-bar-good-morning (стійки за кінцями штанги, блини крізь них більше не проходять), weighted-bench-dip (блин лежить на стегнах на кожному кадрі).
+> **v56, партія 40 (anim-v66):** `scapular-pull-up`, `board-press`, `pin-presses` (силова рама зі штифтами), `clean-shrug`, `clean-pull`,
+> `weighted-crunches`, `upright-row-with-bands`, `lateral-raise-with-bands`, `shoulder-press-with-bands`, `calf-raises-with-bands` (еспандер під стопами).
+> **v56, партія 41 (anim-v67):** `close-grip-ez-curl-with-band`, `band-pull-apart`, `back-flyes-with-bands`, `cross-over-with-bands`, `squats-with-bands`,
+> `weighted-squat` (пояс з блином на ланцюгу, дві лави), `knee-hip-raise-on-parallel-bars`, `hanging-pike`, `bb-behind-back-wrist-curl`, `donkey-calf-raises`.
+> **v56, виправлення (anim-v68):** clean-shrug (стопи в підлозі), band-pull-apart і back-flyes-with-bands (камера ззаду), weighted-squat (стопи над лавами), knee-hip-raise-on-parallel-bars (руки сходили з ручок), hanging-pike (передпліччя прокручувалось).
+> **v56, партія 42 (anim-v69):** `band-cross-body-lateral-raise`, `external-rotation-with-band`, `internal-rotation-with-band`, `hip-extension-with-bands`,
+> `hip-flexion-with-band`, `band-hip-adductions` (за описом — відведення ноги вбік), `seated-band-hamstring-curl`, `hip-lift-with-band`, `band-skull-crusher`,
+> `band-single-leg-glute-bridge`; аліас Band_Lateral_Raise_Standing → lateral-raise-with-bands.
+> **v56, партія 43 (anim-v70):** `one-arm-kb-floor-press`, `leg-over-floor-press`, `extended-range-kb-floor-press`, `one-arm-kb-press-to-side`,
+> `one-arm-kb-para-press`, `one-arm-overhead-kb-squat`, `kettlebell-pistol-squat`, `kettlebell-windmill`, `kettlebell-pirate-ships`, `plate-twist`.
+> **v56, партія 44 (anim-v71):** `advanced-kettlebell-windmill`, `double-kettlebell-windmill`, `single-arm-push-up`, `pushups-close-and-wide`,
+> `isometric-wipers`, `crunch-legs-on-ball`, `janda-sit-up`, `wrist-rotations-straight-bar`, `gorilla-chin-crunch`, `one-arm-floor-press`.
+> **v56, партія 45 (anim-v72):** `cocoons`, `body-up`, `alternating-renegade-row`, `isometric-neck-front-back`, `isometric-neck-sides`,
+> `knee-tuck-jump`, `star-jump`, `rocket-jump`, `barbell-ab-rollout`, `hyperextensions-no-bench`.
+> **v56, fx22 (anim-v73):** після перегляду: `band-skull-crusher` (ривок ліктів біля локауту), `band-single-leg-glute-bridge` (нога пряма, стрічка на підошві),
+> `janda-sit-up` (прокрут передпліччя).
+> **v56, fx23 (anim-v74):** `seated-band-hamstring-curl` — кулаки на краях лави без надмірної супінації (знайдено перевіркою twcheck).
+> **v56, партія 46 (anim-v75):** `plyo-push-up`, `split-jump`, `scissors-jump`, `double-leg-butt-kick`, `single-leg-butt-kick`, `push-up-to-side-plank`,
+> `exercise-ball-crunch`, `push-ups-feet-on-ball`, `exercise-ball-pull-in`, `ball-leg-curl`.
+> **v56, партія 47 (anim-v76):** `physioball-hip-bridge`, `weighted-ball-hyperextension`, `floor-glute-ham-raise`, `lying-face-up-plate-neck`,
+> `lying-face-down-plate-neck`, `side-to-side-chins`, `band-good-morning`, `suspended-reverse-crunch`, `suspended-fallout`, `suspended-split-squat`.
+> **v56, партія 48 (anim-v77):** `crucifix`, `isometric-chest-squeezes`, `overhead-slam`, `supine-chest-throw`, `kneeling-arm-drill`,
+> `handstand-push-ups`, `platform-hamstring-slides`, `seated-head-harness-neck`, `speed-band-overhead-triceps`, `band-prone-pull-apart`.
+> **v56, партія 49 (anim-v78):** `weighted-jump-squat`, `decline-cg-bench-skull`, `band-good-morning-pull-through`, `smith-machine-pistol-squat`, `otis-up`,
+> `cable-seated-lateral-raise`, `decline-reverse-crunch`, `weighted-situps-bands`, `landmine-180s`, `battling-ropes`.
+> **v56, виправлення після перегляду (anim-v79):** `floor-glute-ham-raise`, `overhead-slam`, `seated-head-harness-neck`, `platform-hamstring-slides`, `band-prone-pull-apart`, `weighted-situps-bands`, `side-to-side-chins`, `lying-face-up-plate-neck`, `lying-face-down-plate-neck`, `band-good-morning`, `band-good-morning-pull-through`, `suspended-fallout`, `suspended-split-squat`, `isometric-chest-squeezes`, `supine-chest-throw`, `speed-band-overhead-triceps`, `landmine-180s`, `battling-ropes`, `suspended-reverse-crunch`.
+> **v56, партія 50 (anim-v80):** 10 нових відео: взяття гир (з вису, двох, поперемінне, з підлоги), поштовх гирі, два джаммери, GHR, підтягування однією рукою з рушником, присід на одній нозі на боксі.
+> **v56, партія 51 (anim-v81):** 10 нових відео: бічне складання, тренажер для преса, бічні нахили на м'ячі, присід лежачи в тренажері, присід Джефферсона, підйом у сторону на похилій лаві, російські скручування на блоці, залізний хрест, розгинання з ланцюгами, розведення на EZ-грифах.
+> **v56, партія 52 (anim-v82):** 10 нових відео: дві тяги гуми лежачи на животі, зведення рук з гумою в нахилі, жим з ланцюгами, станова з рамою, антигравітаційний жим, присід з млинцем під стопою, баланс на фітболі, підтягування з підібраними ногами, розтяжка «кішка».
+> **v56, партія 53 (anim-v83):** 10 нових відео, розтяжки й махи: поза дитини, нахил таза в місток, згиначі стегна на колінах, нахили до носків, бічне розтягування, задня поверхня стегна сидячи та 90/90, махи ногою вперед і вбік, підйом ноги назад.
+> **v56, партія 54 (anim-v84):** 10 нових відео, розтяжки: коліна до грудей (обидва й по черзі), щиколотка на коліні, трицепс, плечі, шия, литки біля стіни, середина спини, руки над головою, підйом корпуса лежачи на животі.
+> **v56, партія 55 (anim-v85):** 10 нових відео: руки вгору, підйом плечей, лікті назад, динамічна розтяжка грудей, згиначі стегна стоячи, ножиці, кола стегном, задня поверхня стегна з ременем, розтяжка бігуна, присідання із сідом.
+> **v56, партія 56 (anim-v86):** 10 нових відео: кругові рухи руками, плечима та стегном, скручування з м'ячем, дотягування до носків, динамічна розтяжка спини, камбалоподібний м'яз, верх спини, розтяжка з розведеними ногами, нахил таза стоячи. Виправлено стопу в `hamstring-90-90`.
+> **v56, партія 57 (anim-v87):** 10 нових відео: кругові рухи ліктями і колінами, вітряки, підборіддя до грудей, коліно впоперек тіла, литки сидячи, трицепс збоку, пах і спина, найширші об стіну, біцепси стоячи
+> **v56, партія 58 (anim-v88):** 10 нових відео: кругові рухи зап'ястями і стопою, залізні хрести, литковий м'яз на сходинці, розтяжка танцівника, олімпійське присідання, поперек і витягнута нога на стільці, передпліччя на колінах, привідні з гумкою.
+> **v56, партія 59 (anim-v89):** 10 нових відео: задня поверхня з піднятою ногою, здухвинно-великогомілковий тракт, задня поверхня та литка сидячи і стоячи, малогомілкові та задній великогомілковий з гумкою, ривкова тяга, зворотний випад з поворотом, розтягування над головою сидячи, груди й плечі з палицею.
+> **v56, партія 60 (anim-v90):** 10 нових відео: швунг жимовий із-за голови, поштовх двох гир (і для Two-Arm Kettlebell Jerk), швунг штовховий, bent press, повзання павука, погляд на стелю, верх тіла на стільці, квадрицепс на боці та з опорою ноги, бокова тяга за зап'ястя.
+> **v56, виправлення за оглядом 24.12 (anim-vNN):** 16 відео перерендерено: вільна рука більше не проходить крізь тіло, стопи не відриваються від платформи, гриф у присіданнях Джефферсона не торкається тіла, лікті рухаються плавно. Виправлено розрив литки при зігнутому коліні (помилка ваг у моделі).
+> **v56, другий огляд 24.12 (anim-vNN):** 12 відео перерендерено: лежачи тіло більше не ковзає (вітряки, залізні хрести, IT band), руки не відпускають п'яти в погляді на стелю, гума не заходить у живіт, лікті під грифом у швунгу, рівна гомілка в повзанні павука, справжній захват зап'ястя, литка без розривів.
+> **v56, рівні руки (anim-vNN):** 21 вправу, де вага висить у руках (тяги, шраги, випади, прогулянка фермера, підйоми на носки), перерендерено: лікоть близько 178° замість 132–160°.
+> **v56, литка без розриву, частина 1 (anim-vNN):** 10 відео, де розрив литки при зігнутому коліні було найпомітніше, перерендерено з виправленою моделлю.
+> **v56, литка без розриву, частина 2 (anim-vNN):** ще 10 відео перерендерено з виправленою моделлю.
+> **v56, партія 61 (anim-vNN):** 10 нових відео: ривок м'язовий, підтягування Роккі, вис на одній руці, розтяжки паху, литок, плечей, грудей, спини, напівсаранча; тяга Axle і присідання з вистрибуванням у розніжці беруть наявні відео.
+> **v56, партія 62 (anim-v97):** 10 нових відео: ривок із повним присідом, з блоків, зі вису, зі вису нижче колін, силовий ривок, силовий ривок з блоків, баланс у ривку, поштовх з розніжкою, поштовх з присідом, баланс у поштовху. Псевдонім: Heaving_Snatch_Balance.
+> **v56, огляд 28.12 (anim-v98):** виправлено 4 відео: малогомілкові й задній великогомілковий м'язи (гума за пальцями, кулаки стабільні), бокова розтяжка із тягою за зап'ястя (хват знизу, передпліччя не торкається живота), жим ногами в Сміті (гриф над животом, коліна згинаються до ~115°).
+> **v56, партія 65 (anim-v99):** 10 кардіо-відео: ходьба, біг підтюпцем і біг на доріжці, велотренажер, горизонтальний велотренажер, орбітрек, гребний тренажер, степер, степмілл, скакалка. Партії 63 і 64 ще рендеряться.
+> **v56, кардіотренажери (anim-v100):** велотренажер, горизонтальний велотренажер і орбітрек отримали справжні корпуси, педалі з ременями, регульоване сідло і кермо.
+> **v56, партія 66 (anim-v101):** 10 нових відео з рухом уперед: випади в ході, monster walk зі стрічками, біг стежкою, велосипед, гусениця, віндспринти, стрибки жаби, хода з йоком, ношення рикші, швидкий скіпінг.
+> **v56, партія 63 (anim-v102):** 10 нових відео: взяття штанги на груди з присідом, з блоків, зі вису, зі вису нижче колін, силове взяття, силове з блоків, взяття і поштовх, взяття та жим, взяття гантелей, подача штанги на груди.
+> **v56, партія 67 (anim-v103):** 10 нових відео із санями: штовхання, спринт, тягнення в шлейках, хода назад над головою, тягнення задом, уперед з жимом, рухом ведмедя, тяга, зворотні розведення, розгинання на трицепс.
+> **v56, партія 68 (anim-v104):** 10 нових відео стрибків: через бар'єри, конуси (вперед, боком, на одній нозі), з ноги на ногу боком і по діагоналі, у довжину з місця (вперед і боком), через лаву, боком на бокс.
+> **v56, партія 69 (anim-v105):** 10 вправ із боксами й конусами: спринт на лаві, бокові перестрибування, стрибки на одній нозі, скіпінг через тумби, глибинний стрибок та ін. Предмети на доріжці тепер плавно вʼїжджають у кадр і плавно зникають.
+> **v56, виправлення (anim-v106):** барʼєри, конуси й лава у стрибках партії 68 більше не зʼявляються раптово.
+> **v56, партія 64 (anim-v107):** 10 вправ: взяття на груди й ривок у розніжці, підхоплення в машині Сміта, ривки й поштовхи з гирями, підйом гирі дном догори, вертикальний мах гантелі.
+> **v56, партія 70 (anim-v108):** 10 вправ на швидкість і рівновагу: ролики, каріока, «пазур», прискорення біля стіни, балансувальна дошка, колесо Конана, стрибки з колін, на бокс і зі спринтом.
+> **v56, партія 71 (anim-v109):** самомасаж на ролі: квадрицепс, привідні, задня поверхня стегна, литки, грушоподібний мʼяз, здухвинно-великогомілковий тракт, малогомілкові, найширший, низ спини, ромбоподібні.
+> **v56, виправлення (anim-v110):** сім анімацій перероблено за відгуком (бокові перестрибування, глибинний стрибок, ривок гирі з розкладкою ніг, мах гантелі, стрибок із колін, масаж найширшого мʼяза й попереку); лямка саней кріпиться карабіном до кільця.
+> **v56, виправлення (anim-v111):** ще шість вправ із саньми — лямка закріплена карабіном; у розгинанні на трицепс мʼязи спини й боків більше не смикаються.
+> **v56, партія 72 (anim-v112):** розтяжки без партнера: на четвереньках, з ременем, з мʼячем, на стільці, вакуум живота, «найкраща розтяжка у світі».
+> **v56, партія 73 (anim-v113):** самомасаж стопи, гомілки, шиї й плеча роликом, передачі гирі, вправи на хват.
+> **v56, партія 74 (anim-v114):** кидки медбола: від грудей, з-за голови стоячи й лежачи, з колін, зі стійки, назад, удар об підлогу.
+> **v56, партія 75 (anim-v115):** силовий екстрим: камені, тренажер каменів, бочка, мішок, колода, циркова гантель, кувалда, силові сходи; випад-спринт у Сміті, кидок джудо на блоці.
+> **v56, партія 76 (anim-v116):** вибухові віджимання (годинник, з платформ, з глибинним стрибком, на гирі), muscle-up звичайний і з махом, канат, лондонські мости, важкий мішок, спринт навколо конуса.
+> **v56, партія 77 (anim-v117):** два турецькі підйоми (через випад і в стилі присідання), два підйоми гирі на груди відкритою долонею, перевертання шини, поштовхи мʼяча від грудей з бігу і з триточкової стійки, триетапний старт, скручування на Bosu з нахилами вбік.
+> **v56, виправлення за відгуком (anim-v118):** вісімка й передачі гирі, найкраща розтяжка, розтягування квадрицепса на четвереньках: руки й ноги обходять тіло, плечі та передпліччя не прокручуються.
+> **v56, виправлення за відгуком (anim-v119):** кидки медбола (мʼяч повертає партнер, стіна або відскок, ловля двома руками), масаж плечового мʼяза і шиї, стискання блінів, згинання пальців зі штангою.
+> **v56, виправлення за відгуком (anim-v120):** тренажер для каменів, кидок джудо на блоці, завантаження бочок і мішків, підйом колоди: хват і рух рук.
+> **v56, виправлення за відгуком (anim-v121):** передача гирі «літерою W», розтяжки без перетину тіла, масажі роликом, стискання блінів, згинання пальців, бочки й мішки одним хватом, кидок лежачи, muscle-up, циркова гантель.
+> **v56, виправлення за відгуком (anim-v122):** віджимання зі стрибками, лондонські мости, поштовх мішка, турецькі підняття, перевертання шини, старт, піднімання гирі відкритою долонею.
+> **v56, виправлення за відгуком (anim-v123):** виправлено 10 анімацій за відгуком 31.12: мʼязи більше не рвуться при руці над головою, цикл замикається без стрибка підсвічування, руки на шині, нога в турецькому підйомі, пальці на блинах
+> **v56, партія 78 (anim-v124):** перші вправи з партнером: розтяжки сидячи для задньої поверхні стегна, сідниць, біцепса, переднього пучка дельти, грудей, найширшого мʼяза і трицепса, розгинання рук з рушником.
+> **v56, виправлення за відгуком (anim-v125):** перевертання шини: лікті внизу, руки не злітають; турецький підйом у стилі присідання: без стрибка мʼязів біля піднятої руки
+> **v56, партія 79 (anim-v126):** партнерські розтяжки лежачи (привідні, сідниці, задня поверхня стегна, квадрицепс, перехресний рух), згинання ніг з опором партнера, повні скручування з медболом. Анімацію мають усі вправи бази.
+> **v56, виправлення за відгуком (anim-v127):** сані на трицепс і розтягування рук угору: мʼязи біля піднятої руки більше не рвуться
+> **v56, виправлення за відгуком (anim-v128):** вісім вправ із піднятою рукою (переважно на трицепс): мʼязи спини, грудей і пахви більше не рвуться
+> **v56, виправлення за відгуком (anim-v129):** пʼять стрибків: стопи, кисті й голова більше не виходять за кадр
+> **v56, виправлення за відгуком (anim-v130):** девʼять вправ однією рукою: світиться лише робочий бік
+> **v56, виправлення за відгуком (anim-v131):** розтягування трицепса, шия збоку, кувалда, квадрицепс на спині, гантелі на груди, передача медбола: без ривків рук і ніг
+> **v56, виправлення за відгуком (anim-v132):** поштовх мʼяча з колін і чотири ривки штанги: без різких прокручувань рук
+> **v56, виправлення за відгуком (anim-v133):** три ривки штанги, силові сходи, взяття на груди та жим: без різких прокручувань рук
+> **v56, виправлення за відгуком (anim-v134):** поштовх штанги, щиколотка на коліні, повзання павука, поштовх гирі однією рукою: без різких прокручувань
+> **v56, виправлення за відгуком (anim-v135):** пліометричні віджимання на гирі, підхоплення з вису в машині Сміта, віджимання з переходом у бокову планку (ширша камера)
+> **v56, виправлення за відгуком (anim-v136):** стик кінця й початку циклічних вправ: підсвічування й дихання більше не стрибають
+> **v56, виправлення за відгуком (anim-v137):** стик кінця й початку циклічних вправ: підсвічування й дихання більше не стрибають
+> **v56, виправлення за відгуком (anim-v138):** стик кінця й початку циклічних вправ: підсвічування й дихання більше не стрибають
+> **v56, виправлення за відгуком (anim-v139):** долоні на плечах і ширша камера у стрибкових присіданнях; рука з гантеллю прямовисно в нахилах
+> **v56, виправлення за відгуком (anim-v140):** стик кінця й початку циклічних вправ: підсвічування й дихання більше не стрибають
+> **v56, виправлення за відгуком (anim-v141):** стик кінця й початку циклічних вправ: підсвічування й дихання більше не стрибають
+> **v56, виправлення за відгуком (anim-v142):** стик кінця й початку циклічних вправ: підсвічування й дихання більше не стрибають
+> **v56, виправлення за відгуком (anim-v143):** протектор шини після перевертання виглядає так само, стопи у випаді не зсуваються на стику
 
 > **v57 (кліпи з майстра — до кількох вправ і до своєї; «зворотні розведення» = задня дельта):** модуль `mod v57` у кінці
 > основного скрипта, лише обгортки. **Баг 1:** у вікні «🎬 Приклад» ціль обиралась випадаючим списком з першою ціллю за
@@ -423,6 +661,10 @@
   - `.../main/service-worker.js`, `.../main/config.js`, `.../main/exercises.json`
 - Шаблон повідомлення новому чату — розділ 14.
 - **Правило проєкту:** після кожної зміни файлів цей `HANDOFF.md` оновлюється разом з ними.
+> **v56, псевдоніми (anim-v144):** 16 із 85 вправ, доданих 24.12, мають той самий рух, снаряд і положення, що й наявні відео, і показують їх.
+> **v56, партія 80 (anim-v145):** згинання на біцепс, тяга в нахилі й румунська тяга зі стрічкою, підйоми на носки, сідничний місток з лави й зворотні випади без ваги, віджимання з колін, підйоми колін у вертикальному тренажері, тяга верхнього блока на ширині плечей, планка на прямих руках; плюс псевдоніми для гоблет-присідання з гантеллю та перехресних скручувань.
+> **v56, партія 81 (anim-v146):** вправи на прес на підлозі: підйоми прямих ніг із відривом таза, складка, подвійне скручування, підйом ніг в упорі сидячи, почергові підйоми ніг сидячи, збір і розведення ніг із м’ячем, бічні скручування, утримання ніг із м’ячем, скручування з м’ячем на колінах, розведення ніг і підйом таза.
+> **v56, партія 82 (anim-v147):** вправи зі стрічкою: болгарські випади, скручування, жим на підлозі, розгинання руки над головою, віджимання, тяга сидячи (дві назви), зведення рук знизу вгору й стоячи, тяга до обличчя сидячи, французький жим на колінах.
 
 ---
 
@@ -488,7 +730,7 @@ PWA (manifest + service worker). Supabase для auth і синхронізац�
 | `i18n/exercises.uk.json`, `i18n/exercises.pl.json`, `i18n/exercises.en.json` | (v55) Переклади назв і кроків вправ. ЗГЕНЕРОВАНО `tools/translate_exercises.py` — руками правити можна, але `--redo` перезапише. Вантажиться лише файл поточної мови |
 | `tools/translate_exercises.py` | (v55) Скрипт перекладу бази через Claude Code (`claude -p`, ліміти підписки); продовжує з місця зупинки, перевіряє кількість кроків і абетку |
 | `anatomy/anatomy.json` | (v54) 3D-модель мʼязів і скелета з Z-Anatomy (CC BY-SA 4.0), ЗГЕНЕРОВАНО скриптом поза репо — руками не правити. Вантажиться ледаче, лише в режимі 3D |
-| `anim/*.mp4` | (v56) 3D-анімації виконання 11 вправ (seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
+| `anim/*.mp4` | (v56) 3D-анімації виконання 51 вправи (push-up, pull-up, dips, overhead-press, db-shoulder-press, db-fly, reverse-fly, barbell-curl, inverted-row, lying-leg-raise, hip-thrust, deadlift, pec-deck, db-shrug, hammer-curl, skull-crusher, floor-crunch, hanging-knee-raise, goblet-squat, chest-supported-row, superman, smith-incline, close-pulldown, assisted-pullup, leg-extension, lateral-raise, back-squat, romanian-deadlift, db-lunge, calf-raise, bench-press, incline-press, bird-dog, db-bench-press, db-incline-press, db-row, bent-row, glute-bridge, side-plank, dead-bug, seated-row, lat-pulldown, leg-press, chest-press, plank, face-pull, back-extension, leg-curl, shoulder-press, biceps-curl, triceps-pushdown). Ліцензія моделі: Z-Anatomy CC BY-SA 4.0 / BodyParts3D CC BY-SA 2.1 Japan — підпис у збільшеному перегляді. |
 | `anatomy/za3d.js` | (v54) ES-модуль 3D-переглядача (three.js): `create(base)`; вантажиться через `import()` |
 | `anatomy/three.module.min.js` | (v54) three.js r170 (MIT), вендорена копія — щоб 3D працювало офлайн і без CDN |
 | `anatomy/LICENSE-Z-Anatomy.txt` | (v54) Атрибуція Z-Anatomy / BodyParts3D, перелік змін, CC BY-SA 4.0 (обовʼязково лишати поряд із даними) |
