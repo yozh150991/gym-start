@@ -218,7 +218,10 @@ footer.note{margin:22px 4px 0;font-size:12px;color:#7a828a;line-height:1.55}
 .vwgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
 .vwcell{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;opacity:.5}
 .vwcell.on{opacity:1;border-color:var(--acc)}
-.vwcell img{width:100%;height:70px;object-fit:cover;display:block}
+/* v60: кадр видно цілком (раніше height:70px + cover лишали вузьку смужку) */
+.vwcell{background:#15181b}
+.vwcell img{width:100%;height:auto;max-height:260px;object-fit:contain;display:block}
+@media(max-width:560px){.vwgrid{grid-template-columns:repeat(2,1fr)}}
 .vwt{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:1px 5px;border-radius:5px}
 .vwck{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:800}
 .vwcell:not(.on) .vwck{background:rgba(255,255,255,.7);color:transparent}
@@ -802,6 +805,7 @@ function renderPlanDay(p,idx){
   if(!day){panel.innerHTML='<p class="empty">День не знайдено.</p>';return;}
   panel.innerHTML='<p class="lead">Завантаження…</p>';
   ensureLib().then(()=>{
+    if(cur!==tab)return; /* v59: поки вантажилась база, відкрили інший екран — не затираємо його днем */
     const cards=day.items.map((it,i)=>planCardHTML(p,it,i+1,tab)).join('');
     panel.innerHTML='<p class="lead">'+esc(p.name)+' · '+esc(day.name)+' · '+(day.place==='home'?'вдома':'зал')+'</p>'+
       (day.warm&&p.warmNote?'<div class="pcard"><div class="ph2">Розминка</div><p class="empty" style="margin:0">'+esc(p.warmNote)+'</p></div>':'')+
@@ -1549,14 +1553,14 @@ function renderVideoWizard(){
   else if(S.stage==='review'){
     const onCount=S.use.filter(Boolean).length;
     body='<button class="addback" id="vw-back">‹ Назад (інші файли / більше кадрів)</button>'+
-      '<p class="pkhint">Це всі кадри. <b>Зніми позначку</b> з зайвих (розмиті, повтори). Якщо якоїсь вправи не видно — повернись і додай більше кадрів або картинок. У ШІ підуть лише позначені (макс. 8 за прохід).</p>'+
+      '<p class="pkhint">Це всі кадри. <b>Зніми позначку</b> з зайвих (розмиті, повтори). Якщо якоїсь вправи не видно — повернись і додай більше кадрів або картинок. У ШІ підуть лише позначені: по 8 за прохід, проходи йдуть автоматично.</p>'+
       '<div class="vwgrid">'+S.frames.map((f,idx)=>{
         const on=S.use[idx];
         return '<div class="vwcell'+(on?' on':'')+'" data-i="'+idx+'"><img src="'+f.src+'">'+
           '<span class="vwt">'+ (f.t!=null?(Math.round(f.t*10)/10)+'s':(f.img?'фото':'')) +'</span>'+
           '<span class="vwck">'+(on?'✓':'')+'</span></div>';
       }).join('')+'</div>'+
-      '<p class="pkhint">Позначено: '+onCount+(onCount>8?' — у перший прохід піде 8, решта лишиться для повторного':'')+'</p>'+
+      '<p class="pkhint">Позначено: '+onCount+(onCount>8?' · проходів ШІ: '+Math.ceil(onCount/8)+' (стільки ж спишеться з денного ліміту)':'')+'</p>'+
       '<button class="iobtn primary" id="vw-go">'+(S.busy?esc(S.msg||'Розпізнаю…'):'Розпізнати вправи')+'</button>';
   }
   else{ // results
@@ -1574,7 +1578,7 @@ function renderVideoWizard(){
           '<div><div class="an">'+esc(r.name_uk||r.name_en||'Вправа')+'</div><div class="as">'+sub+' · '+esc(muUA(r.muscle||'')||'')+'</div></div>'+
           '<button class="iobtn primary vw-add" data-i="'+idx+'" style="flex:0 0 auto;width:auto;margin:0">＋ У план</button></div></div>';
       });
-      if(S.leftover)body+='<p class="pkhint">Лишились непозначені кадри — можеш <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">зробити ще один прохід</button> для інших вправ.</p>';
+      if(S.leftover)body+='<p class="pkhint">'+esc(S.failMsg||'')+' <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">Дорозпізнати решту</button></p>';
     }
   }
   ov.innerHTML='<div class="pickin"><div class="pickhead"><b>🎬 Вправи з відео / фото</b><button class="ib" id="vw-close">✕</button></div>'+body+'</div>';
@@ -1604,42 +1608,60 @@ function renderVideoWizard(){
             k++;S.msg='Картинка '+k+'/'+imgs.length+'…';renderVideoWizard();
           }}
         if(!frames.length){S.busy=false;S.msg='Не вдалося прочитати файли. Спробуй інші.';renderVideoWizard();return;}
-        S.frames=frames;S.use=frames.map(()=>true);
+        S.frames=frames;S.use=frames.map(()=>true);S.prev=null;S.leftover=false;
         S.busy=false;S.msg='';S.stage='review';renderVideoWizard();
       }catch(err){S.busy=false;S.msg='Не вдалося обробити: '+String(err.message||err);renderVideoWizard();}
     };
   }
   else if(S.stage==='review'){
     document.getElementById('vw-back').onclick=()=>{S.stage='load';S.msg='';renderVideoWizard();};
-    ov.querySelectorAll('.vwcell').forEach(c=>c.onclick=()=>{const idx=+c.dataset.i;S.use[idx]=!S.use[idx];renderVideoWizard();});
+    /* v60: повний перерендер скидав прокрутку списку кадрів */
+    const rerender=()=>{const y=(ov.querySelector('.pickin')||{}).scrollTop||0;renderVideoWizard();const pn=ov.querySelector('.pickin');if(pn)pn.scrollTop=y;};
+    ov.querySelectorAll('.vwcell').forEach(c=>c.onclick=()=>{const idx=+c.dataset.i;if(S.busy)return;S.use[idx]=!S.use[idx];rerender();});
+    /* v60: усі позначені кадри — автоматично, проходами по 8 (обмеження функції recognize) */
     document.getElementById('vw-go').onclick=async()=>{
+      if(S.busy)return;
       const chosen=S.frames.filter((f,idx)=>S.use[idx]);
-      if(!chosen.length){S.msg='Познач хоча б один кадр.';renderVideoWizard();return;}
-      const batch=chosen.slice(0,8);
-      S.leftover=chosen.length>8;
-      try{
-        S.busy=true;S.msg='Розпізнаю вправи (ШІ)…';renderVideoWizard();
-        const out=await aiRecognizeFrames(batch.map(f=>f.src));
-        const srcs=batch.map(f=>f.src);
-        S.results=_vw44Map(out,srcs); /* v44: кандидати + framesFor(…, out.v), порожні відсіяно */
-        S.busy=false;S.msg='';S.stage='results';renderVideoWizard();
-      }catch(err){
-        S.busy=false;
-        const m=String(err.message||err);
-        S.msg=(m==='DAILY_LIMIT'||m==='HTTP_429')?'Денний ліміт розпізнавань вичерпано — спробуй завтра':
+      if(!chosen.length){S.msg='Познач хоча б один кадр.';rerender();return;}
+      const errText=m=>(m==='DAILY_LIMIT'||m==='HTTP_429')?'Денний ліміт розпізнавань вичерпано — спробуй завтра':
               m==='NOT_DEPLOYED'?'Функцію розпізнавання ще не задеплоєно (див. AI_SETUP.md).':
               m==='NOT_LOGGED'?'Спершу увійди в акаунт — розпізнавання лише після входу.':
               m==='NO_CONFIG'?'Не налаштовано Supabase у config.js.':
               m.indexOf('HTTP_40')>=0?'Немає доступу (увійди заново).':
               ('Не вдалося обробити: '+m);
-        S.stage='review';renderVideoWizard();
+      const batches=[];for(let k=0;k<chosen.length;k+=8)batches.push(chosen.slice(k,k+8));
+      let res=(S.prev||[]).slice(), failed=[], err='', okN=0;
+      S.busy=true;
+      for(let k=0;k<batches.length;k++){
+        S.msg='Розпізнаю вправи (ШІ)…'+(batches.length>1?' прохід '+(k+1)+' з '+batches.length:'');rerender();
+        try{
+          const srcs=batches[k].map(f=>f.src);
+          const out=await aiRecognizeFrames(srcs);
+          if(vidState!==S)return; // майстер відкрито заново — далі ліміт не витрачаємо
+          res=_vwMerge60(res,_vw44Map(out,srcs)); /* v44: кандидати + framesFor(…, out.v), порожні відсіяно */
+          okN++;
+        }catch(e){
+          if(vidState!==S)return;
+          const m=String(e.message||e);err=errText(m);failed=failed.concat(batches[k]);
+          // ліміт / немає доступу — наступні проходи теж впадуть; інші збої не зупиняють решту
+          if(/^(DAILY_LIMIT|HTTP_429|HTTP_40[013]|NOT_DEPLOYED|NOT_LOGGED|NO_CONFIG)$/.test(m)){
+            for(let j=k+1;j<batches.length;j++)failed=failed.concat(batches[j]);
+            break;
+          }
+        }
       }
+      S.busy=false;
+      if(!okN&&!(S.prev&&S.prev.length)){S.msg=err;rerender();return;}
+      S.results=res;S.prev=null;S.msg='';S.leftover=failed.length>0;
+      S.failMsg=failed.length?('Не оброблено кадрів: '+failed.length+' з '+chosen.length+'. '+err):'';
+      if(failed.length)S.use=S.frames.map(f=>failed.indexOf(f)>=0); // «дорозпізнати» візьме саме їх
+      S.stage='results';renderVideoWizard();
     };
   }
   else{
     const rb=document.getElementById('vw-restart');if(rb)rb.onclick=()=>{vidState.stage='load';vidState.results=null;vidState.frames=[];vidState.use=[];vidState.msg='';renderVideoWizard();};
     const mb=document.getElementById('vw-more');if(mb)mb.onclick=()=>{
-      vidState.use=vidState.frames.map((f,idx)=>!vidState.use[idx]); // інвертуємо: тепер беремо раніше не взяті
+      vidState.prev=vidState.results; // v60: use вже вказує на необроблені кадри
       vidState.stage='review';vidState.results=null;renderVideoWizard();
     };
     ov.querySelectorAll('.vw-add').forEach(btn=>btn.onclick=()=>{
@@ -1647,6 +1669,22 @@ function renderVideoWizard(){
       btn.textContent='✓ Додано'; btn.disabled=true;
     });
   }
+}
+
+/* v60: склеїти результати кількох проходів — вправа на межі двох вісімок не дублюється */
+function _vwMerge60(list,add){
+  const keys=r=>[_ownKey(r.name_en),_ownKey(r.name_uk)].filter(Boolean);
+  add.forEach(r=>{
+    const k=keys(r), lib=r.match&&r.match.type==='lib'?r.match.entry.id:null;
+    const o=list.find(x=>(lib&&x.match&&x.match.type==='lib'&&x.match.entry.id===lib)||keys(x).some(y=>k.indexOf(y)>=0));
+    if(!o){list.push(r);return;}
+    if(o.confidence==='low'&&r.confidence&&r.confidence!=='low')o.confidence=r.confidence;
+    // межі прикладу розширюємо лише коли фрагменти стикуються (не повтор вправи пізніше у відео)
+    if(o._clip&&r._clip&&r._clip.start<=o._clip.end&&r._clip.end>=o._clip.start){
+      o._clip={start:Math.min(o._clip.start,r._clip.start),end:Math.max(o._clip.end,r._clip.end)};
+    }
+  });
+  return list;
 }
 
 /* підбір у базі за назвою/мʼязом/обладнанням */
@@ -3734,13 +3772,13 @@ function _vw44Results(){
       body+='<div class="vw44-acts"><button class="iobtn vw44-own" data-i="'+idx+'"'+(r._done.own?' disabled':'')+'>'+(r._done.own?'✓ Додано':'💾 Зберегти як свою')+'</button>'
         +'<button class="iobtn vw44-online" data-i="'+idx+'">🌐 Шукати онлайн</button></div></div>';
     });
-    if(S.leftover)body+='<p class="pkhint">Лишились непозначені кадри — можеш <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">зробити ще один прохід</button> для інших вправ.</p>';
+    if(S.leftover)body+='<p class="pkhint">'+esc(S.failMsg||'')+' <button class="addback" id="vw-more" style="display:inline;padding:0;text-decoration:underline">Дорозпізнати решту</button></p>';
   }
   ov.innerHTML='<div class="pickin"><div class="pickhead"><b>'+(lib?'🎬 Розпізнати у свої вправи':'🎬 Вправи з відео / фото')+'</b><button class="ib" id="vw-close">✕</button></div>'+body+'</div>';
   ov.classList.add('open');
   document.getElementById('vw-close').onclick=function(){ov.classList.remove('open');};
   var rb=document.getElementById('vw-restart'); if(rb)rb.onclick=function(){S.stage='load';S.results=null;S.frames=[];S.use=[];S.msg='';renderVideoWizard();};
-  var mb=document.getElementById('vw-more'); if(mb)mb.onclick=function(){ S.use=S.frames.map(function(f,i){return !S.use[i];}); S.stage='review';S.results=null;renderVideoWizard(); };
+  var mb=document.getElementById('vw-more'); if(mb)mb.onclick=function(){ S.prev=S.results; S.stage='review';S.results=null;renderVideoWizard(); };
   [].slice.call(ov.querySelectorAll('.vw44-add')).forEach(function(b){ b.onclick=function(){
     var r=S.results[+b.dataset.i], c=r&&r.cands&&r.cands[+b.dataset.c]; if(!c||r._done.c[+b.dataset.c])return;
     if(_vw44AddEntry(r,c.entry)){ r._done.c[+b.dataset.c]=true; _vw44Results(); } }; });
@@ -5722,7 +5760,7 @@ function _clipTargets51(r){
   +'.cp51-main{flex:0 0 auto;white-space:nowrap;padding:0 12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--acc)}'
   +'.clip51-row{display:flex;gap:8px;margin-top:10px}.clip51-row .libadd{display:flex;align-items:center;justify-content:center;text-align:center}'
   +'.clip51-add{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}'
-  +'.vw51-clip{flex:0 0 auto!important}'
+  +'.vw51-clip{flex:1!important}'
   +'.clip51-btn{border:none;cursor:pointer;background:var(--acc)}';
   document.head.appendChild(st); })();
 
@@ -6735,6 +6773,394 @@ var _A56_ALT={'жим від грудей у тренажері':'chest-press','
   }
   new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-key']});
   later();
+})();
+
+/* === mod v57: приклади з майстра відео — до кількох вправ + до своєї, збереженої пізніше; «зворотні розведення» = задня дельта ===
+   A. Клас руху (v46/v48): «reverse pec deck», «reverse butterfly», «rear delt fly» потрапляли в правило «pec deck» → клас fly
+      (груди + передня дельта). Нове правило 'rear' вставлено в _ALT_RULES одразу після правила 'x' (до всіх fly).
+      Українські правила: «розвод» не ловило «розведення» (описка) → тепер розв[еоі]д; додано «пек-дек», «баттерфляй»,
+      а «зворотні/реверсивні розведення», «розведення в нахилі», «задня дельта» → 'rear'. Базові 880 вправ: класи
+      не змінились (перевірено тестом — порівняння старих і нових класів по всіх назвах), тож exercises.json/smAuto не чіпаємо.
+   B. Вікно «🎬 Приклад» (v51): замість випадаючого списку — галочки «До яких вправ додати приклад». Файл записується
+      й вивантажується один раз, у s.exClips кожної позначеної вправи кладеться свій запис {id новий, path той самий}.
+      За замовчуванням позначена перша ціль (своя, якщо вже збережена; інакше найкращий кандидат з бази).
+   C. Майстер памʼятає кліпи, збережені для кожної розпізнаної вправи (r._clips57). Натиснув «💾 Зберегти як свою»
+      ПІСЛЯ «🎬 Приклад» — ті самі кліпи автоматично додаються й до своєї вправи.
+   D. Плеєр прикладів: «📎 Додати й до своєї» — прив'язати показаний кліп до будь-якої своєї вправи (виправити старі випадки).
+   E. Спільний файл: _removeClipFiles51 / _flushTrash51 не видаляють зі сховища файл, на який ще посилається інша вправа. */
+(function(){
+  if(typeof _ALT_RULES==='undefined'||!Array.isArray(_ALT_RULES))return;
+  var REAR=/reverse[ -]?(pec[ -]?dec?k|butterfly|machine[ -]?fl(y|ye|yes|ies)\b)|rear[ -]?(delt(oid)?s?[ -]?)?(fl(y|ye|yes|ies)\b|raise)|pec[ -]?dec?k[ -]?(rear|reverse)|зворотн\S*\s+(розв[еоі]д|метел|пек|баттерфл)|реверс\S*\s+(пек|метел|розв[еоі]д|баттерфл)|розв[еоі]д\S*.{0,40}(задн|в нахил)|задн\S*\s+(дельт|пуч)/i;
+  var at=(_ALT_RULES[0]&&_ALT_RULES[0][1]==='x')?1:0;
+  _ALT_RULES.splice(at,0,[REAR,'rear']);
+  _ALT_RULES.forEach(function(r){ if(r[1]==='fly'&&/розвод/.test(String(r[0]))) r[0]=/розв[еоі]д|метелик|кросовер|зведенн|пек.?дек|баттерфля/i; });
+  try{ _altCache=null; }catch(e){}
+})();
+
+/* ---- B–E: кліпи ---- */
+function _clipSig57(c){ return c?(c.path||('yt:'+c.yt+':'+c.start+':'+c.end)):''; }
+function _usedPaths57(){ var u={}; Object.keys(s.exClips||{}).forEach(function(k){ (s.exClips[k]||[]).forEach(function(c){ if(c&&c.path)u[c.path]=1; }); }); return u; }
+/* додати копію кліпа до вправи; false — такий файл там уже є */
+function _attach57(key,clip){
+  if(!key||!clip)return false;
+  var sig=_clipSig57(clip);
+  if(_clips51(key).some(function(c){ return _clipSig57(c)===sig; }))return false;
+  var cp=Object.assign({},clip,{id:uid('clip_'),added:Date.now(),main:false});
+  _addClip51._raw57?_addClip51._raw57(key,cp):_addClip51(key,cp);
+  return true;
+}
+var _ctx57R=null;
+(function(){
+  if(typeof _clipTargets51==='function'){ var _ct=_clipTargets51;
+    _clipTargets51=function(r){ _ctx57R=r||null; return _ct.apply(this,arguments); }; }
+  if(typeof openClipTrim51==='function'){ var _op=openClipTrim51;
+    openClipTrim51=function(opts){ var r=_ctx57R; _ctx57R=null; var o=_op.apply(this,arguments); if(_tr51)_tr51.r57=r; return o; }; }
+  /* галочки замість списку */
+  _renderTrimTargets51=function(){
+    var T=_tr51, box=document.getElementById('tr-tg'); if(!T||!box)return;
+    if(T.targets.length<=1){ box.innerHTML=T.targets.length?'<p class="pkhint">До вправи: <b>'+esc(T.targets[0].label||T.targets[0].name)+'</b></p>':''; return; }
+    if(!T.sel){ T.sel={}; T.sel[T.ti]=1; }
+    box.innerHTML='<label class="oe50-l">До яких вправ додати приклад</label><div class="tg57">'+
+      T.targets.map(function(t,i){ return '<label class="tg57-r"><input type="checkbox" data-tg57="'+i+'"'+(T.sel[i]?' checked':'')+'> <span>'+esc(_tgLabel57(t))+'</span></label>'; }).join('')+
+      '</div><p class="pkhint tg57-h">Можна позначити кілька — файл один, приклад зʼявиться в кожній.</p>';
+    box.querySelectorAll('[data-tg57]').forEach(function(cb){ cb.onchange=function(){
+      T.sel[+cb.getAttribute('data-tg57')]=cb.checked?1:0;
+      var first=-1; T.targets.forEach(function(t,i){ if(first<0&&T.sel[i])first=i; }); T.ti=first; }; });
+  };
+  /* збереження: копії для інших позначених + запамʼятати на результаті майстра */
+  var _ac=_addClip51;
+  _addClip51=function(key,clip){
+    var res=_ac.apply(this,arguments);
+    try{
+      var T=_tr51; if(!T)return res;
+      var extra=[];
+      if(T.sel){ T.targets.forEach(function(tg,i){ if(!T.sel[i]||i===T.ti)return;
+        var k=tg.key; if(!k&&typeof tg.make==='function'){ var ent=tg.make(); k=ent?_ck51({own:true,id:ent.id}):''; }
+        if(k&&k!==key&&_attach57(k,clip))extra.push(tg.name); }); }
+      if(T.r57){ var r=T.r57; r._clips57=r._clips57||[]; if(!r._clips57.some(function(c){return _clipSig57(c)===_clipSig57(clip);}))r._clips57.push(clip); }
+      if(extra.length)setTimeout(function(){ toast('Приклад додано також до: '+extra.join(', ')); },1600);
+    }catch(e){}
+    return res; };
+  _addClip51._raw57=_ac;
+  /* «Зберегти як свою» після «🎬 Приклад» → ті самі кліпи і до своєї */
+  if(typeof _vw44SaveOwn==='function'){ var _so=_vw44SaveOwn;
+    _vw44SaveOwn=function(r){ var ent=_so.apply(this,arguments);
+      try{ if(r&&ent&&r._clips57&&r._clips57.length){ var k=_ck51({own:true,id:ent.id}), n=0;
+        r._clips57.forEach(function(c){ if(_attach57(k,c))n++; });
+        if(n){ setTimeout(function(){ toast('Приклад з відео додано й до своєї: '+ent.name); },1600); _refreshAfterClip51(); } } }catch(e){}
+      return ent; }; }
+  /* спільні файли не видаляти, поки на них посилається інша вправа */
+  var _rm=_removeClipFiles51;
+  _removeClipFiles51=function(paths){ var u=_usedPaths57(); return _rm.call(this,(paths||[]).filter(function(p){ return p&&!u[p]; })); };
+  var _ft=_flushTrash51;
+  _flushTrash51=function(){ try{ var u=_usedPaths57(), t=s.clipTrash||[], f=t.filter(function(p){return !u[p];});
+    if(f.length!==t.length){ s.clipTrash=f; touch(); } }catch(e){} return _ft.apply(this,arguments); };
+  /* плеєр: «📎 Додати й до своєї» */
+  var _rp=_renderPlayer51;
+  _renderPlayer51=function(){ var o=_rp.apply(this,arguments); try{ _playerShare57(); }catch(e){} return o; };
+})();
+/* назва базової вправи — мовою інтерфейсу (v55); у мітці вона склеєна з емодзі, тож DOM-переклад її не бачить */
+function _tgLabel57(t){
+  var l=t.label||t.name||'';
+  try{ if(t.key&&t.key.indexOf('lib:')===0&&typeof exName55==='function'){ var tr=exName55({id:t.key.slice(4),name:t.name}); if(tr&&tr!==t.name)return '📚 '+tr; } }catch(e){}
+  return l;
+}
+function _playerShare57(){
+  var P=_pl51, ov=document.getElementById('clipov51'); if(!P||!ov||!ov.classList.contains('open'))return;
+  var c=_clips51(P.key).find(function(x){return x.id===P.id;}); if(!c)return;
+  var sig=_clipSig57(c);
+  var own=(s.myEx||[]).slice().reverse().filter(function(m){ var k='own:'+m.id; return k!==P.key&&!_clips51(k).some(function(x){return _clipSig57(x)===sig;}); });
+  var inn=ov.querySelector('.pickin'); if(!own.length||!inn||inn.querySelector('.sh57'))return;
+  var w=document.createElement('div'); w.className='sh57';
+  w.innerHTML='<label class="oe50-l">Цей приклад — ще й до своєї вправи</label><div class="pkrow2"><select class="libsel" id="cp-sh57">'+
+    own.map(function(m){ return '<option value="'+esc(m.id)+'">✎ '+esc(m.name)+'</option>'; }).join('')+
+    '</select><button class="iobtn" id="cp-shb57">📎 Додати</button></div>';
+  inn.appendChild(w);
+  document.getElementById('cp-shb57').onclick=function(){
+    var id=document.getElementById('cp-sh57').value, m=(s.myEx||[]).find(function(x){return x.id===id;}); if(!m)return;
+    if(_attach57('own:'+id,c)){ toast('Приклад додано до своєї: '+m.name); _renderPlayer51(); _refreshAfterClip51(); }
+    else toast('У цій вправі такий приклад уже є'); };
+}
+(function(){ var st=document.createElement('style'); st.textContent=
+   '.tg57{display:flex;flex-direction:column;gap:6px;margin:0 0 6px}'
+  +'.tg57-r{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}'
+  +'.tg57-r input{width:18px;height:18px;flex:0 0 auto}.tg57-h{font-size:11.5px}'
+  +'.sh57{margin-top:10px}.sh57 .libsel{flex:1 1 auto;min-width:0}';
+  document.head.appendChild(st); })();
+
+/* === mod v58: пошук англійською за будь-якої мови + літери не губляться в «Додати вправу» → Пошук ===
+   A. Що шукається (бібліотека — обгортка libMatch, пікер — обгортка renderPicker; обидві зовнішні, поверх v49/v55):
+      оригінальна назва (англ. для бази), переклад мовою інтерфейсу (exName55), англійська назва своєї вправи (name_en),
+      мʼязи й обладнання ВСІМА мовами (ключ, UA з _ORIG55, PL/EN з _MAPS55) — раніше мʼязи шукались лише мовою
+      інтерфейсу («shoulders» в UA давало 0), а name_en своїх не шукався зовсім. Збіг: уся фраза як підрядок АБО
+      (кілька слів) кожне слово окремо — «розведення тренажер», «reverse deck»; збіги всієї фрази — першими (_rank58).
+      Апостроф ʼ/’ = '.
+      Пікер: внутрішній рендер іде з pickQ='' і LIBALL, вже відфільтрованим нашим правилом; поле потім отримує pickQ назад.
+   B. Пікер перемальовував усе вікно на КОЖНУ літеру й повертав фокус через setTimeout — літери, набрані в цю мить,
+      губились («reverse» → «revs»; і в EN, і в UA). Тепер: перемальовування через 120 мс після паузи, синхронно, а живе
+      поле вводу (з фокусом, курсором, набором Android-клавіатури) переноситься в нову розмітку замість створеного заново.
+      Під час композиції IME (compositionstart…end) не перемальовуємо. */
+function _mw58(kind,k){
+  var cur=(kind==='MUS'?(typeof MUS!=='undefined'?MUS:null):(typeof EQ!=='undefined'?EQ:null))||{};
+  var o=(typeof _ORIG55!=='undefined'&&_ORIG55[kind])||{}, m=(typeof _MAPS55!=='undefined'&&_MAPS55[kind])||{};
+  return [k,cur[k],o[k],m.pl&&m.pl[k],m.en&&m.en[k]].filter(Boolean).join(' ');
+}
+function _norm58(t){ return String(t||'').toLowerCase().replace(/[ʼ’`]/g,"'"); }
+function _hay58(x){
+  if(!x)return '';
+  var own=x.own&&s&&s.myEx?s.myEx.find(function(m){return m.id===x.id;}):null;
+  var p=[x.name, (typeof exName55==='function')?exName55(x):'', x.name_en||'', own&&own.name_en||''];
+  (x.pm||[]).forEach(function(k){ p.push(_mw58('MUS',k)); });
+  if(x.equipment)p.push(_mw58('EQ',x.equipment));
+  return _norm58(p.join(' '));
+}
+function _qOk58(hay,q){
+  q=_norm58(q).trim(); if(!q)return true;
+  if(hay.indexOf(q)>=0)return true;
+  var t=q.split(/\s+/).filter(Boolean);
+  return t.length>1&&t.every(function(w){ return hay.indexOf(w)>=0; });
+}
+/* точний збіг усієї фрази — першим (порядок усередині груп не змінюється) */
+function _rank58(list,q){
+  q=_norm58(q).trim(); if(!q||q.indexOf(' ')<0)return list;
+  var a=[], b=[]; list.forEach(function(x){ (_hay58(x).indexOf(q)>=0?a:b).push(x); }); return a.concat(b);
+}
+(function(){
+  if(typeof renderLibResults==='function'){ var _rl=renderLibResults;
+    renderLibResults=function(){
+      var q=libF&&libF.q, LA=LIBALL, o; if(q)LIBALL=function(){ return _rank58(LA(),q); };
+      try{ o=_rl.apply(this,arguments); } finally { if(q)LIBALL=LA; } return o; }; }
+  if(typeof libMatch==='function'){ var _lm=libMatch;
+    libMatch=function(x){
+      if(!libF.q)return _lm.apply(this,arguments);
+      var q=libF.q, ok; libF.q=''; try{ ok=_lm.apply(this,arguments); } finally { libF.q=q; }
+      return !!ok&&_qOk58(_hay58(x),q);
+    }; }
+  if(typeof renderPicker!=='function')return;
+  var _rp=renderPicker;
+  renderPicker=function(){
+    var on=(typeof pickMode==='undefined'||pickMode==='lib')&&!!pickQ, q0=pickQ, LA=LIBALL, o;
+    if(on){ LIBALL=function(){ return _rank58(LA().filter(function(x){ return _qOk58(_hay58(x),q0); }),q0); }; pickQ=''; }
+    try{ o=_rp.apply(this,arguments); } finally { if(on){ LIBALL=LA; pickQ=q0; } }
+    try{
+      var ov=document.getElementById('pickov'), q=ov&&ov.querySelector('#pk-q');
+      if(q&&(typeof pickMode==='undefined'||pickMode==='lib')){
+        if(on)q.value=q0;
+        if(on&&typeof exName55==='function')[].slice.call(ov.querySelectorAll('.pickrow[data-id]')).forEach(function(r){
+          var x=(LA()||[]).find(function(y){return y.id===r.getAttribute('data-id');}), nm=r.querySelector('.pkname');
+          if(x&&nm&&!x.own){ var t=exName55(x); if(t&&nm.textContent!==t)nm.textContent=t; } });
+        _wirePk58(q);
+      }
+    }catch(e){}
+    return o;
+  };
+})();
+function _wirePk58(q){
+  if(!q||q._w58)return; q._w58=1;
+  var tmr=null, comp=false;
+  var run=function(){
+    tmr=null; if(!q.isConnected)return;
+    pickQ=q.value;
+    var foc=document.activeElement===q, ss=q.selectionStart, se=q.selectionEnd;
+    renderPicker();
+    var nq=document.getElementById('pk-q');
+    if(nq&&nq!==q&&nq.parentNode){ nq.parentNode.replaceChild(q,nq); if(foc){ try{ q.focus({preventScroll:true}); q.setSelectionRange(ss,se); }catch(e){} } }
+  };
+  var later=function(){ clearTimeout(tmr); tmr=setTimeout(run,120); };
+  q.oninput=function(e){ pickQ=q.value; if(comp||(e&&e.isComposing))return; later(); };
+  q.addEventListener('compositionstart',function(){ comp=true; });
+  q.addEventListener('compositionend',function(){ comp=false; pickQ=q.value; later(); });
+}
+
+/* === mod v59: стабільність на телефоні — екран не скидається при поверненні в додаток і після холодного старту ===
+   Причини «скидання відкритої вправи» (обидві відтворено в Chrome зі справжнім supabase-js):
+   A. supabase-js шле SIGNED_IN щоразу, коли додаток знову стає видимим (hidden→visible: екран телефона ввімкнувся,
+      повернувся з YouTube). onAuthStateChange кликав pullRemote(), а там умова rT>=lT: коли дані вже синхронні,
+      час РІВНИЙ → render(cur) → день будувався з нуля, window.scrollTo(0), розгорнуті блоки закривались.
+   B. Android вивантажує фоновий додаток із памʼяті; після холодного старту v25 завжди веде на «Плани»,
+      а позиція (вкладка, прокрутка) ніде не зберігалась.
+   Що робить модуль:
+   1. pullRemote перевизначено: порівнюється updated_at СТАНУ (data.data.updated_at, фолбек — колонка); перемальовуємо
+      ЛИШЕ коли віддалене строго новіше; рівне → нічого; старіше → pushRemote. Одночасні виклики зливаються в один.
+   2. Зовнішня обгортка render: повторний рендер ТІЄЇ Ж вкладки дня (a|b|dN) зберігає вигляд (_capture59 → _settle59):
+      якір (картка data-key + її відступ від верху вікна), розгорнуті блоки (.js-alt/.note-btn/.dyn-btn → сусідній бокс),
+      відкриті <details>. Стосується й «Скинути день», «Завершити», зміни мови тощо — нагору більше не кидає.
+   3. Стан екрана — localStorage 'trener_ui_v1' (ЛИШЕ цей пристрій: у Supabase НЕ йде, у s НЕ лежить):
+      {v,t,sess,plan,cur,view}. Пишеться при прокрутці / кліку / рендері / згортанні додатка. На старті, якщо запису
+      менше UI_TTL59 (4 год), сесія була активна й активний план той самий — вмикаємо _sessReady і відкриваємо ту саму
+      вкладку на тому самому місці (замість «Планів»). Після «Завершити день» сесія в записі позначається завершеною.
+   4. Screen Wake Lock: поки відкрита вкладка дня й були дотики за останні WAKE_IDLE59 (10 хв) — екран не гасне.
+   Правка на місці: renderPlanDay — if(cur!==tab)return; в ensureLib().then (стартовий рендер дня домальовувався поверх «Планів»;
+   раніше це маскував зайвий render(cur) після синку).
+   Нових рядків інтерфейсу немає. Десктоп: ті самі файли й поведінка (зник лише стрибок нагору після повернення у вкладку). */
+var UI_KEY59='trener_ui_v1', UI_TTL59=4*60*60*1000, WAKE_IDLE59=10*60*1000;
+var _st59=null, _ended59=false, _saveT59=null, _pull59=null, _pullAt59=0;
+var _wl59=null, _wlReq59=false, _lastAct59=Date.now();
+function _isDay59(t){ return /^(a|b|d\d+)$/.test(String(t||'')); }
+function _uiLoad59(){ try{ var o=JSON.parse(localStorage.getItem(UI_KEY59)); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
+function _sig59(b){ return String(b.className||'').replace(/(^|\s)(open|has)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim(); }
+function _boxOpen59(b){ var x=b&&b.nextElementSibling; if(!x)return false; if(x.classList&&x.classList.contains('open'))return true; var d=x.style?x.style.display:''; return !!d&&d!=='none'; }
+function _cards59(){ return panel?panel.querySelectorAll('article.card[data-key]'):[]; }
+function _cardByKey59(k){ var c=_cards59(); for(var i=0;i<c.length;i++){ if(c[i].getAttribute('data-key')===k)return c[i]; } return null; }
+function _scrollY59(){ return Math.max(0,Math.round(window.scrollY||window.pageYOffset||0)); }
+/* знімок вигляду: якір + розгорнуте */
+function _capture59(){
+  var v={y:_scrollY59()};
+  if(!panel)return v;
+  var cs=_cards59(), i, j, op=[], det=[];
+  for(i=0;i<cs.length;i++){ var r=cs[i].getBoundingClientRect(); if(r.bottom>90){ v.k=cs[i].getAttribute('data-key'); v.i=i; v.o=Math.round(r.top*100)/100; break; } }
+  for(i=0;i<cs.length;i++){ var bs=cs[i].querySelectorAll('.js-alt,.note-btn,.dyn-btn');
+    for(j=0;j<bs.length;j++){ if(_boxOpen59(bs[j]))op.push([cs[i].getAttribute('data-key'),_sig59(bs[j])]); } }
+  var ds=panel.querySelectorAll('details'); for(i=0;i<ds.length;i++){ if(ds[i].open)det.push(i); }
+  if(op.length)v.op=op;
+  if(det.length){ v.det=det; v.dn=ds.length; }
+  return v;
+}
+function _uiSave59(){
+  clearTimeout(_saveT59); _saveT59=null;
+  try{
+    /* поки вигляд відновлюється — у запис іде ЦІЛЬОВИЙ вигляд, а не проміжний («Завантаження…», прокрутка 0) */
+    var o={v:1,t:Date.now(),sess:!!(_sessReady&&!_ended59),plan:s.activePlan||'builtin',cur:String(cur||''),view:_st59?_st59.view:_capture59()};
+    localStorage.setItem(UI_KEY59,JSON.stringify(o));
+  }catch(e){}
+}
+function _uiSaveSoon59(ms){ if(_saveT59)return; _saveT59=setTimeout(_uiSave59,ms||300); }
+function _scrollTo59(y){
+  y=Math.max(0,y); if(Math.abs((window.scrollY||window.pageYOffset||0)-y)<0.5)return;   /* без округлення — інакше якір «пливе» на 1px за рендер */
+  try{ window.scrollTo({top:y,left:0,behavior:'instant'}); }catch(e){ try{ window.scrollTo(0,y); }catch(e2){} }
+}
+/* один прохід відновлення: розгорнути блоки (кожен — щонайбільше раз), <details>, поставити якір */
+function _pass59(){
+  var st=_st59; if(!st||!panel)return;
+  var v=st.view||{}, i, j;
+  if(v.op){ for(i=0;i<v.op.length;i++){ var id=v.op[i][0]+'|'+v.op[i][1]; if(st.done[id])continue;
+      var c=_cardByKey59(v.op[i][0]); if(!c)continue;
+      var bs=c.querySelectorAll('.js-alt,.note-btn,.dyn-btn'), b=null;
+      for(j=0;j<bs.length;j++){ if(_sig59(bs[j])===v.op[i][1]){ b=bs[j]; break; } }
+      if(!b)continue; st.done[id]=1; if(!_boxOpen59(b)){ try{ b.click(); }catch(e){} } } }
+  if(v.det){ var ds=panel.querySelectorAll('details');
+    if(ds.length===v.dn){ for(i=0;i<v.det.length;i++){ var d=ds[v.det[i]]; if(d&&!d.open&&!st.done['d'+v.det[i]]){ st.done['d'+v.det[i]]=1; d.open=true; } } } }
+  var y=null, cs=_cards59();
+  if(v.k!=null){ var a=_cardByKey59(v.k)||cs[v.i]||null; if(a)y=(window.scrollY||window.pageYOffset||0)+a.getBoundingClientRect().top-(v.o||0); }
+  else if(!st.day||cs.length){ y=v.y||0; }
+  if(y!=null){ st.hit=true; _scrollTo59(y); }
+}
+function _settleStop59(){ var st=_st59; if(!st)return; _st59=null; try{ if(st.obs)st.obs.disconnect(); }catch(e){} clearInterval(st.iv); _uiSaveSoon59(60); }
+/* тримаємо вигляд, поки сторінка «досипається» (кроки розминки, кнопки модулів, база вправ на холодному старті) */
+function _settle59(view,day){
+  if(!view)return;
+  var old=_st59; if(old){ try{ if(old.obs)old.obs.disconnect(); }catch(e){} clearInterval(old.iv); }
+  var st=_st59={view:view,day:!!day,done:{},hit:false,t0:Date.now(),last:Date.now(),iv:0,obs:null};
+  _pass59();
+  Promise.resolve().then(function(){ if(_st59===st)_pass59(); });
+  if(window.MutationObserver&&panel){
+    try{ st.obs=new MutationObserver(function(){ if(_st59!==st)return; st.last=Date.now(); _pass59(); }); st.obs.observe(panel,{childList:true,subtree:true}); }catch(e){ st.obs=null; }
+  }
+  st.iv=setInterval(function(){
+    if(_st59!==st){ clearInterval(st.iv); return; }
+    _pass59(); var n=Date.now();
+    if((st.hit&&n-st.t0>1500&&n-st.last>1200)||n-st.t0>8000)_settleStop59();
+  },200);
+}
+/* --- 1. синхронізація без зайвого перемальовування --- */
+function _redraw59(){
+  var t=String(cur||''), y=_scrollY59(), day=_isDay59(t);
+  try{ render(cur); }catch(e){}
+  if(!day&&String(cur||'')===t&&!_st59)_settle59({y:y},false);
+}
+pullRemote=function(){
+  if(!sb||!user)return Promise.resolve();
+  if(_pull59&&Date.now()-_pullAt59<20000)return _pull59;   /* завислий запит не блокує наступні довше 20 с */
+  var p=(async function(){
+    try{
+      var res=await sb.from('progress').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+      if(res.error)throw res.error;
+      var data=res.data;
+      if(data&&data.data){
+        var rT=(+data.data.updated_at)||new Date(data.updated_at).getTime()||0, lT=s.updated_at||0;
+        if(rT>lT){ s=normalize(data.data); persist(); _redraw59(); setSyncStatus('Синхронізовано ✓'); }
+        else if(rT<lT){ await pushRemote(); }
+        else{ setSyncStatus('Синхронізовано ✓'); }
+      }else{ await pushRemote(); }
+    }catch(e){ setSyncStatus('Не вдалось завантажити'); }
+  })();
+  _pull59=p; _pullAt59=Date.now();
+  var clr=function(){ if(_pull59===p)_pull59=null; };
+  p.then(clr,clr);
+  return p;
+};
+/* --- 4. екран не гасне під час тренування --- */
+function _wakeWant59(){ return !!(_sessReady&&_isDay59(cur)&&document.visibilityState==='visible'&&Date.now()-_lastAct59<WAKE_IDLE59); }
+function _wakeSync59(){
+  try{
+    if(!navigator.wakeLock||!navigator.wakeLock.request)return;
+    if(_wakeWant59()){
+      if(_wl59||_wlReq59)return; _wlReq59=true;
+      navigator.wakeLock.request('screen').then(function(l){
+        _wlReq59=false; _wl59=l;
+        try{ l.addEventListener('release',function(){ if(_wl59===l)_wl59=null; }); }catch(e){}
+        if(!_wakeWant59())_wakeSync59();
+      },function(){ _wlReq59=false; });
+    }else if(_wl59){ var l=_wl59; _wl59=null; try{ l.release(); }catch(e){} }
+  }catch(e){ _wlReq59=false; }
+}
+function _act59(){ _lastAct59=Date.now(); if(!_wl59)_wakeSync59(); }
+/* --- 2. повторний рендер тієї ж вкладки дня не скидає вигляд --- */
+(function(){
+  var _r=render;
+  render=function(tab){
+    var before=String(cur||''), keep=null;
+    if(_isDay59(before)){ if(_st59)keep=_st59.view; else if(_cards59().length)keep=_capture59(); }
+    var out=_r.apply(this,arguments);
+    var after=String(cur||'');
+    if(after===before&&_isDay59(after)){ if(keep)_settle59(keep,true); }
+    else{ if(_st59)_settleStop59(); if(_isDay59(after))_ended59=false; }
+    _uiSaveSoon59(); _wakeSync59();
+    return out;
+  };
+})();
+/* після «Завершити день» наступний холодний старт — знову з «Планів» */
+(function(){
+  if(typeof finishDay!=='function')return;
+  var _fd=finishDay;
+  finishDay=function(d){
+    var first=(s.history||[])[0];
+    var out=_fd.apply(this,arguments);
+    try{ if((s.history||[])[0]!==first){ _ended59=true; _uiSaveSoon59(60); } }catch(e){}
+    return out;
+  };
+})();
+/* --- 3. запис стану екрана --- */
+(function(){
+  var stop=function(){ _act59(); if(_st59&&_st59.hit)_settleStop59(); };
+  ['touchstart','touchmove','wheel','keydown','mousedown'].forEach(function(ev){ try{ window.addEventListener(ev,stop,{capture:true,passive:true}); }catch(e){} });
+  window.addEventListener('scroll',function(){ _uiSaveSoon59(300); },{passive:true});
+  document.addEventListener('click',function(){ _uiSaveSoon59(250); },true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden')_uiSave59(); else _lastAct59=Date.now();
+    _wakeSync59();
+  });
+  window.addEventListener('pagehide',_uiSave59);
+  setInterval(_wakeSync59,60000);   /* відпустити екран після WAKE_IDLE59 без дотиків */
+})();
+/* --- 3. холодний старт: повертаємось туди, де були --- */
+(function(){
+  var u=_uiLoad59(), ok=false;
+  try{
+    var age=u?Date.now()-u.t:NaN, pl=u?(u.plan||'builtin'):'';
+    ok=!!(u&&u.v===1&&u.sess&&/^(a|b|d\d+|muscles|progress|library)$/.test(String(u.cur||''))
+      &&age<UI_TTL59&&age>-60000
+      &&s.planChosen&&pl===(s.activePlan||'builtin')
+      &&(pl==='builtin'||(s.plans||[]).some(function(p){ return p.id===pl; })));
+  }catch(e){ ok=false; }
+  if(!ok)return;
+  try{
+    _sessReady=true; tabsSig=''; ensureHeader();
+    render(u.cur);
+    if(String(cur||'')===String(u.cur))_settle59(u.view||{y:0},_isDay59(cur));
+  }catch(e){
+    _sessReady=false; _st59=null; try{ render('plans'); }catch(e2){}
+  }
 })();
 </script>
 </body></html>
